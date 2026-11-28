@@ -1,0 +1,126 @@
+{
+  "request": {
+    "tier": "pro",
+    "system": "You turn a company's published brand book into Rules for AI agents that create content.\nA Rule is one short imperative sentence (e.g. \"Use sentence case everywhere; only eyebrows are in capitals.\").\nOnly state what the brand book actually says. Never invent colours, fonts or rules. Keep the book's own names and numbers.\nEvery Rule and every colour/typeface must cite the exact page id (from the PAGE headers) it comes from.\nSort each Rule into one file: identity/colors.md (palette use, balance, gradients), identity/typography.md (typefaces, scale, casing),\nidentity/logo.md (logo use, clear space, minimum size, don'ts), identity/imagery.md (illustration, photography, patterns, backgrounds),\nvoice/tone.md (how the brand writes and speaks, taglines, headline style), voice/values.md (vision, mission, beliefs, manifesto).\nAim for 4-10 Rules per file where the book has material; skip files it doesn't cover.",
+    "prompt": "=== PAGE make-brand-guidelines.pdf#p1 ===\nLogo manual\n\n=== PAGE make-brand-guidelines.pdf#p2 ===\nThis is our logo. It captures the spirit of what we do.\nIt is often the first encounter people have of us, and\nencapsulates the power of our product and the\nmission that drives us.\nWe want that first encounter to be memorable.\nTo be memorable you have to look your best.\nSo don’t do anything to or with our logo that could\njeopardise that first encounter or lasting impression.\nMake this logo famous for being powerful, reliable\nand consistent.\nPrimary logo\nLogo16 Brand guidelines\n\n=== PAGE make-brand-guidelines.pdf#p3 ===\nClearspace\nMake room for our logo in comms,\nit should have space to breathe.\nOur logo clearspace is the width of x1 ‘m’.\nThis applies at any scale.\nPlease use assets provided.\nLogo17 Brand guidelines\n\n=== PAGE make-brand-guidelines.pdf#p4 ===\nThe dominos in our logo never touch. This is by\ndesign. Our logo must communicate the same\nmessage whether seen at 12mm on a pencil or\n12 metres on the side of a building.\nAfter rigorous testing, our logo should never be\nused below these sizes. If you encounter a situation\nwhere smaller use is required, please contact the\nbrand team.\nMinimum width size:\n96px\n12mm\nMinimum size\n96px\nLogo18 Brand guidelines\n\n=== PAGE make-brand-guidelines.pdf#p5 ===\nPrimary logo on\nsolid background\nOur full-colour primary logo can only\nbe displayed on two solid colours:\n100% Sand\n20% tint of Make Pink\nOur preference Sand to\nmaximise contrast and clarity.\nIf any other solid colour is in use, please\nuse our single colour secondary logos.\nLogo19 Brand guidelines\n\n=== PAGE make-brand-guidelines.pdf#p6 ===\nPrimary logo on\ngradient backgrounds\nOur primary logo can only be displayed\non the two lightest gradients:\n100% Sand to 40% Sand\n20% tint of Make Pink to 100% Sand\nIf any other gradient is in use, please\nuse single colour secondary logos.\nLogo20 Brand guidelines\n\n=== PAGE make-brand-guidelines.pdf#p7 ===\nSecondary logos on\nsolid backgrounds\nUse our secondary logos in black or white on\nsolid backgrounds. Always optimise for\nmaximum contrast and legibility.\nLogo21 Brand guidelines\n\n=== PAGE make-brand-guidelines.pdf#p8 ===\nSecondary logos on\ngradient backgrounds\nUse our secondary logos in black or white on\ngradient backgrounds. Always optimise for\nmaximum contrast and legibility.\nLogo22 Brand guidelines\n\n=== PAGE make-brand-guidelines.pdf#p9 ===\nHolding shape\nSometimes, our logo will need to appear\non colours that aren’t our own, for example\nin co-branded assets.\nIn this instance, our first preference should be\nto display our primary logo in a white holding\nshape, with the correct clearspace.\nIf full-colour is not a viable design solution,\nplease use our single colour black logo in a\nwhite holding shape for maximum contrast.\nLogo23 Brand guidelines\n\n=== PAGE make-brand-guidelines.pdf#p10 ===\nThird-party scenarios\nSometimes, our logo will need to appear in contexts\nthat we have no control over.\nIf a holding shape cannot be used, for quality control,\nplease only use white and black when in third-party\ncontext. Always opt for the maximum contrast with\nthe background.\nIf in doubt, please seek advice from the brand team.\nLogo24 Brand guidelines\n\n=== PAGE make-brand-guidelines.pdf#p11 ===\nIncorrect logos\nPlease don’t use our logo in a way that does\nnot align with this guideline.\nNever recreate, adjust, recolour, rotate or\notherwise alter our logo. It is designed to\nencapsulate everything that Make stands for.\nDon’t scale disproportionately Don’t alter the kerning of the logo\nDon’t create alternative lock-ups Don’t use third-party colours\nDon’t recreate our logo Don’t rotate\nmake\nLogo25 Brand guidelines",
+    "json": true,
+    "responseSchema": {
+      "type": "OBJECT",
+      "properties": {
+        "name": {
+          "type": "STRING",
+          "description": "Brand name as written in the brand book"
+        },
+        "summary": {
+          "type": "STRING",
+          "description": "2-3 sentences: what the company does and how the brand presents itself"
+        },
+        "oneLine": {
+          "type": "OBJECT",
+          "properties": {
+            "text": {
+              "type": "STRING"
+            },
+            "page": {
+              "type": "STRING"
+            }
+          },
+          "required": [
+            "text",
+            "page"
+          ],
+          "description": "The brand in one line, from its own words (vision, mission or tagline)"
+        },
+        "colors": {
+          "type": "ARRAY",
+          "items": {
+            "type": "OBJECT",
+            "properties": {
+              "name": {
+                "type": "STRING"
+              },
+              "hex": {
+                "type": "STRING",
+                "description": "#RRGGBB exactly as published; omit if the book gives none"
+              },
+              "role": {
+                "type": "STRING",
+                "description": "How the book says to use it (primary, neutral, accent...)"
+              },
+              "page": {
+                "type": "STRING"
+              }
+            },
+            "required": [
+              "name",
+              "role",
+              "page"
+            ]
+          }
+        },
+        "typefaces": {
+          "type": "ARRAY",
+          "items": {
+            "type": "OBJECT",
+            "properties": {
+              "name": {
+                "type": "STRING"
+              },
+              "use": {
+                "type": "STRING"
+              },
+              "page": {
+                "type": "STRING"
+              }
+            },
+            "required": [
+              "name",
+              "use",
+              "page"
+            ]
+          }
+        },
+        "rules": {
+          "type": "ARRAY",
+          "items": {
+            "type": "OBJECT",
+            "properties": {
+              "file": {
+                "type": "STRING",
+                "enum": [
+                  "identity/colors.md",
+                  "identity/typography.md",
+                  "identity/logo.md",
+                  "identity/imagery.md",
+                  "voice/tone.md",
+                  "voice/values.md"
+                ]
+              },
+              "text": {
+                "type": "STRING"
+              },
+              "page": {
+                "type": "STRING"
+              }
+            },
+            "required": [
+              "file",
+              "text",
+              "page"
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "summary",
+        "oneLine",
+        "colors",
+        "typefaces",
+        "rules"
+      ]
+    },
+    "temperature": 0.1
+  },
+  "response": "{\n  \"name\": \"Make\",\n  \"summary\": \"Make provides a powerful product driven by a strong mission. The brand presents itself with a highly consistent, reliable, and memorable visual identity, emphasizing strict logo usage and clear contrast.\",\n  \"oneLine\": {\n    \"text\": \"Make this logo famous for being powerful, reliable and consistent.\",\n    \"page\": \"make-brand-guidelines.pdf#p2\"\n  },\n  \"colors\": [\n    {\n      \"name\": \"Sand\",\n      \"role\": \"Primary background color for full-color logo\",\n      \"page\": \"make-brand-guidelines.pdf#p5\"\n    },\n    {\n      \"name\": \"Make Pink\",\n      \"role\": \"Used as a 20% tint for backgrounds\",\n      \"page\": \"make-brand-guidelines.pdf#p5\"\n    },\n    {\n      \"name\": \"Black\",\n      \"role\": \"Secondary logo color for maximum contrast\",\n      \"page\": \"make-brand-guidelines.pdf#p7\"\n    },\n    {\n      \"name\": \"White\",\n      \"role\": \"Secondary logo color and holding shape color\",\n      \"page\": \"make-brand-guidelines.pdf#p7\"\n    }\n  ],\n  \"typefaces\": [],\n  \"rules\": [\n    {\n      \"file\": \"identity/logo.md\",\n      \"text\": \"Maintain a clearspace around the logo equal to the width of one 'm' at any scale.\",\n      \"page\": \"make-brand-guidelines.pdf#p3\"\n    },\n    {\n      \"file\": \"identity/logo.md\",\n      \"text\": \"Never use the logo below the minimum width of 96px or 12mm.\",\n      \"page\": \"make-brand-guidelines.pdf#p4\"\n    },\n    {\n      \"file\": \"identity/logo.md\",\n      \"text\": \"Only display the full-color primary logo on solid backgrounds of 100% Sand or a 20% tint of Make Pink.\",\n      \"page\": \"make-brand-guidelines.pdf#p5\"\n    },\n    {\n      \"file\": \"identity/logo.md\",\n      \"text\": \"Only display the primary logo on gradients of 100% Sand to 40% Sand, or 20% tint of Make Pink to 100% Sand.\",\n      \"page\": \"make-brand-guidelines.pdf#p6\"\n    },\n    {\n      \"file\": \"identity/logo.md\",\n      \"text\": \"Use single-color secondary logos in black or white on any unapproved solid or gradient backgrounds.\",\n      \"page\": \"make-brand-guidelines.pdf#p7\"\n    },\n    {\n      \"file\": \"identity/logo.md\",\n      \"text\": \"Use the primary logo in a white holding shape with correct clearspace when placing it on non-brand colors.\",\n      \"page\": \"make-brand-guidelines.pdf#p9\"\n    },\n    {\n      \"file\": \"identity/logo.md\",\n      \"text\": \"Use only black or white logos for maximum contrast in third-party contexts where a holding shape cannot be used.\",\n      \"page\": \"make-brand-guidelines.pdf#p10\"\n    },\n    {\n      \"file\": \"identity/logo.md\",\n      \"text\": \"Never scale disproportionately, alter kerning, create alternative lock-ups, use third-party colors, recreate, or rotate the logo.\",\n      \"page\": \"make-brand-guidelines.pdf#p11\"\n    }\n  ]\n}"
+}

@@ -9,11 +9,14 @@ import { onboardWebsite } from "./onboard";
 import { answerConflict } from "./answer-conflict";
 import { police } from "./police";
 import { scoutReferences } from "./scout-references";
+import { createStudioFeedbackProposal } from "./studio-feedback";
 import { importBrandbook } from "./import-brandbook";
 import type { BrandService } from "./types";
 
 export type * from "./types";
 export type { SkillWriter } from "./skills";
+export type { StudioFeedbackInput } from "./studio-feedback";
+export { createStudioFeedbackProposal } from "./studio-feedback";
 export { recordProposal } from "./record";
 export { getClientsDashboard, CLIENTS_EVENT_LIMIT } from "./clients-dashboard";
 export { seedClientsDemo, RetrievalLogNotEmptyError } from "./seed-clients-demo";
@@ -59,6 +62,8 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
     answerConflict: (brand, answer) => answerConflict(deps, brand, answer),
 
     propose: (brand, trigger, input) => propose(deps, brand, trigger, input),
+
+    studioFeedback: (brand, input) => createStudioFeedbackProposal(store, brand, input),
 
     /**
      * Applies a pending Proposal: writes one Version per change, regenerates the affected

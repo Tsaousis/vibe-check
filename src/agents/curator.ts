@@ -119,12 +119,17 @@ function parseJson(raw: string): Partial<CuratorDecision> {
 
 const SAFE_PATH = /^[a-z0-9][a-z0-9/_.-]*\.md$/;
 
+/** Lowercase Markdown path in the Brand home, no `..`/empty segments (the model picks the path). */
+function isSafePath(p: string): boolean {
+  return SAFE_PATH.test(p) && p.split("/").every((seg) => seg && seg !== "." && seg !== "..");
+}
+
 export function sanitize(d: Partial<CuratorDecision>, files: BrandFile[]): CuratorDecision {
   const paths = new Set(files.map((f) => f.path));
   const skills = files.map((f) => f.path).filter((p) => /^skills\/[^/]+\/SKILL\.md$/.test(p));
   const rules = (d.rules ?? [])
     .map((r) => ({ ...r, text: (r.text ?? "").replace(/\[src:[^\]]*\]/g, "").trim(), path: (r.path ?? "").replace(/^\/+/, "") }))
-    .filter((r) => r.text && SAFE_PATH.test(r.path) && !r.path.startsWith("skills/") && !r.path.startsWith("exemplary/"))
+    .filter((r) => r.text && isSafePath(r.path) && !r.path.startsWith("skills/") && !r.path.startsWith("exemplary/"))
     .map((r) => (r.replaces ? r : { text: r.text, path: r.path }));
   const isTaste = Boolean(d.isTaste) && rules.length > 0;
   let affectedSkills = (d.affectedSkills ?? []).filter((p) => skills.includes(p));

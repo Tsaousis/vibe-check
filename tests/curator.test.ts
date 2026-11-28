@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { BrandStore } from "@/brand-store";
 import { handleMessage, decideEdit, decideNo, decideYes, type SlackMessage } from "@/slack/flow";
 import { editedTexts, editModal } from "@/slack/blocks";
+import { sanitize } from "@/agents/curator";
 import { startMcpHttpServer, testService, testStore, uniqueBrand } from "./helpers";
 
 const store = testStore();
@@ -125,4 +126,21 @@ describe("Slack Curator", () => {
   });
 
   it.todo("a TikTok that passed brand-police before the Slack rule fails after it, citing slack:@costo (needs brand-police)");
+});
+
+describe("Curator sanitize", () => {
+  it("drops Rules whose path escapes with .. or empty segments", () => {
+    const d = sanitize(
+      {
+        isTaste: true,
+        rules: [
+          { text: "ok", path: "voice/tone.md" },
+          { text: "escape", path: "voice/../skills/arbio-linkedin/SKILL.md" },
+          { text: "empty", path: "voice//tone.md" },
+        ],
+      },
+      [],
+    );
+    expect(d.rules.map((r) => r.text)).toEqual(["ok"]);
+  });
 });

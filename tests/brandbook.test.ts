@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { inject } from "vitest";
 import type { OnboardEvent } from "@/brand-service/types";
 import { parseRules } from "@/domain";
+import { assetPathFor } from "@/brand-service/import-brandbook";
 import { brandbookPdfConnector } from "@/connectors/brandbook-pdf";
 import { createBrandStore } from "@/brand-store";
 import { DEMO_BRANDS, resetDemo } from "@/lib/demo-reset";
@@ -111,5 +112,15 @@ describe("demo reset", () => {
       const { clickhouseConfig } = await import("@/lib/env");
       await dropDatabase(clickhouseConfig({ database }));
     }
+  });
+});
+
+describe("brand-book import helpers", () => {
+  it("gives same-named Assets from different URLs distinct paths", () => {
+    const taken = new Set<string>();
+    const dark = assetPathFor("https://b.example/dark/logo.svg", taken);
+    const light = assetPathFor("https://b.example/light/logo.svg", taken);
+    expect(dark).toBe("assets/logo/logo.svg");
+    expect(light).toMatch(/^assets\/logo\/logo-[0-9a-f]{8}\.svg$/);
   });
 });

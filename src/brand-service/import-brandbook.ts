@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import path from "node:path";
 import type { AssetMeta, BrandId, RawSource } from "@/domain";
 import { formatSourceTag } from "@/domain";
@@ -111,10 +112,18 @@ function pageIdFor(source: RawSource): string {
   return source.kind === "pdf" ? source.url : brandbookPageId(source.url);
 }
 
-function assetPathFor(url: string): string {
+/** Asset path from the URL's basename; a second URL with the same basename gets a short URL hash. */
+export function assetPathFor(url: string, taken: Set<string> = new Set()): string {
   const pathname = url.startsWith("upload:") ? url.slice("upload:".length) : new URL(url).pathname;
   const base = path.posix.basename(pathname).replace(/[^A-Za-z0-9._-]/g, "-");
-  return /logo|logomark|wordmark|favicon/i.test(pathname) ? `assets/logo/${base}` : `assets/brandbook/${base}`;
+  const dir = /logo|logomark|wordmark|favicon/i.test(pathname) ? "assets/logo" : "assets/brandbook";
+  let p = `${dir}/${base}`;
+  if (taken.has(p)) {
+    const ext = path.posix.extname(base);
+    p = `${dir}/${base.slice(0, base.length - ext.length)}-${createHash("sha1").update(url).digest("hex").slice(0, 8)}${ext}`;
+  }
+  taken.add(p);
+  return p;
 }
 
 export async function* importBrandbook(deps: ImportBrandbookDeps, brand: BrandId, input: BrandbookImportInput): AsyncGenerator<OnboardEvent> {
@@ -142,6 +151,7 @@ export async function* importBrandbook(deps: ImportBrandbookDeps, brand: BrandId
 
   // Assets: logos first, then other brand images; the PDF itself is kept as an Asset too.
   const assets: AssetMeta[] = [];
+  const taken = new Set<string>();
   const candidates = [...new Map(sources.flatMap((s) => s.assets).map((a) => [a.url, a])).values()]
     .filter((a) => IMAGE_CT.test(a.contentType ?? ""))
     .sort((a, b) => Number(!/logo/i.test(a.url)) - Number(!/logo/i.test(b.url)) || Number(b.contentType === "image/svg+xml") - Number(a.contentType === "image/svg+xml"));
@@ -163,7 +173,7 @@ export async function* importBrandbook(deps: ImportBrandbookDeps, brand: BrandId
         data = res.body;
       }
       if (data.byteLength > MAX_ASSET_BYTES && asset.contentType !== "application/pdf") continue;
-      const meta = await deps.store.writeAsset(brand, assetPathFor(asset.url), data, {
+      const meta = await deps.store.writeAsset(brand, assetPathFor(asset.url, taken), data, {
         originalUrl: asset.url,
         contentType: asset.contentType,
       });

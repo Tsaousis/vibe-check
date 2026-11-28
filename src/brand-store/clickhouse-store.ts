@@ -234,7 +234,7 @@ export class ClickHouseBrandStore implements BrandStore {
 
   async listProposals(brand: string, opts: { status?: Proposal["status"] } = {}): Promise<Proposal[]> {
     const rows = await this.rows<{ proposal_id: string; status: string; payload: string; ts: string }>(
-      `SELECT proposal_id, status, payload, ts FROM proposal_events WHERE brand = {brand:String} ORDER BY ts ASC`,
+      `SELECT proposal_id, status, payload, ts FROM proposal_events WHERE brand = {brand:String} ORDER BY ts ASC, if(status = 'pending', 0, 1) ASC`,
       { brand: assertBrandId(brand) },
     );
     const byId = new Map<string, Proposal>();

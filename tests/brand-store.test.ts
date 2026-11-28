@@ -55,4 +55,12 @@ describe("brand-store", () => {
     expect(asset?.meta.originalUrl).toBe("https://example.com/x.svg");
     expect((await store.listAssets(brand)).map((a) => a.path)).toEqual(["assets/logo/x.svg"]);
   });
+
+  it("applies a decision recorded in the same millisecond as its pending event", async () => {
+    const brand = uniqueBrand();
+    const ts = new Date().toISOString();
+    await store.appendProposalEvent({ proposalId: "p1", brand, status: "accepted", payload: { decidedBy: "x" }, ts });
+    await store.appendProposalEvent({ proposalId: "p1", brand, status: "pending", payload: { summary: "s", changes: [] }, ts });
+    expect((await store.getProposal(brand, "p1"))?.status).toBe("accepted");
+  });
 });

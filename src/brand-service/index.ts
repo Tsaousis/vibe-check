@@ -1,4 +1,4 @@
-import type { Proposal } from "@/domain";
+import type { FileChange, Proposal } from "@/domain";
 import { getLlm, getResearch, type Llm, type Research } from "@/ai";
 import { getBrandStore, type BrandStore } from "@/brand-store";
 import { onboardFigma } from "./figma";
@@ -65,9 +65,10 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       const pending = await store.getProposal(brand, proposalId);
       if (!pending) throw new Error(`Proposal ${proposalId} not found`);
       if (pending.status !== "pending") throw new Error(`Proposal ${proposalId} is already ${pending.status}`);
-      const edits = opts.edits?.rules && !opts.edits.changes
+      const rebuilt = opts.edits?.rules && !opts.edits.changes
         ? { ...opts.edits, changes: await buildChanges(store, brand, opts.edits.rules.map((r) => ({ ...r, path: r.path ?? pending.changes[0]?.path }))) }
         : opts.edits;
+      const edits = rebuilt?.changes ? { ...rebuilt, changes: onlyProposedFiles(pending, rebuilt.changes) } : rebuilt;
       const proposal: Proposal = { ...pending, ...edits };
       const written = [];
       for (const change of proposal.changes) {
@@ -99,6 +100,7 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
     async reject(brand, proposalId, opts = {}) {
       const pending = await store.getProposal(brand, proposalId);
       if (!pending) throw new Error(`Proposal ${proposalId} not found`);
+      if (pending.status !== "pending") throw new Error(`Proposal ${proposalId} is already ${pending.status}`);
       await store.appendProposalEvent({
         proposalId,
         brand,
@@ -116,6 +118,16 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       throw new NotImplementedError("scoutReferences", "Reference scout ticket");
     },
   };
+}
+
+/** Edits may change the content of the Files a Proposal touches, never add other Files. */
+function onlyProposedFiles(pending: Proposal, changes: FileChange[]): FileChange[] {
+  const proposed = new Map(pending.changes.map((c) => [c.path, c]));
+  return changes.map((c) => {
+    const original = proposed.get(c.path);
+    if (!original) throw new Error(`Invalid edit: ${c.path} is not part of Proposal ${pending.id}`);
+    return { ...c, baseVersion: original.baseVersion };
+  });
 }
 
 const globalForService = globalThis as unknown as { __vibeBrandService?: BrandService };

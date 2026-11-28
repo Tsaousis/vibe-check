@@ -3,7 +3,7 @@ import type { BrandService } from "@/brand-service";
 import type { BrandStore } from "@/brand-store";
 import type { BrandId, Proposal } from "@/domain";
 import { ACTIONS, EDIT_VIEW, editModal, editedTexts, type SlackBlock } from "./blocks";
-import { decideEdit, decideNo, decideYes, handleMessage, syncedReply } from "./flow";
+import { decideEdit, decideNo, decideYes, handleMessage, isMention, syncedReply } from "./flow";
 
 export interface SlackBotConfig {
   botToken: string;
@@ -88,7 +88,7 @@ export function createSlackBot(cfg: SlackBotConfig) {
       if (res.ts) posted.set(result.proposal.id, { channel: m.channel, ts: res.ts });
     } catch (err) {
       logger.error("Curator failed", err);
-      if (m.text.includes(`<@${botUserId}>`)) {
+      if (isMention(m.text, botUserId)) {
         await client.chat.postMessage({ channel: m.channel, thread_ts: m.thread_ts ?? m.ts, text: `Couldn't process that: ${(err as Error).message}` });
       }
     }
@@ -129,22 +129,35 @@ export function createSlackBot(cfg: SlackBotConfig) {
     const proposal = await cfg.store.getProposal(cfg.brand, id);
     const b = body as { trigger_id: string; channel?: { id: string }; message?: { ts: string } };
     if (!proposal || proposal.status !== "pending") return;
-    if (b.channel && b.message) posted.set(id, { channel: b.channel.id, ts: b.message.ts });
+    const where = b.channel && b.message ? { channel: b.channel.id, ts: b.message.ts } : posted.get(id);
+    if (where) posted.set(id, where);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await client.views.open({ trigger_id: b.trigger_id, view: editModal(proposal, JSON.stringify({ id })) as any });
+    await client.views.open({ trigger_id: b.trigger_id, view: editModal(proposal, JSON.stringify({ id, ...where })) as any });
   });
 
   app.view(EDIT_VIEW, async ({ ack, body, view, logger }) => {
     await ack();
-    const { id } = JSON.parse(view.private_metadata) as { id: string };
+    const { id, channel, ts } = JSON.parse(view.private_metadata) as { id: string; channel?: string; ts?: string };
     const original = await cfg.store.getProposal(cfg.brand, id);
     if (!original || original.status !== "pending") return;
     const texts = editedTexts(view.state.values as never, original.rules.map((r) => r.text));
-    await onDecision({ user: body.user }, id, (by) => decideEdit(cfg.service, cfg.brand, original, texts, by), logger);
+    const where = channel && ts ? { channel: { id: channel }, message: { ts } } : {};
+    await onDecision({ user: body.user, ...where }, id, (by) => decideEdit(cfg.service, cfg.brand, original, texts, by), logger);
   });
 
   /** Proposals decided in the Change reviews tab update their Slack message too. */
+  let syncing = false;
   async function syncOnce() {
+    if (syncing) return;
+    syncing = true;
+    try {
+      await syncPosted();
+    } finally {
+      syncing = false;
+    }
+  }
+
+  async function syncPosted() {
     for (const [id, where] of posted) {
       const p: Proposal | null = await cfg.store.getProposal(cfg.brand, id);
       if (p && p.status !== "pending") {

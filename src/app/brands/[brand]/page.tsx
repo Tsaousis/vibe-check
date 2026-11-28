@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
-import { getBrandStore } from "@/brand-store";
+import { assertBrandId, getBrandStore, normalizePath } from "@/brand-store";
 import { BrandShell } from "@/components/brand-shell";
 import { FileTree } from "@/components/file-tree";
 import { VersionHistory } from "@/components/version-history";
 import { appBaseUrl } from "@/lib/env";
+import { formatTime } from "@/lib/format-time";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ type Props = {
 export default async function ContextView({ params, searchParams }: Props) {
   const { brand } = await params;
   const { path, version } = await searchParams;
+  if (!isValid(() => assertBrandId(brand))) notFound();
   const store = getBrandStore();
   const [files, pendingProposals] = await Promise.all([
     store.listFiles(brand),
@@ -24,7 +26,9 @@ export default async function ContextView({ params, searchParams }: Props) {
   if (files.length === 0) notFound();
 
   const selected = path ?? (files.find((f) => f.path === "README.md") ?? files[0]).path;
-  const file = await store.readFile(brand, selected, version ? Number(version) : undefined);
+  const versionNo = version === undefined ? undefined : Number(version);
+  const readable = isValid(() => normalizePath(selected)) && (versionNo === undefined || (Number.isInteger(versionNo) && versionNo > 0));
+  const file = readable ? await store.readFile(brand, selected, versionNo) : null;
   const history = file ? await store.fileHistory(brand, selected) : [];
   const mcpUrl = `${appBaseUrl()}/api/mcp/${brand}`;
 
@@ -46,17 +50,26 @@ export default async function ContextView({ params, searchParams }: Props) {
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="font-mono text-lg font-medium">{file.path}</h2>
             <div className="text-sm text-neutral-500">
-              Version {file.version} · {file.author} · {file.source} · {new Date(file.ts).toLocaleString()}
+              Version {file.version} · {file.author} · {file.source} · {formatTime(file.ts)}
             </div>
           </div>
           <pre className="mt-6 overflow-x-auto whitespace-pre-wrap rounded-xl bg-neutral-50 p-6 font-mono text-sm leading-relaxed">
             {file.content}
           </pre>
-          <VersionHistory brand={brand} path={file.path} currentVersion={file.version} versions={history} />
+          <VersionHistory key={`${file.path}@${history[0]?.version ?? file.version}`} brand={brand} path={file.path} currentVersion={file.version} versions={history} />
         </div>
       ) : (
         <p className="text-neutral-500">No such File: {selected}</p>
       )}
     </BrandShell>
   );
+}
+
+function isValid(check: () => unknown): boolean {
+  try {
+    check();
+    return true;
+  } catch {
+    return false;
+  }
 }

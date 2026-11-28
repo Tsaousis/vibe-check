@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { FileVersion } from "@/domain";
+import { formatTime } from "@/lib/format-time";
 import { DiffView } from "./diff-view";
 
 interface VersionHistoryProps {
@@ -11,14 +12,6 @@ interface VersionHistoryProps {
   currentVersion: number;
   /** Versions sorted newest-first (as returned by store.fileHistory). */
   versions: FileVersion[];
-}
-
-function formatTime(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString();
-  } catch {
-    return iso;
-  }
 }
 
 export function VersionHistory({ brand, path, currentVersion, versions }: VersionHistoryProps) {

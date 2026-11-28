@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { formatSourceTag, type Proposal, type Rule } from "@/domain";
+import type { Proposal, Rule } from "@/domain";
+import { formatTime } from "@/lib/format-time";
+import { replaceRuleText } from "@/lib/rule-edit";
 import { DiffView } from "./diff-view";
 
 export interface ReviewItem {
@@ -24,8 +26,12 @@ function formatTriggerChip(proposal: Proposal): string {
       return detail ? `Slack · ${detail}` : "Slack";
     case "reference":
       return detail ? `Reference · ${detail}` : "Reference";
-    case "studio":
-      return /keep this/i.test(proposal.summary) ? `Studio "Keep this"` : `Studio "Never this"`;
+    case "studio": {
+      const action = proposal.context?.action;
+      if (action === "keep" || /keep this/i.test(proposal.summary)) return `Studio "Keep this"`;
+      if (action === "never" || /never this/i.test(proposal.summary)) return `Studio "Never this"`;
+      return detail ? `Studio · ${detail}` : "Studio";
+    }
     case "onboarding":
       return "Onboarding";
     case "client_agent":
@@ -41,25 +47,9 @@ function previewEditedContent(proposal: Proposal, path: string, originalContent:
     const nextText = editedRuleTexts[idx];
     if (nextText === undefined || nextText === rule.text) return;
     if (rule.path && rule.path !== path) return;
-    const tags = rule.sources.map(formatSourceTag).join(" ");
-    const oldBullet = `- ${rule.text}${tags ? ` ${tags}` : ""}`;
-    const nextBullet = `- ${nextText}${tags ? ` ${tags}` : ""}`;
-    if (content.includes(oldBullet)) {
-      content = content.replace(oldBullet, nextBullet);
-    } else if (content.includes(rule.text)) {
-      content = content.replace(rule.text, nextText);
-    }
+    content = replaceRuleText(content, rule.text, nextText);
   });
   return content;
-}
-
-function formatTime(iso?: string): string {
-  if (!iso) return "";
-  try {
-    return new Date(iso).toLocaleString();
-  } catch {
-    return iso;
-  }
 }
 
 function ProposalCard({
@@ -81,21 +71,33 @@ function ProposalCard({
   const [busy, setBusy] = useState<"accept" | "reject" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Without Rules there is nothing to edit Rule by Rule, so Edit goes straight to raw Markdown.
+  const showRaw = rawMode || proposal.rules.length === 0;
+  const ruleEdited = (change: Proposal["changes"][number]) => previewEditedContent(proposal, change.path, change.content, ruleTexts);
+
   const effectiveChanges = proposal.changes.map((change) => ({
     ...change,
-    content: rawMode
-      ? (rawContents[change.path] ?? change.content)
-      : editing
-        ? previewEditedContent(proposal, change.path, change.content, ruleTexts)
-        : change.content,
+    content: !editing ? change.content : showRaw ? (rawContents[change.path] ?? change.content) : ruleEdited(change),
   }));
+
+  function toggleRawMode() {
+    if (!rawMode) {
+      // Raw Markdown starts from the Rule edits made so far.
+      setRawContents(Object.fromEntries(proposal.changes.map((c) => [c.path, ruleEdited(c)])));
+      setRawMode(true);
+      return;
+    }
+    const rawEdited = proposal.changes.some((c) => (rawContents[c.path] ?? c.content) !== ruleEdited(c));
+    if (rawEdited && !window.confirm("Switching back to the Rule editor discards your raw Markdown edits. Continue?")) return;
+    setRawMode(false);
+  }
 
   async function handleAccept() {
     setBusy("accept");
     setError(null);
     try {
       const edits = editing
-        ? rawMode
+        ? showRaw
           ? { changes: effectiveChanges }
           : {
               rules: proposal.rules.map((r, i): Rule => ({ ...r, text: ruleTexts[i] ?? r.text })),
@@ -205,18 +207,20 @@ function ProposalCard({
         <div className="mt-4 space-y-3 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">
-              {rawMode ? "Edit File content" : "Edit Rule text before applying"}
+              {showRaw ? "Edit File content" : "Edit Rule text before applying"}
             </span>
-            <button
-              type="button"
-              onClick={() => setRawMode((v) => !v)}
-              className="text-xs text-neutral-500 underline-offset-2 hover:text-neutral-900 hover:underline"
-            >
-              {rawMode ? "Switch to Rule editor" : "Edit raw Markdown"}
-            </button>
+            {proposal.rules.length > 0 && (
+              <button
+                type="button"
+                onClick={toggleRawMode}
+                className="text-xs text-neutral-500 underline-offset-2 hover:text-neutral-900 hover:underline"
+              >
+                {rawMode ? "Switch to Rule editor" : "Edit raw Markdown"}
+              </button>
+            )}
           </div>
 
-          {!rawMode && proposal.rules.length > 0 ? (
+          {!showRaw ? (
             <div className="space-y-2">
               {proposal.rules.map((rule, idx) => (
                 <div key={idx} className="space-y-1">
@@ -303,6 +307,12 @@ function ProposalCard({
 export function ChangeReviews({ brand, initialItems }: ChangeReviewsProps) {
   const router = useRouter();
   const [items, setItems] = useState<ReviewItem[]>(initialItems);
+  // router.refresh() delivers fresh server props; take them over instead of keeping the first copy.
+  const [syncedItems, setSyncedItems] = useState(initialItems);
+  if (initialItems !== syncedItems) {
+    setSyncedItems(initialItems);
+    setItems(initialItems);
+  }
 
   const pending = items.filter((i) => i.proposal.status === "pending");
   const history = items.filter((i) => i.proposal.status !== "pending");

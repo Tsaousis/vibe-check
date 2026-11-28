@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getBrandStore } from "@/brand-store";
+import { assertBrandId, getBrandStore } from "@/brand-store";
 import { BrandShell } from "@/components/brand-shell";
 import { ChangeReviews, type ReviewItem } from "@/components/change-reviews";
 import { appBaseUrl } from "@/lib/env";
@@ -12,6 +12,7 @@ type Props = {
 
 export default async function ChangeReviewsPage({ params }: Props) {
   const { brand } = await params;
+  if (!isValidBrand(brand)) notFound();
   const store = getBrandStore();
   const files = await store.listFiles(brand);
   if (files.length === 0) notFound();
@@ -23,10 +24,8 @@ export default async function ChangeReviewsPage({ params }: Props) {
     proposals.map(async (proposal) => {
       const entries = await Promise.all(
         proposal.changes.map(async (change) => {
-          const baseFile =
-            change.baseVersion !== undefined
-              ? await store.readFile(brand, change.path, change.baseVersion)
-              : await store.readFile(brand, change.path);
+          // A change without baseVersion creates the File, so it is always diffed against an empty File.
+          const baseFile = change.baseVersion !== undefined ? await store.readFile(brand, change.path, change.baseVersion) : null;
           return [change.path, baseFile?.content ?? ""] as const;
         }),
       );
@@ -41,4 +40,13 @@ export default async function ChangeReviewsPage({ params }: Props) {
       <ChangeReviews brand={brand} initialItems={items} />
     </BrandShell>
   );
+}
+
+function isValidBrand(brand: string): boolean {
+  try {
+    assertBrandId(brand);
+    return true;
+  } catch {
+    return false;
+  }
 }

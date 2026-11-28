@@ -36,8 +36,16 @@ export const proposeChangeTool = defineTool({
       text: change,
       source: parsedSource,
       author: client,
-      context: { path, reason, client },
+      context: { path, reason, client, mentioned: true },
     });
+    if (!proposal) {
+      return {
+        result: text(
+          `No Proposal created: the Curator found no lasting Brand Rule in this change. Rephrase it as a Rule (e.g. "Never show guests' faces.") and call propose_change again.`,
+        ),
+        summary: `no proposal for ${path}`,
+      };
+    }
 
     const lines = [
       `Proposal ${proposal.id} created (status: pending).`,

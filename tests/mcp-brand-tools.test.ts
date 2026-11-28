@@ -2,11 +2,23 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { seedFixtureBrand } from "@/lib/seed";
-import { startMcpHttpServer, testService, testStore } from "./helpers";
+import type { Llm } from "@/ai";
+import { curatorLlm, startMcpHttpServer, testService, testStore } from "./helpers";
 
 const store = testStore();
 const CLIENT = `vib9-${Date.now().toString(36)}`;
 let http: Awaited<ReturnType<typeof startMcpHttpServer>>;
+
+/** Curator stand-in for propose_change: no taste for small talk, one tone Rule otherwise. */
+const curatorPrompts: string[] = [];
+const curator: Llm = {
+  generate(req) {
+    const prompt = String(req.prompt);
+    curatorPrompts.push(prompt);
+    const rules = prompt.includes("lunch at noon?") ? [] : [{ text: "Never mention competitor hotels by name.", path: "voice/tone.md" }];
+    return curatorLlm({ rules, summary: "Add rule: no competitor names" }).generate(req);
+  },
+};
 let client: Client;
 
 type CallResult = Awaited<ReturnType<Client["callTool"]>>;
@@ -23,7 +35,7 @@ async function eventsFor(tool: string) {
 
 beforeAll(async () => {
   await seedFixtureBrand(store, "arbio");
-  http = await startMcpHttpServer(store);
+  http = await startMcpHttpServer(store, testService(store, curator));
   const url = http.url("arbio");
   url.searchParams.set("client", CLIENT);
   client = new Client({ name: "seam-test-vib9", version: "0.0.0" });
@@ -172,9 +184,17 @@ describe("MCP brand tools (Arbio fixture)", () => {
     const afterCat = (await call("cat", { path: "voice/tone.md" })).out;
     expect(afterCat).toContain("Never mention competitor hotels by name.");
 
+    expect(curatorPrompts.at(-1)).toContain("addressed to Vibe Check directly");
+
     // Retrieval log recorded the propose_change call.
     const logged = await eventsFor("propose_change");
     expect(logged.length).toBeGreaterThanOrEqual(1);
     expect(logged[0].resultSummary).toContain(proposalId);
+  });
+
+  it("propose_change reports when the Curator finds no Rule instead of failing", async () => {
+    const { res, out } = await call("propose_change", { path: "voice/tone.md", change: "lunch at noon?", reason: "hungry" });
+    expect(res.isError).toBeFalsy();
+    expect(out).toMatch(/No Proposal created/);
   });
 });

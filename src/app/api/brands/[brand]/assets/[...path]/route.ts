@@ -21,7 +21,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ brand: 
   const asset = await getBrandStore().readAsset(brand, rel).catch(() => null);
   if (!asset) return new Response("Not found", { status: 404 });
   const ext = rel.split(".").pop()?.toLowerCase() ?? "";
-  return new Response(new Uint8Array(asset.data), {
-    headers: { "content-type": asset.meta.contentType ?? TYPES[ext] ?? "application/octet-stream" },
-  });
+  const contentType = asset.meta.contentType ?? TYPES[ext] ?? "application/octet-stream";
+  const headers: Record<string, string> = {
+    "content-type": contentType,
+    "x-content-type-options": "nosniff",
+  };
+  if (contentType.includes("svg")) {
+    headers["content-security-policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+  }
+  return new Response(new Uint8Array(asset.data), { headers });
 }

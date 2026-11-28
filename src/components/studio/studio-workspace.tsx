@@ -7,16 +7,13 @@ import type { Verdict } from "@/domain";
 import type { BrandPaletteSwatch, RedPenAnnotation, StudioPiece } from "@/lib/studio";
 import { FeedbackBar } from "./feedback-bar";
 import { MediaPreview } from "./media-preview";
-import { StudioHeader } from "./studio-header";
 import { WhyChips } from "./why-chips";
 
 interface StudioWorkspaceProps {
   brand: string;
   brandDisplayName: string;
-  brands: string[];
   pieces: StudioPiece[];
   hasPersistedEvents: boolean;
-  pendingProposals: number;
   logoUrl?: string;
   brandColors: BrandPaletteSwatch[];
 }
@@ -47,10 +44,8 @@ function channelLabel(channel: string): string {
 export function StudioWorkspace({
   brand,
   brandDisplayName,
-  brands,
   pieces,
   hasPersistedEvents,
-  pendingProposals,
   logoUrl,
   brandColors,
 }: StudioWorkspaceProps) {
@@ -141,15 +136,7 @@ export function StudioWorkspace({
     : [];
 
   return (
-    <div className="min-h-screen bg-white text-neutral-950">
-      <StudioHeader
-        brand={brand}
-        brandDisplayName={brandDisplayName}
-        brands={brands}
-        hasPersistedEvents={hasPersistedEvents}
-        pendingProposals={pendingProposals}
-      />
-
+    <div className="flex-1 bg-white text-neutral-950">
       <div className="mx-auto flex max-w-[1600px] flex-col md:flex-row">
         {/* Left Rail: Outputs grouped by piece */}
         <aside className="w-full shrink-0 border-b border-neutral-200 bg-neutral-50/60 p-4 md:min-h-[calc(100vh-3.5rem)] md:w-72 md:border-b-0 md:border-r">

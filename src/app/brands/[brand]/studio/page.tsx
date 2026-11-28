@@ -14,11 +14,9 @@ type Props = {
 export default async function StudioPage({ params }: Props) {
   const { brand } = await params;
   const store = getBrandStore();
-  const [brands, entries, events, pendingProposals, assets] = await Promise.all([
-    store.listBrands(),
+  const [entries, events, assets] = await Promise.all([
     store.listFiles(brand),
     store.listEvents(brand, { limit: 200 }),
-    store.listProposals(brand, { status: "pending" }),
     store.listAssets(brand),
   ]);
 
@@ -45,10 +43,8 @@ export default async function StudioPage({ params }: Props) {
     <StudioWorkspace
       brand={brand}
       brandDisplayName={brandName(brand, fullFiles)}
-      brands={brands.includes(brand) ? brands : [brand, ...brands]}
       pieces={pieces}
       hasPersistedEvents={hasPersistedEvents}
-      pendingProposals={pendingProposals.length}
       logoUrl={logoUrl}
       brandColors={extractBrandColors(fullFiles)}
     />

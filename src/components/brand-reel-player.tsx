@@ -15,13 +15,17 @@ const SERIF_STACK = 'Georgia, "Iowan Old Style", "Times New Roman", serif';
 const GROTESK_STACK = '"Helvetica Neue", -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
 const MONO_STACK = 'ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, monospace';
 
-function verdictBadgeClasses(verdict: WallBrandEntry["verdict"]["verdict"]): string {
+type WallVerdictValue = NonNullable<WallBrandEntry["verdict"]>["verdict"];
+
+function verdictBadgeClasses(verdict: WallVerdictValue | null): string {
+  if (verdict === null) return "border-white/15 bg-white/[0.04] text-white/55";
   if (verdict === "pass") return "border-emerald-400/25 bg-emerald-400/10 text-emerald-300";
   if (verdict === "needs_human") return "border-amber-400/25 bg-amber-400/10 text-amber-300";
   return "border-rose-400/25 bg-rose-400/10 text-rose-300";
 }
 
-function verdictDotClasses(verdict: WallBrandEntry["verdict"]["verdict"]): string {
+function verdictDotClasses(verdict: WallVerdictValue | null): string {
+  if (verdict === null) return "bg-white/40";
   if (verdict === "pass") return "bg-emerald-400";
   if (verdict === "needs_human") return "bg-amber-400";
   return "bg-rose-400";
@@ -124,6 +128,10 @@ function SceneStage({
   useEffect(() => {
     setImgFailed(false);
   }, [scene.assetUrl]);
+
+  useEffect(() => {
+    setLogoFailed(false);
+  }, [entry.logoUrl, entry.logoDarkUrl]);
 
   // 1. TELLI — Warm Offwhite, luminous Hero Blue & Orange radial blooms, painterly illustrations, Tiempos editorial serif
   if (entry.themePreset === "telli") {
@@ -541,6 +549,16 @@ function SceneStage({
         }}
       />
 
+      {scene.assetUrl && !imgFailed && (
+        <img
+          src={scene.assetUrl}
+          alt=""
+          aria-hidden="true"
+          onError={() => setImgFailed(true)}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+        />
+      )}
+
       <div className="wall-editorial-in relative z-10 flex items-center justify-between">
         <span
           className="text-[10px] uppercase tracking-[0.18em]"
@@ -594,15 +612,21 @@ export function BrandReelPlayer({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [copiedMcp, setCopiedMcp] = useState(false);
   const [preferVideo, setPreferVideo] = useState(Boolean(entry.videoUrl));
+  // Bumped on every seek, sync restart and scene end so the playback loop restarts even when sceneIdx is unchanged.
+  const [playToken, setPlayToken] = useState(0);
+  const progressRef = useRef(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const effectivePlaying = syncPlaying && !localPaused;
   const activeScene = entry.scenes[sceneIdx] ?? entry.scenes[0];
+  const sceneCount = entry.scenes.length;
 
   // Reset synchronously when global Sync Restart is triggered
   useEffect(() => {
+    progressRef.current = 0;
     setSceneIdx(0);
     setSceneProgress(0);
+    setPlayToken((t) => t + 1);
     setLocalPaused(false);
     if (videoRef.current) {
       videoRef.current.currentTime = 0;
@@ -625,34 +649,38 @@ export function BrandReelPlayer({
     if (!effectivePlaying || (preferVideo && entry.videoUrl) || !activeScene) return;
 
     let rafId = 0;
-    const duration = activeScene.durationMs;
-    const startProgress = sceneProgress;
+    const duration = Math.max(1, activeScene.durationMs);
+    const startProgress = progressRef.current;
     let startTs: number | null = null;
 
     const tick = (now: number) => {
       if (startTs === null) startTs = now;
-      const elapsed = now - startTs;
-      const nextProgress = startProgress + elapsed / duration;
+      const nextProgress = startProgress + (now - startTs) / duration;
       if (nextProgress >= 1) {
+        progressRef.current = 0;
         setSceneProgress(0);
-        setSceneIdx((prev) => (prev + 1) % entry.scenes.length);
+        setSceneIdx((prev) => (prev + 1) % sceneCount);
+        setPlayToken((t) => t + 1);
         return;
       }
+      progressRef.current = nextProgress;
       setSceneProgress(nextProgress);
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effectivePlaying, sceneIdx, preferVideo, entry.videoUrl, entry.scenes.length]);
+  }, [effectivePlaying, sceneIdx, playToken, syncEpoch, preferVideo, entry.videoUrl, activeScene, sceneCount]);
 
   const jumpToScene = (idx: number) => {
+    progressRef.current = 0;
     setSceneIdx(idx);
     setSceneProgress(0);
+    setPlayToken((t) => t + 1);
   };
 
   const copyMcp = async () => {
+    if (!entry.mcpUrl) return;
     try {
       await navigator.clipboard.writeText(entry.mcpUrl);
       setCopiedMcp(true);
@@ -676,12 +704,19 @@ export function BrandReelPlayer({
             autoPlay={effectivePlaying}
             className="h-full w-full object-cover"
           />
-        ) : (
+        ) : activeScene ? (
           <SceneStage entry={entry} scene={activeScene} isPlaying={effectivePlaying} />
+        ) : (
+          <div
+            className="flex h-full w-full items-center justify-center px-6 text-center font-mono text-[11px] text-white/45"
+            style={{ backgroundColor: entry.palette.canvas }}
+          >
+            No scenes yet for {entry.displayName}
+          </div>
         )}
 
         {/* Top TikTok / Story segmented progress bar */}
-        {!(preferVideo && entry.videoUrl) && (
+        {!(preferVideo && entry.videoUrl) && activeScene && (
           <div className="absolute inset-x-4 top-3.5 z-20 flex gap-1.5">
             {entry.scenes.map((s, idx) => {
               const pct = idx < sceneIdx ? 100 : idx === sceneIdx ? Math.min(100, sceneProgress * 100) : 0;
@@ -760,14 +795,14 @@ export function BrandReelPlayer({
 
           {/* brand-police score & Verdict badge */}
           <span
-            title={entry.verdict.summary}
+            title={entry.verdict?.summary ?? "brand-police has not checked this piece yet"}
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${verdictBadgeClasses(
-              entry.verdict.verdict,
+              entry.verdict?.verdict ?? null,
             )}`}
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${verdictDotClasses(entry.verdict.verdict)}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${verdictDotClasses(entry.verdict?.verdict ?? null)}`} />
             <span>
-              {entry.verdict.score} · {entry.verdict.verdict.replace("_", " ")}
+              {entry.verdict ? `${entry.verdict.score} · ${entry.verdict.verdict.replace("_", " ")}` : "not checked"}
             </span>
           </span>
         </div>
@@ -780,18 +815,25 @@ export function BrandReelPlayer({
           <>
             <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs">
               <div className="flex items-center gap-3.5">
-                <Link
-                  href={entry.studioHref}
-                  className="font-medium text-white/90 transition-colors hover:text-white"
-                >
-                  Inspect in Studio →
-                </Link>
-                <Link
-                  href={entry.brandHomeHref}
-                  className="text-white/50 transition-colors hover:text-white/85"
-                >
-                  Brand home
-                </Link>
+                {entry.studioHref && (
+                  <Link
+                    href={entry.studioHref}
+                    className="font-medium text-white/90 transition-colors hover:text-white"
+                  >
+                    Inspect in Studio →
+                  </Link>
+                )}
+                {entry.brandHomeHref && (
+                  <Link
+                    href={entry.brandHomeHref}
+                    className="text-white/50 transition-colors hover:text-white/85"
+                  >
+                    Brand home
+                  </Link>
+                )}
+                {entry.origin === "fallback" && (
+                  <span className="font-mono text-[11px] text-white/40">Not onboarded yet</span>
+                )}
               </div>
 
               <button
@@ -879,6 +921,7 @@ export function BrandReelPlayer({
                 )}
 
                 {/* MCP endpoint URL */}
+                {entry.mcpUrl && (
                 <div className="border-t border-white/10 pt-3">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
@@ -896,6 +939,7 @@ export function BrandReelPlayer({
                     {entry.mcpUrl}
                   </code>
                 </div>
+                )}
               </div>
             )}
           </>

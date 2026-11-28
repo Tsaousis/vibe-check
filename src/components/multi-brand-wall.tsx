@@ -22,10 +22,13 @@ export function MultiBrandWall({ initialData }: MultiBrandWallProps) {
   // Keyboard shortcuts for clean live demo & 0:00–0:10 screen recording
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
-      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable)) return;
 
       if (e.code === "Space") {
+        // Let Space activate a focused button or link instead of toggling playback.
+        if (target?.closest("button, a, [role='button']")) return;
         e.preventDefault();
         setSyncPlaying((p) => !p);
       } else if (e.key === "c" || e.key === "C") {

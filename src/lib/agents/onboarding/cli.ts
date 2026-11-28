@@ -56,7 +56,14 @@ async function main() {
     const dir = join(values.out!, brand);
     for (const path of await store.listFiles(brand)) {
       await mkdir(dirname(join(dir, path)), { recursive: true });
-      await writeFile(join(dir, path), (await store.readFile(brand, path))!.content);
+      const { content } = (await store.readFile(brand, path))!;
+      await writeFile(join(dir, path), content);
+      for (const [, asset] of content.matchAll(/`(assets\/[^`]+)`/g)) {
+        const stored = await store.readAsset(brand, asset);
+        if (!stored) continue;
+        await mkdir(dirname(join(dir, asset)), { recursive: true });
+        await writeFile(join(dir, asset), stored.bytes);
+      }
     }
     console.log(`wrote Brand home to ${dir}`);
   }

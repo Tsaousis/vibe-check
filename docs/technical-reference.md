@@ -7,6 +7,8 @@ This document details Vibe Check's core contracts for technical evaluation: the 
 - Product specification: [`docs/spec.md`](spec.md)
 - Partner APIs & frameworks: [`docs/tech-stack.md`](tech-stack.md)
 
+> **Status on `main`:** the eight read tools (`get_brand`, `get_skill`, `get_direction`, `get_references`, `ls`, `cat`, `grep`, `search`) and the Curator are merged. `brand_police` and the `brand-police` agent (Section 2), the Onboarding agent, Skill writer and Reference scout land with PR #2 (`agents-foundation`); `propose_change` lands with PR #8 (VIB-11). Until then the server instructions already ask Client agents to call both tools, but the endpoint does not list them.
+
 ---
 
 ## 1. MCP Tool Reference
@@ -37,8 +39,8 @@ POST /api/mcp/<brand>
 | `cat` | `path: string`, `version?: number` | Raw Markdown content (including YAML frontmatter) of the latest Version or a specific historical Version | Reads any File verbatim ("view as agent") |
 | `grep` | `pattern: string`, `path?: string`, `ignore_case?: boolean` (default `true`), `limit?: number` (1–500, default 100) | `path:line: text` matches across current Files (regex with literal fallback) | Exact Rule, hex colour, or keyword lookup |
 | `search` | `query: string`, `limit?: number` (1–50, default 5) | Ranked File paths with relevance score and context snippets | Keyword discovery across the Brand home |
-| `brand_police` | `kind`, `content` (see Section 2) | `{ score, verdict, issues: [{ rule, path, source, severity, fix }] }` | Checks outputs against Rules & Exemplary work before publication |
-| `propose_change` | `summary`, `rules` / `changes`, `source` | Created **Proposal** ID (`status: "pending"`) for human Change review | Lets Client agents suggest taste updates without ever writing directly |
+| `brand_police` *(PR #2)* | `kind`, `content` (see Section 2) | `{ score, verdict, issues: [{ rule, path, source, severity, fix }] }` | Checks outputs against Rules & Exemplary work before publication |
+| `propose_change` *(PR #8)* | `summary`, `rules` / `changes`, `source` | Created **Proposal** ID (`status: "pending"`) for human Change review | Lets Client agents suggest taste updates without ever writing directly |
 
 > Every tool is implemented in its own file under `src/mcp/tools/<name>.ts` using `defineTool(...)` and registered in `src/mcp/tools/index.ts`.
 
@@ -46,7 +48,7 @@ POST /api/mcp/<brand>
 
 ## 2. `brand-police` Contract & Scoring Bands
 
-`brand-police` evaluates any Client agent output against the Brand's current Rules and Exemplary work, returning concrete fixes tied directly to each Rule's File path and Source.
+*Lands with PR #2 (`agents-foundation`).* `brand-police` evaluates any Client agent output against the Brand's current Rules and Exemplary work, returning concrete fixes tied directly to each Rule's File path and Source.
 
 ### Input contract
 
@@ -182,7 +184,7 @@ Supported `SourceKind` values:
 
 ### Agent Skills format
 
-Brand Skills under `skills/<brand>-<channel>/SKILL.md` follow the open Agent Skills convention (`name`, `description`, structured instructions). Whenever a **Proposal** is accepted via `brand-service.accept(...)`, affected Skills are automatically regenerated so every connected Client agent immediately receives the updated Rules — always ending with the `brand_police` verification step.
+Brand Skills under `skills/<brand>-<channel>/SKILL.md` follow the open Agent Skills convention (`name`, `description`, structured instructions). Whenever a **Proposal** is accepted via `brand-service.accept(...)`, affected Skills are regenerated (on `main` by the minimal Rule-section writer in `src/brand-service/skills.ts`; the Gemini Skill writer from PR #2 replaces it) so every connected Client agent immediately receives the updated Rules — always ending with the `brand_police` verification step.
 
 ---
 

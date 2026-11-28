@@ -29,8 +29,8 @@ Vibe Check is a **single Next.js (App Router) TypeScript application** with a co
 │  src/mcp/            Per-Brand MCP tools + Retrieval log hook     │
 │  src/brand-service/  Operations: onboard, propose, accept/reject, │
 │                      police, scoutReferences, figma, brandbook    │
-│  src/agents/         Gemini agents (Curator, Onboarding,          │
-│                      Skill writer, brand-police, Reference scout) │
+│  src/agents/         Gemini agents (Curator on main; Onboarding,  │
+│                      Skill writer, brand-police, Ref. scout: #2)  │
 │  src/connectors/     RawSource[] fetchers (web, PDF, Figma, ...)  │
 │  src/brand-store/    Core storage seam (hides ClickHouse & disk)  │
 └───────────────┬───────────────────────────────────┬───────────────┘
@@ -172,7 +172,7 @@ The bot runs in **Socket Mode** (no public webhook needed):
 | `npm run figma -- <brand> <url>` | Imports Figma colour/text styles, variables, and SVG logo frames (`--replay arbio-library` for offline demo) |
 | `npm run import:brandbook -- <brand> <url\|file.pdf>` | Imports a brand book (web or PDF) into high-Confidence Files tagged `[src: brandbook:<page>]` |
 
-> Tests require a running ClickHouse (`npm run db:up`). Gemini, Tavily, and HTTP fetches replay from `fixtures/recordings/`; record fresh fixtures with real keys and `VIBE_RECORD_FIXTURES=1`.
+> Tests require a running ClickHouse (`npm run db:up`). Gemini, Tavily, and HTTP fetches replay from `fixtures/recordings/`; record missing fixtures with real keys and `VIBE_RECORDED_FIXTURES=1 VIBE_RECORD_FIXTURES=1` (replay mode must stay on; `VIBE_RECORD_FIXTURES=1` alone calls the live services without saving).
 
 ---
 
@@ -184,7 +184,7 @@ src/
                    PoliceResult/Verdict, RetrievalEvent, RawSource. Import from "@/domain".
   brand-store/     Core seam (BrandStore + ClickHouseBrandStore + DiskAssets). Only module touching ClickHouse.
   brand-service/   Second seam: onboard, answerConflict, propose, accept, reject, police, scoutReferences, figma, brandbook.
-  agents/          Gemini agents: Curator (src/agents/curator.ts), Skill writer, etc.
+  agents/          Gemini agents: Curator (src/agents/curator.ts); Onboarding, Skill writer, brand-police, Reference scout land with PR #2.
   slack/           Slack Curator bot: flow.ts (Slack-free logic), blocks.ts (Block Kit), bot.ts (@slack/bolt).
   mcp/             Per-Brand MCP server. One file per tool in tools/<tool>.ts, registered in tools/index.ts.
   connectors/      RawSource[] connectors (brandbook-web, brandbook-pdf, figma, ...), registered in connectors/index.ts.
@@ -215,11 +215,11 @@ See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSET
 
 ---
 
-## Claude Desktop dry run checklist
+## Claude Desktop dry run (pending human run)
 
-Already verified via `cloudflared` quick tunnel with `npm run mcp:smoke` and Claude Code (`claude mcp list` ✔ Connected): `get_brand`, `get_skill("tiktok")`, `get_direction`, `search`, and `get_references` return Arbio content and log one Event per call in ClickHouse.
+Status: **pending human run**. Already verified from the dev VM (not Claude Desktop): through a `cloudflared` quick tunnel, `npm run mcp:smoke` and Claude Code (`claude mcp list` ✔ Connected) reach the Arbio endpoint; `get_brand`, `get_skill("tiktok")`, `get_direction`, `search`, and `get_references` return Arbio content and log one Event per call in ClickHouse.
 
-Run on the demo laptop with Claude Desktop (steps in [`docs/client-agents.md`](docs/client-agents.md)):
+Run on the demo laptop with Claude Desktop (steps in [`docs/client-agents.md`](docs/client-agents.md)) and fill in the results:
 
 - [ ] `npm run dev` + `npm run tunnel`; custom connector added (`...?client=claude-desktop`) and tools visible
 - [ ] `get_brand`, `get_skill("tiktok")`, `get_direction`, and `search` return Arbio content
@@ -228,3 +228,5 @@ Run on the demo laptop with Claude Desktop (steps in [`docs/client-agents.md`](d
 - [ ] Remotion skills uploaded (Code execution enabled); `npx remotion render` produces MP4 in sandbox (fallback: Claude Code local render)
 - [ ] Rendered MP4 / frames / scene spec sent to `brand_police`
 - [ ] LinkedIn post generated via `creation-skills/linkedin-post` + `get_skill("linkedin")`
+
+Decision: **Desktop / Code** for the on-stage Client agent (go/no-go). Fallback per spec: Claude Code (local render, local MCP) if Desktop can't render or reach `brand_police`.

@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { AssetMeta, BrandId, RawSource } from "@/domain";
 import { formatSourceTag } from "@/domain";
@@ -99,14 +98,13 @@ export interface ImportBrandbookDeps {
   today?: string;
 }
 
+/** Downloads a PDF given by URL; local files are read by the caller (CLI) and passed as bytes. */
 async function loadPdfInput(target: string, http: HttpGet): Promise<{ name: string; data: Uint8Array }> {
-  const name = path.posix.basename(/^https?:/.test(target) ? new URL(target).pathname : target.split(path.sep).join("/"));
-  if (/^https?:/.test(target)) {
-    const res = await http(target);
-    if (res.status >= 400) throw new Error(`PDF download failed (${res.status}): ${target}`);
-    return { name, data: new Uint8Array(res.body) };
-  }
-  return { name, data: new Uint8Array(await readFile(target)) };
+  if (!/^https?:\/\//i.test(target)) throw new Error(`PDF must be an http(s) URL or uploaded bytes, got "${target}"`);
+  const name = path.posix.basename(new URL(target).pathname);
+  const res = await http(target);
+  if (res.status >= 400) throw new Error(`PDF download failed (${res.status}): ${target}`);
+  return { name, data: new Uint8Array(res.body) };
 }
 
 function pageIdFor(source: RawSource): string {

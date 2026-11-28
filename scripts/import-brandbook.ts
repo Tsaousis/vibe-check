@@ -1,4 +1,6 @@
 import "../src/lib/load-env";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { createBrandService } from "../src/brand-service";
 import { createBrandStore } from "../src/brand-store";
 import { getLlm, getResearch } from "../src/ai";
@@ -16,7 +18,12 @@ const store = createBrandStore();
 const service = createBrandService({ store, llm: getLlm(), research: getResearch() });
 try {
   for (const target of targets) {
-    const input = /\.pdf($|\?)/i.test(target) ? { pdf: target } : { url: target };
+    const isPdf = /\.pdf($|\?)/i.test(target);
+    const input = !isPdf
+      ? { url: target }
+      : /^https?:\/\//i.test(target)
+        ? { pdf: target }
+        : { pdf: { name: path.basename(target), data: new Uint8Array(await readFile(target)) } };
     for await (const ev of service.importBrandbook(brand, input)) {
       if (ev.type === "log") console.log(`  ${ev.message}`);
       else if (ev.type === "asset") console.log(`  asset ${ev.asset.path}`);

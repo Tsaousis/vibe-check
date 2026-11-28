@@ -61,12 +61,14 @@ describe("brand-book import", () => {
       () => {},
     );
     expect(sources).toHaveLength(11);
+    await expect(brandbookPdfConnector.fetch({ brand: "make", target: PDF }, () => {})).rejects.toThrow(/http\(s\) URL/);
     expect(sources.every((s) => s.kind === "pdf")).toBe(true);
     expect(sources[2].url).toBe("make-brand-guidelines.pdf#p3");
     expect(sources[2].text).toMatch(/clear ?space/i);
 
     const brand = uniqueBrand("make");
-    const events = await drain(service.importBrandbook(brand, { pdf: PDF }));
+    await expect(drain(service.importBrandbook(brand, { pdf: PDF }))).rejects.toThrow(/http\(s\) URL/);
+    const events = await drain(service.importBrandbook(brand, { pdf: { name: "make-brand-guidelines.pdf", data } }));
     expect(events.filter((e) => e.type === "error")).toEqual([]);
     const logo = (await store.readFile(brand, "identity/logo.md"))!;
     expect(logo.frontmatter.confidence).toBe("high");

@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { extractText, getDocumentProxy } from "unpdf";
 import type { RawSource } from "@/domain";
@@ -18,17 +17,15 @@ export function pdfPageId(name: string, page: number): string {
 }
 
 async function loadPdf(target: string, http: HttpGet): Promise<Uint8Array> {
-  if (/^https?:\/\//.test(target)) {
-    const res = await http(target);
-    if (res.status >= 400) throw new Error(`PDF download failed (${res.status}): ${target}`);
-    return new Uint8Array(res.body);
-  }
-  return new Uint8Array(await readFile(target));
+  if (!/^https?:\/\//i.test(target)) throw new Error(`PDF must be an http(s) URL or uploaded bytes (options.data), got "${target}"`);
+  const res = await http(target);
+  if (res.status >= 400) throw new Error(`PDF download failed (${res.status}): ${target}`);
+  return new Uint8Array(res.body);
 }
 
 /**
  * Brand-book PDF import: one RawSource per page (text), plus the PDF itself as a RawAsset on
- * the first page. Accepts a local path, an https URL, or uploaded bytes (`options.data`).
+ * the first page. Accepts an http(s) URL or uploaded bytes (`options.data`); never reads local paths.
  */
 export function createBrandbookPdfConnector(http: () => HttpGet = getHttp): Connector {
   return {

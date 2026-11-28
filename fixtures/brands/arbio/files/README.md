@@ -6,21 +6,22 @@ updated: 2026-11-28
 
 # Arbio
 
-Arbio runs short-term rental apartments in Berlin and other European cities for property owners, and hosts guests who want to live like locals, not tourists.
+Arbio is an AI-native property management platform for vacation rentals in Europe: it runs over 2,000 apartments for owners and property managers, and hosts guests in Berlin, Hamburg, Vienna, Leipzig and Graz. [src: web:https://arbio.com/en/about-arbio]
 
 ## The Brand in one line
 
-Calm, competent hospitality: homes that just work, explained in plain words. [src: web:https://arbio.com]
+AI in the background. People in the foreground. [src: web:https://arbio.com/en]
 
 ## Where to look
 
-- `identity/colors.md`, `identity/typography.md`, `identity/logo.md`: how Arbio looks.
-- `voice/tone.md`: how Arbio sounds.
+- `identity/colors.md`, `identity/typography.md`, `identity/logo.md`, `identity/imagery.md`: how Arbio looks.
+- `voice/tone.md`, `voice/values.md`: how Arbio sounds and what it believes.
 - `direction/now.md`: what Arbio is pushing right now.
-- `references/`: what Arbio borrows from other brands.
+- `references/`: what Arbio borrows from other brands (Airbnb, citizenM, Hygge).
 - `skills/arbio-<channel>/SKILL.md`: how to make content for one channel.
 
 ## Always
 
 - Before returning anything public, call `brand_police` and fix every issue.
 - Every Rule ends with its Source as `[src: kind:detail]`. Don't invent Rules without a Source.
+- Arbio's own Rules always win over any Reference.

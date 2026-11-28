@@ -61,9 +61,9 @@ describe("MCP brand tools (Arbio fixture)", () => {
   it("get_brand returns colour tokens, typography, voice and sourced top Rules", async () => {
     const { res, out } = await call("get_brand");
     expect(res.isError).toBeFalsy();
-    expect(out).toContain("Calm, competent hospitality");
-    expect(out).toContain("Arbio Forest #1F3D36");
-    expect(out).toContain("Fraunces");
+    expect(out).toContain("AI in the background. People in the foreground.");
+    expect(out).toContain("Arbio Lime #DDF299");
+    expect(out).toContain("Haas Grotesk Display");
     expect(out).toMatch(/No hype words/);
     expect(out).toMatch(/## Top Rules\n- .+\(identity\/|voice\//);
     expect(out).toContain("arbio-tiktok");
@@ -88,32 +88,34 @@ describe("MCP brand tools (Arbio fixture)", () => {
   it("get_direction returns what the Brand is pushing now", async () => {
     const { res, out } = await call("get_direction");
     expect(res.isError).toBeFalsy();
-    expect(out).toContain("Kreuzberg");
+    expect(out).toContain("Winter stays");
     expect(out).toContain("direction/now.md");
   });
 
   it("get_references ranks by weight and goal fit, and k limits the result", async () => {
     const { out: imagery } = await call("get_references", { goal: "Instagram imagery of a calm apartment", k: 1 });
-    expect(imagery).toContain("Kinfolk");
+    expect(imagery).toContain("Airbnb");
     expect(imagery).not.toContain("Aesop");
     const { out: video } = await call("get_references", { goal: "slow video pacing for TikTok", k: 1 });
     expect(video).toContain("Aesop");
     const { out: both } = await call("get_references", { goal: "anything" });
-    expect(both).toContain("Kinfolk");
+    expect(both).toContain("Airbnb");
     expect(both).toContain("Aesop");
     expect(both).toMatch(/Rules always win/);
+    const { out: winter } = await call("get_references", { goal: "hygge winter mood", k: 1 });
+    expect(winter).toContain("Hygge");
   });
 
   it("search ranks Files by keywords", async () => {
-    const { out } = await call("search", { query: "terracotta accent" });
+    const { out } = await call("search", { query: "lime accent" });
     expect(out.split("\n")[0]).toContain("identity/colors.md");
     const { out: none } = await call("search", { query: "zzzqqq" });
     expect(none).toMatch(/No Files match/);
   });
 
   it("grep finds lines with path and line number, optionally under a directory", async () => {
-    const { out } = await call("grep", { pattern: "#1f3d36" });
-    expect(out).toMatch(/^identity\/colors\.md:\d+: .*#1F3D36/m);
+    const { out } = await call("grep", { pattern: "#ddf299" });
+    expect(out).toMatch(/^identity\/colors\.md:\d+: .*#DDF299/m);
     const { out: voice } = await call("grep", { pattern: "never", path: "voice" });
     expect(voice.split("\n").every((l) => l.startsWith("voice/"))).toBe(true);
   });

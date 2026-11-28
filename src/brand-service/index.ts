@@ -1,21 +1,22 @@
-import { randomUUID } from "node:crypto";
-import type { FileVersion, Proposal } from "@/domain";
+import type { Proposal } from "@/domain";
 import { getLlm, getResearch, type Llm, type Research } from "@/ai";
 import { getBrandStore, type BrandStore } from "@/brand-store";
-import { applyRuleEditsToChanges, proposeChange } from "./propose";
+import { onboardFigma } from "./figma";
+import { buildChanges, propose } from "./propose";
+import { createRuleSectionSkillWriter, type SkillWriter } from "./skills";
+import { importBrandbook } from "./import-brandbook";
 import type { BrandService } from "./types";
 
 export type * from "./types";
+export type { SkillWriter } from "./skills";
+export { recordProposal } from "./record";
 
 export interface BrandServiceDeps {
   store: BrandStore;
   llm: Llm;
   research: Research;
-  /**
-   * Optional hook invoked immediately after a Proposal's File Versions are written.
-   * Returns the paths of regenerated Skills (wired by the Skill writer ticket, VIB-17).
-   */
-  onAccept?: (proposal: Proposal, written: FileVersion[]) => Promise<string[]>;
+  /** Regenerates Skills on accept; defaults to the minimal rule-section writer. */
+  skillWriter?: SkillWriter;
 }
 
 export class NotImplementedError extends Error {
@@ -31,36 +32,44 @@ export class NotImplementedError extends Error {
  * replace the stub here with an import so parallel work doesn't conflict.
  */
 export function createBrandService(deps: BrandServiceDeps): BrandService {
-  const { store, onAccept } = deps;
+  const { store, llm } = deps;
+  const skillWriter = deps.skillWriter ?? createRuleSectionSkillWriter(store);
 
   return {
-    // eslint-disable-next-line require-yield
-    async *onboard() {
+    async *onboard(brand, url, options = {}) {
+      // Figma-only onboarding ("Connect my sources" with just the Figma toggle) runs the real connector.
+      // TODO(onboarding agent ticket): run Figma via onboardFigma() alongside the other sources.
+      const connectors = options.connectors ?? [];
+      if (!options.research && connectors.length === 1 && connectors[0] === "figma") {
+        yield* onboardFigma({ store }, brand, options.targets?.figma ?? url);
+        return;
+      }
       throw new NotImplementedError("onboard", "onboarding agent ticket");
+    },
+
+    importBrandbook(brand, input) {
+      return importBrandbook({ store, llm }, brand, input);
     },
 
     async answerConflict() {
       throw new NotImplementedError("answerConflict", "onboarding agent ticket");
     },
 
-    async propose(brand, trigger, input) {
-      return proposeChange(store, brand, trigger, input);
-    },
+    propose: (brand, trigger, input) => propose(deps, brand, trigger, input),
 
-    /** Applies a pending Proposal: writes one Version per change and records the decision. */
+    /**
+     * Applies a pending Proposal: writes one Version per change, regenerates the affected
+     * Skills and records the decision. Edited rules without changes get their changes rebuilt.
+     */
     async accept(brand, proposalId, opts = {}) {
       const pending = await store.getProposal(brand, proposalId);
       if (!pending) throw new Error(`Proposal ${proposalId} not found`);
       if (pending.status !== "pending") throw new Error(`Proposal ${proposalId} is already ${pending.status}`);
-
-      const edits = opts.edits ? { ...opts.edits } : undefined;
-      if (edits?.rules && !edits.changes) {
-        edits.changes = applyRuleEditsToChanges(pending, edits.rules);
-      }
-
+      const edits = opts.edits?.rules && !opts.edits.changes
+        ? { ...opts.edits, changes: await buildChanges(store, brand, opts.edits.rules.map((r) => ({ ...r, path: r.path ?? pending.changes[0]?.path }))) }
+        : opts.edits;
       const proposal: Proposal = { ...pending, ...edits };
-      const decidedBy = opts.decidedBy ?? "human";
-      const written: FileVersion[] = [];
+      const written = [];
       for (const change of proposal.changes) {
         written.push(
           await store.writeFile({
@@ -68,38 +77,36 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
             path: change.path,
             content: change.content,
             source: `proposal:${proposalId}`,
-            author: decidedBy,
+            author: opts.decidedBy ?? "human",
           }),
         );
       }
-
-      // Hook for Skill writer (VIB-17): regenerate proposal.affectedSkills after Versions land.
-      const regeneratedSkills = onAccept ? await onAccept(proposal, written) : [];
+      const skillVersions = await skillWriter.regenerate(brand, proposal.affectedSkills, {
+        proposal,
+        author: "skill-writer",
+      });
+      written.push(...skillVersions);
+      const regeneratedSkills = skillVersions.map((v) => v.path);
       await store.appendProposalEvent({
         proposalId,
         brand,
         status: "accepted",
-        payload: { decidedBy, proposal: edits ?? {}, regeneratedSkills },
+        payload: { decidedBy: opts.decidedBy ?? "human", proposal: edits ?? {}, edited: Boolean(edits), regeneratedSkills },
       });
-      return {
-        proposal: { ...proposal, status: "accepted", decidedBy, decidedAt: new Date().toISOString() },
-        written,
-        regeneratedSkills,
-      };
+      return { proposal: { ...proposal, status: "accepted" }, written, regeneratedSkills };
     },
 
     async reject(brand, proposalId, opts = {}) {
       const pending = await store.getProposal(brand, proposalId);
       if (!pending) throw new Error(`Proposal ${proposalId} not found`);
       if (pending.status !== "pending") throw new Error(`Proposal ${proposalId} is already ${pending.status}`);
-      const decidedBy = opts.decidedBy ?? "human";
       await store.appendProposalEvent({
         proposalId,
         brand,
         status: "rejected",
-        payload: { decidedBy, reason: opts.reason ?? "" },
+        payload: { decidedBy: opts.decidedBy ?? "human", reason: opts.reason ?? "" },
       });
-      return { ...pending, status: "rejected", decidedBy, decidedAt: new Date().toISOString() };
+      return { ...pending, status: "rejected" };
     },
 
     async police() {
@@ -110,17 +117,6 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       throw new NotImplementedError("scoutReferences", "Reference scout ticket");
     },
   };
-}
-
-/** Records a new pending Proposal (used by the Curator and tests). */
-export async function recordProposal(
-  store: BrandStore,
-  input: Omit<Proposal, "id" | "status" | "createdAt"> & { id?: string },
-): Promise<Proposal> {
-  const id = input.id ?? randomUUID();
-  const { id: _ignored, ...rest } = input;
-  await store.appendProposalEvent({ proposalId: id, brand: input.brand, status: "pending", payload: { ...rest } });
-  return (await store.getProposal(input.brand, id))!;
 }
 
 const globalForService = globalThis as unknown as { __vibeBrandService?: BrandService };

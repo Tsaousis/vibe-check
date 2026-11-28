@@ -67,14 +67,25 @@ export interface ScoutedReference {
   avoid: string[];
 }
 
+/** Brand-book Sources to import: a guidelines site, a PDF (path, URL or uploaded bytes), or both. */
+export interface BrandbookImportInput {
+  url?: string;
+  pdf?: string | { name: string; data: Uint8Array };
+  /** Max pages to crawl on the site (default 15). */
+  maxPages?: number;
+}
+
 /**
  * brand-service: the second seam. The UI, Slack bot, MCP tools and onboarding call this,
  * never brand-store or the agents directly.
  */
 export interface BrandService {
   onboard(brand: BrandId, url: string, options?: OnboardOptions): AsyncIterable<OnboardEvent>;
+  /** Imports an existing brand book into high-Confidence Files tagged `[src: brandbook:<page>]`. */
+  importBrandbook(brand: BrandId, input: BrandbookImportInput): AsyncIterable<OnboardEvent>;
   answerConflict(brand: BrandId, answer: ConflictAnswer): Promise<FileVersion[]>;
-  propose(brand: BrandId, trigger: ProposalTrigger, input: ProposeInput): Promise<Proposal>;
+  /** Runs the Curator; resolves to null when the input states no taste (small talk). */
+  propose(brand: BrandId, trigger: ProposalTrigger, input: ProposeInput): Promise<Proposal | null>;
   accept(brand: BrandId, proposalId: string, opts?: { edits?: Partial<Pick<Proposal, "changes" | "rules" | "summary">>; decidedBy?: string }): Promise<AcceptResult>;
   reject(brand: BrandId, proposalId: string, opts?: { decidedBy?: string; reason?: string }): Promise<Proposal>;
   police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string }): Promise<PoliceResult>;

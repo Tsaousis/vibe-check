@@ -85,6 +85,7 @@ export const SOURCE_KINDS = [
   "ref",
   "human",
   "studio",
+  "figma",
 ] as const;
 export type SourceKind = (typeof SOURCE_KINDS)[number];
 
@@ -142,6 +143,8 @@ export interface Proposal {
   /** Exemplary work that breaks the new Rules. */
   conflictingExemplary: FilePath[];
   source: RuleSource;
+  /** Where it came from, e.g. { slack: { channel, ts, threadTs, user } } so replies stay in sync. */
+  context?: Record<string, unknown>;
   status: ProposalStatus;
   createdAt: string;
   decidedAt?: string;

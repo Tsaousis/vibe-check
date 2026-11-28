@@ -27,3 +27,19 @@ export function appBaseUrl(): string {
 export function useRecordedFixtures(): boolean {
   return process.env.VIBE_RECORDED_FIXTURES === "1";
 }
+
+/** Figma personal access token for the Figma connector (empty when not configured). */
+export function figmaToken(): string {
+  return process.env.FIGMA_TOKEN || "";
+}
+
+export function slackConfig() {
+  return {
+    botToken: process.env.SLACK_BOT_TOKEN ?? "",
+    appToken: process.env.SLACK_APP_TOKEN ?? "",
+    /** Brand this workspace's Curator writes to. */
+    brand: process.env.SLACK_BRAND || "arbio",
+    /** Channels read without a mention ("*" = every channel the bot is in). */
+    watchChannels: (process.env.SLACK_WATCH_CHANNELS || "marketing").split(",").map((c) => c.trim().replace(/^#/, "")).filter(Boolean),
+  };
+}

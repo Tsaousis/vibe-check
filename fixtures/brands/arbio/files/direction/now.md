@@ -4,8 +4,8 @@ confidence: medium
 updated: 2026-11-28
 ---
 
-# Now (Q4 2026)
+# Now (winter 2026)
 
-- Launching new apartments in Kreuzberg; lead with neighbourhood life (cafés, canal walks). [src: linkedin:arbio]
-- Winter stays: cosy, warm light, long-stay discounts for remote workers. [src: web:https://arbio.com/stay]
-- Owner acquisition in Berlin and Vienna: "earn more, do nothing". [src: web:https://arbio.com/owners]
+- The platform opens up: external property managers run on Arbio for the first time. [src: web:https://arbio.com/en/about-arbio]
+- Arbio Portal: a free AI chat for owners about pricing, occupancy and performance. [src: web:https://arbio.com/en]
+- Winter stays: cosy apartments, self check-in, a few nights or several weeks. [src: web:https://arbio.com/en/arbio-for-guests]

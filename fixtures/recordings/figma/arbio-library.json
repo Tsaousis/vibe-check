@@ -1,0 +1,452 @@
+{
+  "_note": "Recorded-shape Figma REST responses for a demo Arbio library (shapes from https://www.figma.com/developers/api). Replace with a live recording via `npm run figma -- <brand> <file-url> --record <name>`.",
+  "fileKey": "aRb1oBrandL1brary",
+  "responses": {
+    "/v1/files/aRb1oBrandL1brary": {
+      "json": {
+        "name": "Arbio Brand Library",
+        "lastModified": "2026-11-20T10:00:00Z",
+        "version": "123",
+        "role": "viewer",
+        "editorType": "figma",
+        "document": {
+          "id": "0:0",
+          "name": "Document",
+          "type": "DOCUMENT",
+          "children": [
+            {
+              "id": "0:1",
+              "name": "Brand",
+              "type": "CANVAS",
+              "children": [
+                {
+                  "id": "2:1",
+                  "name": "Identity",
+                  "type": "SECTION",
+                  "children": [
+                    {
+                      "id": "2:2",
+                      "name": "Logo / Wordmark",
+                      "type": "FRAME",
+                      "children": [
+                        {
+                          "id": "2:3",
+                          "name": "arbio",
+                          "type": "TEXT"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "2:4",
+                      "name": "Logomark",
+                      "type": "COMPONENT",
+                      "children": [
+                        {
+                          "id": "2:5",
+                          "name": "Circle",
+                          "type": "ELLIPSE"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "2:6",
+                      "name": "Colour swatches",
+                      "type": "FRAME",
+                      "children": [
+                        {
+                          "id": "2:7",
+                          "name": "Forest",
+                          "type": "RECTANGLE"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "0:2",
+              "name": "Website",
+              "type": "CANVAS",
+              "children": [
+                {
+                  "id": "3:1",
+                  "name": "Homepage hero",
+                  "type": "FRAME",
+                  "children": [
+                    {
+                      "id": "3:2",
+                      "name": "Footer logo",
+                      "type": "INSTANCE"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "components": {
+          "2:4": {
+            "key": "c24",
+            "name": "Logomark",
+            "description": ""
+          }
+        },
+        "styles": {
+          "1:2": {
+            "key": "k12",
+            "name": "Brand/Forest",
+            "styleType": "FILL",
+            "remote": false,
+            "description": "Primary: logo, headlines, buttons"
+          },
+          "1:3": {
+            "key": "k13",
+            "name": "Brand/Linen",
+            "styleType": "FILL",
+            "remote": false,
+            "description": "Backgrounds"
+          },
+          "1:4": {
+            "key": "k14",
+            "name": "Accent/Terracotta",
+            "styleType": "FILL",
+            "remote": false,
+            "description": "Accent, one element per layout"
+          },
+          "1:5": {
+            "key": "k15",
+            "name": "Neutral/Ink",
+            "styleType": "FILL",
+            "remote": false,
+            "description": ""
+          },
+          "1:6": {
+            "key": "k16",
+            "name": "Display/H1",
+            "styleType": "TEXT",
+            "remote": false,
+            "description": ""
+          },
+          "1:7": {
+            "key": "k17",
+            "name": "Body/Regular",
+            "styleType": "TEXT",
+            "remote": false,
+            "description": ""
+          },
+          "1:8": {
+            "key": "k18",
+            "name": "Caption/Video",
+            "styleType": "TEXT",
+            "remote": false,
+            "description": ""
+          },
+          "1:9": {
+            "key": "k19",
+            "name": "Shadow/Soft",
+            "styleType": "EFFECT",
+            "remote": false,
+            "description": ""
+          }
+        },
+        "schemaVersion": 0
+      }
+    },
+    "/v1/files/aRb1oBrandL1brary/styles": {
+      "json": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "styles": [
+            {
+              "key": "k15",
+              "file_key": "aRb1oBrandL1brary",
+              "node_id": "1:5",
+              "style_type": "FILL",
+              "name": "Neutral/Ink",
+              "description": "Body text",
+              "thumbnail_url": "",
+              "created_at": "2026-11-01T00:00:00Z",
+              "updated_at": "2026-11-01T00:00:00Z",
+              "sort_position": ""
+            }
+          ]
+        }
+      }
+    },
+    "/v1/files/aRb1oBrandL1brary/nodes?ids=1%3A2%2C1%3A3%2C1%3A4%2C1%3A5%2C1%3A6%2C1%3A7%2C1%3A8": {
+      "json": {
+        "name": "Arbio Brand Library",
+        "lastModified": "2026-11-20T10:00:00Z",
+        "nodes": {
+          "1:2": {
+            "document": {
+              "id": "1:2",
+              "name": "Brand/Forest",
+              "type": "RECTANGLE",
+              "fills": [
+                {
+                  "blendMode": "NORMAL",
+                  "type": "SOLID",
+                  "color": {
+                    "r": 0.12156862745098039,
+                    "g": 0.23921568627450981,
+                    "b": 0.21176470588235294,
+                    "a": 1
+                  }
+                }
+              ]
+            },
+            "components": {},
+            "styles": {}
+          },
+          "1:3": {
+            "document": {
+              "id": "1:3",
+              "name": "Brand/Linen",
+              "type": "RECTANGLE",
+              "fills": [
+                {
+                  "blendMode": "NORMAL",
+                  "type": "SOLID",
+                  "color": {
+                    "r": 0.9568627450980393,
+                    "g": 0.9372549019607843,
+                    "b": 0.9019607843137255,
+                    "a": 1
+                  }
+                }
+              ]
+            },
+            "components": {},
+            "styles": {}
+          },
+          "1:4": {
+            "document": {
+              "id": "1:4",
+              "name": "Accent/Terracotta",
+              "type": "RECTANGLE",
+              "fills": [
+                {
+                  "blendMode": "NORMAL",
+                  "type": "SOLID",
+                  "color": {
+                    "r": 0.7843137254901961,
+                    "g": 0.39215686274509803,
+                    "b": 0.23137254901960785,
+                    "a": 1
+                  }
+                }
+              ]
+            },
+            "components": {},
+            "styles": {}
+          },
+          "1:5": {
+            "document": {
+              "id": "1:5",
+              "name": "Neutral/Ink",
+              "type": "RECTANGLE",
+              "fills": [
+                {
+                  "blendMode": "NORMAL",
+                  "type": "SOLID",
+                  "color": {
+                    "r": 0.10196078431372549,
+                    "g": 0.10196078431372549,
+                    "b": 0.10196078431372549,
+                    "a": 1
+                  }
+                }
+              ]
+            },
+            "components": {},
+            "styles": {}
+          },
+          "1:6": {
+            "document": {
+              "id": "1:6",
+              "name": "Display/H1",
+              "type": "TEXT",
+              "characters": "Ag",
+              "style": {
+                "fontFamily": "Fraunces",
+                "fontPostScriptName": "Fraunces-Regular",
+                "fontWeight": 400,
+                "fontSize": 56,
+                "lineHeightPx": 61.6,
+                "letterSpacing": -1.12,
+                "textCase": "ORIGINAL",
+                "textAlignHorizontal": "LEFT"
+              }
+            },
+            "components": {},
+            "styles": {}
+          },
+          "1:7": {
+            "document": {
+              "id": "1:7",
+              "name": "Body/Regular",
+              "type": "TEXT",
+              "characters": "Ag",
+              "style": {
+                "fontFamily": "Inter",
+                "fontPostScriptName": "Inter-Regular",
+                "fontWeight": 400,
+                "fontSize": 16,
+                "lineHeightPx": 24,
+                "letterSpacing": 0,
+                "textAlignHorizontal": "LEFT"
+              }
+            },
+            "components": {},
+            "styles": {}
+          },
+          "1:8": {
+            "document": {
+              "id": "1:8",
+              "name": "Caption/Video",
+              "type": "TEXT",
+              "characters": "Ag",
+              "style": {
+                "fontFamily": "Inter",
+                "fontPostScriptName": "Inter-Medium",
+                "fontWeight": 500,
+                "fontSize": 14,
+                "lineHeightPx": 18.2,
+                "letterSpacing": 0.14,
+                "textAlignHorizontal": "CENTER"
+              }
+            },
+            "components": {},
+            "styles": {}
+          }
+        }
+      }
+    },
+    "/v1/files/aRb1oBrandL1brary/variables/local": {
+      "json": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "variableCollections": {
+            "VariableCollectionId:1:0": {
+              "id": "VariableCollectionId:1:0",
+              "name": "Tokens",
+              "key": "vc1",
+              "modes": [
+                {
+                  "modeId": "1:0",
+                  "name": "Light"
+                },
+                {
+                  "modeId": "1:1",
+                  "name": "Dark"
+                }
+              ],
+              "defaultModeId": "1:0",
+              "remote": false,
+              "hiddenFromPublishing": false,
+              "variableIds": [
+                "VariableID:1:1",
+                "VariableID:1:2",
+                "VariableID:1:3"
+              ]
+            }
+          },
+          "variables": {
+            "VariableID:1:1": {
+              "id": "VariableID:1:1",
+              "name": "color/primary",
+              "key": "v1",
+              "variableCollectionId": "VariableCollectionId:1:0",
+              "resolvedType": "COLOR",
+              "valuesByMode": {
+                "1:0": {
+                  "r": 0.12156862745098039,
+                  "g": 0.23921568627450981,
+                  "b": 0.21176470588235294,
+                  "a": 1
+                },
+                "1:1": {
+                  "r": 0.9568627450980393,
+                  "g": 0.9372549019607843,
+                  "b": 0.9019607843137255,
+                  "a": 1
+                }
+              },
+              "remote": false,
+              "description": "",
+              "hiddenFromPublishing": false,
+              "scopes": [
+                "ALL_SCOPES"
+              ],
+              "codeSyntax": {}
+            },
+            "VariableID:1:2": {
+              "id": "VariableID:1:2",
+              "name": "color/button",
+              "key": "v2",
+              "variableCollectionId": "VariableCollectionId:1:0",
+              "resolvedType": "COLOR",
+              "valuesByMode": {
+                "1:0": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1:1"
+                },
+                "1:1": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1:1"
+                }
+              },
+              "remote": false,
+              "description": "",
+              "hiddenFromPublishing": false,
+              "scopes": [
+                "ALL_SCOPES"
+              ],
+              "codeSyntax": {}
+            },
+            "VariableID:1:3": {
+              "id": "VariableID:1:3",
+              "name": "radius/card",
+              "key": "v3",
+              "variableCollectionId": "VariableCollectionId:1:0",
+              "resolvedType": "FLOAT",
+              "valuesByMode": {
+                "1:0": 12,
+                "1:1": 12
+              },
+              "remote": false,
+              "description": "",
+              "hiddenFromPublishing": false,
+              "scopes": [
+                "CORNER_RADIUS"
+              ],
+              "codeSyntax": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/images/aRb1oBrandL1brary?ids=2%3A2%2C2%3A4&format=svg": {
+      "json": {
+        "err": null,
+        "images": {
+          "2:2": "https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/wordmark-2-2.svg",
+          "2:4": "https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/logomark-2-4.svg"
+        },
+        "status": 200
+      }
+    },
+    "https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/wordmark-2-2.svg": {
+      "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"80\" viewBox=\"0 0 240 80\"><text x=\"120\" y=\"54\" text-anchor=\"middle\" font-family=\"Fraunces, Georgia, serif\" font-size=\"44\" fill=\"#1F3D36\">arbio</text></svg>",
+      "contentType": "image/svg+xml"
+    },
+    "https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/logomark-2-4.svg": {
+      "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><circle cx=\"40\" cy=\"40\" r=\"36\" fill=\"#1F3D36\"/><text x=\"40\" y=\"52\" text-anchor=\"middle\" font-family=\"Fraunces, Georgia, serif\" font-size=\"36\" fill=\"#F4EFE6\">a</text></svg>",
+      "contentType": "image/svg+xml"
+    }
+  }
+}

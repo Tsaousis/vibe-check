@@ -1,214 +1,125 @@
-import {
-  formatSourceTag,
-  parseSourceTags,
-  stripSourceTags,
-  type BrandId,
-  type FileChange,
-  type FilePath,
-  type Proposal,
-  type ProposalTrigger,
-  type Rule,
-  type RuleSource,
-} from "@/domain";
-import { normalizePath, type BrandStore } from "@/brand-store";
-import { recordProposal } from "./index";
+import { curate } from "@/agents/curator";
+import type { BrandStore } from "@/brand-store";
+import { formatSourceTag, stripSourceTags, type BrandFile, type BrandId, type FileChange, type Proposal, type ProposalTrigger, type Rule } from "@/domain";
+import type { BrandServiceDeps } from "./index";
+import { recordProposal } from "./record";
 import type { ProposeInput } from "./types";
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-/** Infers a sensible target File when the caller did not specify `context.path`. */
-function inferTargetPath(text: string): FilePath {
-  const lower = text.toLowerCase();
-  if (/\b(color|colour|hex|#[0-9a-f]{3,6}|palette|accent|background)\b/.test(lower)) return "identity/colors.md";
-  if (/\b(font|typeface|typography|serif|sans|heading|headline)\b/.test(lower)) return "identity/typography.md";
-  if (/\b(logo|wordmark|mark|lockup)\b/.test(lower)) return "identity/logo.md";
-  if (/\b(photo|image|imagery|face|faces|alcohol|shot|lighting|visual|visuals)\b/.test(lower)) return "identity/imagery.md";
-  if (/\b(motion|video|pacing|cut|transition|hook|tiktok|reel)\b/.test(lower)) return "identity/motion.md";
-  if (/\b(campaign|launch|focus|quarter|direction|pushing)\b/.test(lower)) return "direction/now.md";
-  return "voice/tone.md";
-}
-
-function titleFromPath(path: FilePath): string {
-  const base = path.split("/").pop()?.replace(/\.md$/i, "") ?? path;
-  return base
-    .split(/[-_]/g)
-    .filter(Boolean)
-    .map((w) => w[0].toUpperCase() + w.slice(1))
-    .join(" ");
-}
-
-/** Parses one or more Rule statements from input text, attaching `fallbackSource` when no tag is present. */
-export function extractProposedRules(text: string, fallbackSource: RuleSource, path: FilePath): Rule[] {
-  const rawLines = text
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
-
-  const rules: Rule[] = [];
-  for (const raw of rawLines) {
-    if (raw.startsWith("#") || raw === "---") continue;
-    const cleaned = raw.replace(/^(?:[-*+]|\d+\.)\s+/, "").trim();
-    if (!cleaned) continue;
-    const parsedSources = parseSourceTags(cleaned);
-    const sources = parsedSources.length > 0 ? parsedSources : [fallbackSource];
-    const ruleText = stripSourceTags(cleaned);
-    if (!ruleText) continue;
-    rules.push({ text: ruleText, sources, path });
-  }
-  return rules;
-}
-
-function formatRuleBullet(rule: Rule): string {
-  const tags = rule.sources.map(formatSourceTag).join(" ");
-  return `- ${rule.text}${tags ? ` ${tags}` : ""}`;
-}
-
-/** Inserts new Rule bullets into an existing File (or scaffolds a new one). */
-export function buildProposedFileContent(
-  existingContent: string | null,
-  path: FilePath,
-  rules: Rule[],
-  rawText: string,
-): string {
-  const trimmedRaw = rawText.trimStart();
-  if (trimmedRaw.startsWith("---\n") || trimmedRaw.startsWith("---\r\n")) {
-    return rawText.replace(/\r\n/g, "\n");
-  }
-
-  const bullets = rules.map(formatRuleBullet);
-  const today = todayIso();
-
-  if (!existingContent) {
-    const title = titleFromPath(path);
-    return [
-      "---",
-      `how_to_use: Follow these ${title.toLowerCase()} Rules before publishing anything for this Brand.`,
-      "confidence: medium",
-      `updated: ${today}`,
-      "---",
-      "",
-      `# ${title}`,
-      "",
-      "## Rules",
-      "",
-      ...bullets,
-      "",
-    ].join("\n");
-  }
-
-  let next = existingContent.replace(/\r\n/g, "\n");
-  // Update frontmatter `updated:` date if present.
-  next = next.replace(/^(---[\s\S]*?\nupdated:\s*)([^\n]+)(\n[\s\S]*?---)/, `$1${today}$3`);
-
-  if (bullets.length === 0) return next;
-
-  const lines = next.split("\n");
-  const rulesHeaderIdx = lines.findIndex((l) => /^##\s+Rules\s*$/i.test(l.trim()));
-
-  if (rulesHeaderIdx >= 0) {
-    // Insert right before the next `## ` section, or at the end of the file.
-    let insertIdx = lines.length;
-    for (let i = rulesHeaderIdx + 1; i < lines.length; i++) {
-      if (/^##\s+/.test(lines[i])) {
-        insertIdx = i;
-        break;
-      }
-    }
-    // Trim trailing blank lines immediately before insertIdx so bullets stay grouped.
-    while (insertIdx > rulesHeaderIdx + 1 && lines[insertIdx - 1].trim() === "") {
-      insertIdx--;
-    }
-    lines.splice(insertIdx, 0, ...bullets);
-    return lines.join("\n").replace(/\n*$/, "\n");
-  }
-
-  return `${next.trimEnd()}\n\n## Rules\n\n${bullets.join("\n")}\n`;
-}
-
-/** Rebuilds FileChanges when a human edits Rule text in Change reviews without editing raw File content directly. */
-export function applyRuleEditsToChanges(pending: Proposal, editedRules: Rule[]): FileChange[] {
-  return pending.changes.map((change) => {
-    let content = change.content;
-    pending.rules.forEach((oldRule, idx) => {
-      const nextRule = editedRules[idx];
-      if (!nextRule || nextRule.text === oldRule.text) return;
-      if (oldRule.path && oldRule.path !== change.path) return;
-      const oldBullet = formatRuleBullet(oldRule);
-      const nextBullet = formatRuleBullet({
-        ...oldRule,
-        text: nextRule.text,
-        sources: nextRule.sources?.length ? nextRule.sources : oldRule.sources,
-      });
-      if (content.includes(oldBullet)) {
-        content = content.replace(oldBullet, nextBullet);
-      } else if (content.includes(oldRule.text)) {
-        content = content.replace(oldRule.text, nextRule.text);
-      }
-    });
-    return { ...change, content };
-  });
-}
-
 /**
- * Turns a trigger + input into a pending Proposal recorded in `proposal_events`.
- * Never mutates Brand home Files directly; a human must accept the Proposal.
+ * propose: runs the Curator on a message and records a pending Proposal with the File
+ * changes, affected Skills and conflicting Exemplary work. Returns null when the message
+ * doesn't state taste (small talk), so callers can stay quiet.
  */
-export async function proposeChange(
-  store: BrandStore,
+export async function propose(
+  deps: BrandServiceDeps,
   brand: BrandId,
   trigger: ProposalTrigger,
   input: ProposeInput,
-): Promise<Proposal> {
-  const ctx = input.context ?? {};
-  const rawPath = typeof ctx.path === "string" && ctx.path.trim() ? ctx.path.trim() : inferTargetPath(input.text);
-  const targetPath = normalizePath(rawPath);
+): Promise<Proposal | null> {
+  const { store, llm } = deps;
+  const files = await currentFiles(store, brand);
+  if (files.length === 0) throw new Error(`Brand ${brand} has no Files`);
+  const name = brandName(brand, files);
+  const decision = await curate(llm, {
+    brandName: name,
+    files,
+    message: input.text,
+    author: input.author ?? "someone",
+    mentioned: input.context?.mentioned === true,
+  });
+  if (!decision.isTaste) return null;
 
-  const existing = await store.readFile(brand, targetPath);
-  const rules = extractProposedRules(input.text, input.source, targetPath);
-  const explicitContent = typeof ctx.content === "string" ? ctx.content : null;
-  const nextContent = explicitContent ?? buildProposedFileContent(existing?.content ?? null, targetPath, rules, input.text);
-
-  const changes: FileChange[] = [
-    {
-      path: targetPath,
-      content: nextContent,
-      baseVersion: existing?.version,
-    },
-  ];
-
-  // Determine affected Skills when core Brand Rules change.
-  let affectedSkills: FilePath[] = [];
-  if (Array.isArray(ctx.affectedSkills)) {
-    affectedSkills = ctx.affectedSkills.filter((s): s is string => typeof s === "string");
-  } else if (/^(identity|voice|direction)\//.test(targetPath)) {
-    const skillFiles = await store.listFiles(brand, { prefix: "skills/" });
-    affectedSkills = skillFiles.filter((f) => f.path.endsWith("/SKILL.md")).map((f) => f.path);
-  }
-
-  const conflictingExemplary = Array.isArray(ctx.conflictingExemplary)
-    ? ctx.conflictingExemplary.filter((s): s is string => typeof s === "string")
-    : [];
-
-  const summary =
-    typeof ctx.summary === "string" && ctx.summary.trim()
-      ? ctx.summary.trim()
-      : rules.length === 1
-        ? `Add rule: ${rules[0].text}`
-        : rules.length > 1
-          ? `Add ${rules.length} rules to ${targetPath}`
-          : `Update ${targetPath}`;
-
+  const rules: Rule[] = decision.rules.map((r) => ({ text: r.text, path: r.path, sources: [input.source] }));
+  const replaces = Object.fromEntries(decision.rules.filter((r) => r.replaces).map((r) => [r.text, r.replaces!]));
   return recordProposal(store, {
     brand,
     trigger,
-    summary,
+    summary: decision.summary,
     rules,
-    changes,
-    affectedSkills,
-    conflictingExemplary,
+    changes: await buildChanges(store, brand, rules, replaces),
+    affectedSkills: decision.affectedSkills,
+    conflictingExemplary: decision.conflictingExemplary.map((c) => c.path),
     source: input.source,
+    context: {
+      ...input.context,
+      brandName: name,
+      text: input.text,
+      author: input.author,
+      replaces,
+      conflictReasons: Object.fromEntries(decision.conflictingExemplary.map((c) => [c.path, c.why])),
+    },
   });
+}
+
+export async function currentFiles(store: BrandStore, brand: BrandId): Promise<BrandFile[]> {
+  const entries = await store.listFiles(brand);
+  const files = await Promise.all(entries.map((e) => store.readFile(brand, e.path)));
+  return files.filter((f): f is BrandFile => f !== null);
+}
+
+/** "Arbio" from README.md's first heading, else the capitalised id. */
+export function brandName(brand: BrandId, files: BrandFile[]): string {
+  const readme = files.find((f) => f.path === "README.md")?.content ?? "";
+  return readme.match(/^#\s+(.+)$/m)?.[1].trim() ?? brand.charAt(0).toUpperCase() + brand.slice(1);
+}
+
+/** One FileChange per File: each Rule becomes a sourced bullet (or replaces the Rule it updates). */
+export async function buildChanges(
+  store: BrandStore,
+  brand: BrandId,
+  rules: Rule[],
+  replaces: Record<string, string> = {},
+): Promise<FileChange[]> {
+  const byPath = new Map<string, Rule[]>();
+  for (const r of rules) {
+    if (!r.path) throw new Error(`Rule "${r.text}" has no path`);
+    byPath.set(r.path, [...(byPath.get(r.path) ?? []), r]);
+  }
+  const changes: FileChange[] = [];
+  for (const [path, group] of byPath) {
+    const current = await store.readFile(brand, path);
+    let content = current?.content ?? newFile(path);
+    for (const r of group) content = addRule(content, ruleLine(r), replaces[r.text]);
+    changes.push({ path, content: touchUpdated(content), baseVersion: current?.version });
+  }
+  return changes;
+}
+
+export function ruleLine(rule: Rule): string {
+  return `- ${rule.text} ${rule.sources.map(formatSourceTag).join(" ")}`.trimEnd();
+}
+
+/** Replaces the line holding `replaces`, else appends to the "## Rules" section (created if missing). */
+export function addRule(content: string, line: string, replaces?: string): string {
+  const lines = content.replace(/\s+$/, "").split("\n");
+  if (replaces) {
+    const needle = stripSourceTags(replaces).toLowerCase();
+    const i = lines.findIndex((l) => needle && l.toLowerCase().includes(needle));
+    if (i >= 0) {
+      lines[i] = line;
+      return lines.join("\n") + "\n";
+    }
+  }
+  const heading = lines.findIndex((l) => /^##\s+rules\b/i.test(l));
+  if (heading < 0) return [...lines, "", "## Rules", "", line].join("\n") + "\n";
+  let end = heading + 1;
+  for (let i = heading + 1; i < lines.length && !/^#{1,2}\s/.test(lines[i]); i++) {
+    if (lines[i].trim()) end = i + 1;
+  }
+  if (end === heading + 1) lines.splice(end, 0, "", line);
+  else lines.splice(end, 0, line);
+  return lines.join("\n") + "\n";
+}
+
+function newFile(path: string): string {
+  const title = path.split("/").pop()!.replace(/\.md$/, "").replace(/[-_]/g, " ");
+  return `---\nhow_to_use: Apply these Rules to everything the Brand publishes.\nconfidence: high\nupdated: ${today()}\n---\n\n# ${title.charAt(0).toUpperCase() + title.slice(1)}\n`;
+}
+
+function touchUpdated(content: string): string {
+  return content.replace(/^(---\n[\s\S]*?^updated:\s*).*$/m, `$1${today()}`);
+}
+
+function today(): string {
+  return new Date().toISOString().slice(0, 10);
 }

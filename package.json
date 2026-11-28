@@ -11,17 +11,23 @@
     "db:up": "docker compose up -d clickhouse",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
+    "figma": "tsx scripts/figma.ts",
     "test": "vitest run",
     "tunnel": "bash scripts/tunnel.sh",
     "mcp:smoke": "tsx scripts/mcp-smoke.ts",
-    "events": "tsx scripts/events.ts"
+    "events": "tsx scripts/events.ts",
+    "slack": "tsx scripts/slack.ts",
+    "import:brandbook": "tsx scripts/import-brandbook.ts",
+    "demo:reset": "tsx scripts/demo-reset.ts"
   },
   "dependencies": {
     "@clickhouse/client": "^1.25.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@slack/bolt": "^5.1.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "unpdf": "^2.2.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

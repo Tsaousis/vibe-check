@@ -1,0 +1,12 @@
+{
+  "request": {
+    "url": "https://brand.telli.com/brand/assets/linkedin-banner-personal.png",
+    "maxBytes": 800000
+  },
+  "response": {
+    "url": "https://brand.telli.com/brand/assets/linkedin-banner-personal.png",
+    "status": 413,
+    "contentType": "image/png",
+    "body": ""
+  }
+}

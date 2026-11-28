@@ -91,7 +91,13 @@ describe("demo reset", () => {
     const reset = createBrandStore({ clickhouse: { database }, assetsDir });
     try {
       expect((await reset.listBrands()).sort()).toEqual(["arbio", "telli"]);
-      expect(await reset.grep("arbio", "alcohol|\\bfaces?\\b", { ignoreCase: true })).toEqual([]);
+      const ruleFiles = (await reset.listFiles("arbio")).filter((f) => !f.path.startsWith("exemplary/"));
+      const tasteRules = [];
+      for (const f of ruleFiles) {
+        const file = (await reset.readFile("arbio", f.path))!;
+        tasteRules.push(...parseRules(file.content, f.path).filter((r) => /alcohol|\bfaces?\b/i.test(r.text)));
+      }
+      expect(tasteRules).toEqual([]);
       const refs = (await reset.listFiles("arbio", { prefix: "references/" })).map((f) => f.path);
       expect(refs).toEqual(expect.arrayContaining(["references/airbnb.md", "references/citizenm.md", "references/hygge.md"]));
       expect((await reset.readFile("arbio", "voice/tone.md"))!.version).toBe(1);

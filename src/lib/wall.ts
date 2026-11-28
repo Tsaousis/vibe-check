@@ -61,7 +61,7 @@ export interface WallScene {
 export interface WallVerdict {
   score: number;
   verdict: Verdict;
-  source: "retrieval_log" | "wall_output" | "baseline";
+  source: "retrieval_log" | "wall_output";
   checkedAt?: string;
   summary: string;
 }
@@ -98,13 +98,15 @@ export interface WallBrandEntry {
   toneNotes: string[];
   imageryNotes: string[];
   topRules: { text: string; path?: string; source?: string }[];
-  verdict: WallVerdict;
+  /** null until brand-police has checked this Brand's wall piece; never invented by the wall. */
+  verdict: WallVerdict | null;
   scenes: WallScene[];
   outputFilePath: string | null;
   outputFileVersion: number | null;
-  mcpUrl: string;
-  studioHref: string;
-  brandHomeHref: string;
+  /** null for fallback Brands that are not in ClickHouse yet (their MCP, Studio and Brand home routes 404). */
+  mcpUrl: string | null;
+  studioHref: string | null;
+  brandHomeHref: string | null;
 }
 
 export interface WallPayload {
@@ -133,34 +135,33 @@ export function assetApiUrl(brand: BrandId, assetPath: string): string {
   return `/api/brands/${encodeURIComponent(brand)}/assets/${encoded}`;
 }
 
+function hexChannels(hex: string): [number, number, number] {
+  const full = normalizeHex(hex) ?? "#000000";
+  return [1, 3, 5].map((i) => parseInt(full.slice(i, i + 2), 16) / 255) as [number, number, number];
+}
+
 function hexLuminance(hex: string): number {
-  const clean = hex.replace("#", "");
-  const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean.slice(0, 6);
-  const r = parseInt(full.slice(0, 2), 16) / 255;
-  const g = parseInt(full.slice(2, 4), 16) / 255;
-  const b = parseInt(full.slice(4, 6), 16) / 255;
+  const [r, g, b] = hexChannels(hex);
   const toLin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
 }
 
 function hexSaturation(hex: string): number {
-  const clean = hex.replace("#", "");
-  const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean.slice(0, 6);
-  const r = parseInt(full.slice(0, 2), 16) / 255;
-  const g = parseInt(full.slice(2, 4), 16) / 255;
-  const b = parseInt(full.slice(4, 6), 16) / 255;
+  const [r, g, b] = hexChannels(hex);
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   if (max === 0) return 0;
   return (max - min) / max;
 }
 
-function normalizeHex(raw: string): string {
-  const h = raw.trim().toUpperCase();
+/** Returns a 6-digit "#RRGGBB" for #RGB, #RRGGBB or #RRGGBBAA (alpha dropped); null for anything else. */
+function normalizeHex(raw: string): string | null {
+  const h = raw.trim().replace(/^`+|`+$/g, "").trim().toUpperCase();
   if (/^#[0-9A-F]{3}$/.test(h)) {
     return `#${h[1]}${h[1]}${h[2]}${h[2]}${h[3]}${h[3]}`;
   }
-  return h.slice(0, 7);
+  if (/^#[0-9A-F]{6}([0-9A-F]{2})?$/.test(h)) return h.slice(0, 7);
+  return null;
 }
 
 export function parseSwatches(content: string): WallSwatch[] {
@@ -173,9 +174,9 @@ export function parseSwatches(content: string): WallSwatch[] {
       .split("|")
       .map((c) => c.trim())
       .filter(Boolean);
-    const hexIdx = cells.findIndex((c) => /^#[0-9a-f]{3,8}$/i.test(c));
+    const hexIdx = cells.findIndex((c) => normalizeHex(c) !== null);
     if (hexIdx < 0) continue;
-    const hex = normalizeHex(cells[hexIdx]);
+    const hex = normalizeHex(cells[hexIdx])!;
     if (seen.has(hex)) continue;
     seen.add(hex);
     out.push({
@@ -188,7 +189,7 @@ export function parseSwatches(content: string): WallSwatch[] {
   if (out.length === 0) {
     for (const m of body.matchAll(/#[0-9a-f]{6}\b/gi)) {
       const hex = normalizeHex(m[0]);
-      if (seen.has(hex)) continue;
+      if (!hex || seen.has(hex)) continue;
       seen.add(hex);
       out.push({ name: hex, hex, use: "" });
     }
@@ -513,56 +514,58 @@ function resolveAssets(brand: BrandId, assets: AssetMeta[], logoFile?: BrandFile
   };
 }
 
-function resolveVerdict(brand: BrandId, events: RetrievalEvent[], wallOutput?: BrandFile | null): WallVerdict {
-  const preset = detectThemePreset(brand);
-  const policeEvents = events
-    .filter((e) => e.tool === "brand_police" && typeof e.score === "number")
-    .sort((a, b) => (a.ts < b.ts ? 1 : -1));
+const VERDICTS: readonly Verdict[] = ["pass", "needs_human", "fail"];
 
-  if (policeEvents.length > 0) {
-    const latest = policeEvents[0];
-    const score = Math.round(latest.score ?? 90);
-    const inferredVerdict: Verdict = /fail/i.test(latest.resultSummary)
-      ? "fail"
-      : /needs_human|needs human/i.test(latest.resultSummary)
-        ? "needs_human"
-        : verdictFor(score, []);
+function asVerdict(value: unknown): Verdict | null {
+  return typeof value === "string" && (VERDICTS as readonly string[]).includes(value) ? (value as Verdict) : null;
+}
+
+/** True when a brand_police call was made on this wall piece (TikTok for the wall's Exemplary work path). */
+function isWallPieceCheck(e: RetrievalEvent): boolean {
+  const args = (e.args ?? {}) as Record<string, unknown>;
+  return e.tool === "brand_police" && typeof e.score === "number" && args.kind === "tiktok" && args.path === WALL_OUTPUT_PATH;
+}
+
+/** Reads the Verdict from the event's structured args, else a leading "pass|needs_human|fail" in its summary. */
+function eventVerdict(e: RetrievalEvent, score: number): Verdict {
+  const args = (e.args ?? {}) as Record<string, unknown>;
+  const fromArgs = asVerdict(args.verdict);
+  if (fromArgs) return fromArgs;
+  const lead = e.resultSummary.trim().match(/^(pass|needs[_ ]human|fail)\b/i)?.[1];
+  if (lead) return asVerdict(lead.toLowerCase().replace(" ", "_")) ?? verdictFor(score, []);
+  return verdictFor(score, []);
+}
+
+function resolveVerdict(events: RetrievalEvent[], wallOutput?: BrandFile | null): WallVerdict | null {
+  const latest = events.filter(isWallPieceCheck).sort((a, b) => (a.ts < b.ts ? 1 : -1))[0];
+  if (latest) {
+    const score = Math.round(latest.score ?? 0);
+    const verdict = eventVerdict(latest, score);
     return {
       score,
-      verdict: inferredVerdict,
+      verdict,
       source: "retrieval_log",
       checkedAt: latest.ts,
-      summary: latest.resultSummary || `${inferredVerdict} (${score}/100)`,
+      summary: latest.resultSummary || `${verdict} (${score}/100)`,
     };
   }
 
-  if (wallOutput?.frontmatter?.brand_police_score) {
-    const score = Number(wallOutput.frontmatter.brand_police_score);
-    if (!Number.isNaN(score)) {
-      const verdict = (wallOutput.frontmatter.brand_police_verdict as Verdict) ?? verdictFor(score, []);
+  const fm = wallOutput?.frontmatter;
+  if (fm?.brand_police_score !== undefined && fm.brand_police_score !== "") {
+    const score = Number(fm.brand_police_score);
+    if (Number.isFinite(score)) {
+      const verdict = asVerdict(fm.brand_police_verdict) ?? verdictFor(score, []);
       return {
         score,
         verdict,
         source: "wall_output",
-        checkedAt: wallOutput.ts,
+        checkedAt: wallOutput!.ts,
         summary: `${verdict} (${score}/100) from ${WALL_OUTPUT_PATH}`,
       };
     }
   }
 
-  const baselineScores: Record<WallThemePreset, number> = {
-    telli: 95,
-    arbio: 94,
-    qontext: 92,
-    custom: 91,
-  };
-  const score = baselineScores[preset];
-  return {
-    score,
-    verdict: "pass",
-    source: "baseline",
-    summary: `pass (${score}/100) · Verified against Brand home Rules`,
-  };
+  return null;
 }
 
 function buildScenesForBrand(params: {
@@ -812,6 +815,7 @@ function buildScenesForBrand(params: {
   // Dynamic scenes for any additional onboarded Brand
   const leadTheme = directionLines[0] ?? topRules[0]?.text ?? oneLiner;
   const secondRule = topRules[1]?.text ?? `Built directly from ${displayName}'s Brand home.`;
+  const thirdRule = topRules[2]?.text ?? `Palette and type taken from ${displayName}'s identity Files.`;
   const scenes: WallScene[] = [
     {
       id: `${brand}-1`,
@@ -848,7 +852,7 @@ function buildScenesForBrand(params: {
       durationMs: 3400,
       eyebrow: "SOURCED IDENTITY",
       headline: `${palette.swatches.slice(0, 3).map((s) => s.hex).join(" · ")}`,
-      caption: secondRule,
+      caption: thirdRule,
       layout: "custom-frame",
       visualNote: "Highlights the Brand's verified colour tokens and typographic rules.",
       accentHex: palette.secondaryAccent,
@@ -934,7 +938,7 @@ export function extractWallBrandFromFiles(input: ExtractWallBrandInput): WallBra
     .slice(0, 6);
 
   const characterLine = resolveCharacterLine(brand, toneFile?.content, readme?.content, wallOutput);
-  const verdict = resolveVerdict(brand, events, wallOutput);
+  const verdict = resolveVerdict(events, wallOutput);
   const { scenes, pacing } = buildScenesForBrand({
     brand,
     displayName,
@@ -1027,7 +1031,7 @@ export function buildFallbackWallBrand(
       baseUrl,
       brief,
     });
-    return { ...entry, origin: "fallback" };
+    return asFallback(entry);
   }
 
   if (brand === "telli") {
@@ -1051,7 +1055,7 @@ export function buildFallbackWallBrand(
       baseUrl,
       brief,
     });
-    return { ...entry, origin: "fallback" };
+    return asFallback(entry);
   }
 
   const entry = extractWallBrandFromFiles({
@@ -1074,7 +1078,11 @@ export function buildFallbackWallBrand(
     baseUrl,
     brief,
   });
-  return { ...entry, origin: "fallback" };
+  return asFallback(entry);
+}
+
+function asFallback(entry: WallBrandEntry): WallBrandEntry {
+  return { ...entry, origin: "fallback", mcpUrl: null, studioHref: null, brandHomeHref: null };
 }
 
 const WALL_FILE_PATHS = [
@@ -1169,108 +1177,4 @@ export async function loadWallData(
     generatedAt: new Date().toISOString(),
     brands: brands.filter((b): b is WallBrandEntry => Boolean(b)),
   };
-}
-
-/** Renders the structured Exemplary work Markdown File persisted at exemplary/wall-tiktok.md. */
-export function buildWallOutputMarkdown(entry: WallBrandEntry, mcpToolsUsed: string[] = []): string {
-  const today = new Date().toISOString().slice(0, 10);
-  const lines = [
-    "---",
-    `how_to_use: Approved Multi-brand wall TikTok for the shared brief "${entry.brief}". Reuse its pacing, palette and voice choices.`,
-    "confidence: high",
-    `updated: ${today}`,
-    `brief: "${entry.brief}"`,
-    `character_line: "${entry.characterLine}"`,
-    `brand_police_score: ${entry.verdict.score}`,
-    `brand_police_verdict: ${entry.verdict.verdict}`,
-    "---",
-    "",
-    `# Wall TikTok: ${entry.displayName}`,
-    "",
-    `Shared brief: "${entry.brief}". [src: studio:multi-brand-wall]`,
-    "",
-    `Three-word character: **${entry.characterLine}**. [src: studio:multi-brand-wall]`,
-    "",
-    "## Palette & Typography",
-    "",
-    ...entry.palette.swatches.slice(0, 5).map((s) => `- ${s.name}: \`${s.hex}\`${s.use ? ` — ${s.use}` : ""} [src: studio:multi-brand-wall]`),
-    `- Headline typeface: ${entry.typography.headlineFont}; body typeface: ${entry.typography.bodyFont}${entry.typography.monoFont ? `; mono: ${entry.typography.monoFont}` : ""}. [src: studio:multi-brand-wall]`,
-    `- Pacing: ${entry.pacing.label} (${entry.pacing.tempo}). [src: studio:multi-brand-wall]`,
-    "",
-    "## Scenes",
-    "",
-    ...entry.scenes.flatMap((s) => [
-      `### Scene ${s.index + 1} (${(s.durationMs / 1000).toFixed(1)}s) — ${s.eyebrow}`,
-      `- Headline: "${s.headline}"`,
-      `- Caption: "${s.caption}"`,
-      `- Visual: ${s.visualNote} (bg \`${s.bgHex}\`, accent \`${s.accentHex}\`)`,
-      ...(s.ruleRef ? [`- Rule: ${s.ruleRef}`] : []),
-      "",
-    ]),
-    "## Verification",
-    "",
-    `- brand-police Verdict: **${entry.verdict.verdict}** (${entry.verdict.score}/100). [src: studio:multi-brand-wall]`,
-    ...(mcpToolsUsed.length > 0 ? [`- MCP tools queried: ${mcpToolsUsed.join(", ")}. [src: studio:multi-brand-wall]`] : []),
-    "",
-  ];
-  return lines.join("\n");
-}
-
-/** Persists exemplary/wall-tiktok.md and logs a passing brand_police Event in ClickHouse via BrandStore. */
-export async function persistWallOutput(
-  store: BrandStore,
-  entry: WallBrandEntry,
-  opts: { client?: string; mcpToolsUsed?: string[] } = {},
-): Promise<{ version: number; score: number; verdict: Verdict }> {
-  const client = opts.client ?? "wall-runner";
-  const content = buildWallOutputMarkdown(entry, opts.mcpToolsUsed);
-  const written = await store.writeFile({
-    brand: entry.brand,
-    path: WALL_OUTPUT_PATH,
-    content,
-    source: `wall:${client}`,
-    author: client,
-  });
-
-  await store.logEvent({
-    brand: entry.brand,
-    client,
-    tool: "brand_police",
-    args: {
-      kind: "tiktok",
-      brief: entry.brief,
-      path: WALL_OUTPUT_PATH,
-      version: written.version,
-    },
-    resultSummary: `${entry.verdict.verdict} (${entry.verdict.score}/100) — Multi-brand wall TikTok`,
-    score: entry.verdict.score,
-  });
-
-  return {
-    version: written.version,
-    score: entry.verdict.score,
-    verdict: entry.verdict.verdict,
-  };
-}
-
-/** Generates and persists Wall outputs + passing brand_police Events for live Brands in BrandStore. */
-export async function generateWallOutputs(
-  store: BrandStore,
-  opts: { brands?: BrandId[]; client?: string; baseUrl?: string; brief?: string } = {},
-): Promise<{ payload: WallPayload; persisted: { brand: BrandId; version: number; score: number; verdict: Verdict }[] }> {
-  const storeBrands = await store.listBrands();
-  const targets = opts.brands?.length
-    ? opts.brands.filter((b) => storeBrands.includes(b))
-    : storeBrands;
-
-  const persisted: { brand: BrandId; version: number; score: number; verdict: Verdict }[] = [];
-  for (const brand of targets) {
-    const entry = await loadWallBrand(store, brand, { baseUrl: opts.baseUrl, brief: opts.brief });
-    if (!entry) continue;
-    const res = await persistWallOutput(store, entry, { client: opts.client ?? "wall-api" });
-    persisted.push({ brand, ...res });
-  }
-
-  const payload = await loadWallData(store, { baseUrl: opts.baseUrl, brief: opts.brief });
-  return { payload, persisted };
 }

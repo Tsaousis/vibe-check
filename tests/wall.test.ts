@@ -7,9 +7,7 @@ import { parseFrontmatter } from "@/domain";
 import {
   assetApiUrl,
   buildFallbackWallBrand,
-  buildWallOutputMarkdown,
   extractWallBrandFromFiles,
-  generateWallOutputs,
   loadWallData,
   parseSwatches,
   SHARED_WALL_BRIEF,
@@ -223,12 +221,18 @@ describe("Multi-brand wall (VIB-22)", () => {
 
     for (const entry of wall.brands) {
       expect(entry.scenes).toHaveLength(4);
-      expect(entry.verdict.verdict).toBe("pass");
-      expect(entry.verdict.score).toBeGreaterThanOrEqual(80);
+      // No brand_police call on the wall piece yet: the wall never invents a Verdict.
+      expect(entry.verdict).toBeNull();
+    }
+    for (const entry of [telli, arbio]) {
       expect(entry.mcpUrl).toBe(`http://localhost:3000/api/mcp/${entry.brand}`);
       expect(entry.studioHref).toBe(`/brands/${entry.brand}/studio`);
       expect(entry.brandHomeHref).toBe(`/brands/${entry.brand}`);
     }
+    // Fallback Brands are not in ClickHouse, so their MCP, Studio and Brand home routes would 404.
+    expect(qontext.mcpUrl).toBeNull();
+    expect(qontext.studioHref).toBeNull();
+    expect(qontext.brandHomeHref).toBeNull();
   });
 
   it("switches Qontext to live BrandStore data once onboarded and dynamically styles extra Brands", async () => {
@@ -283,33 +287,106 @@ describe("Multi-brand wall (VIB-22)", () => {
     expect(velvet.scenes).toHaveLength(4);
   });
 
-  it("persists exemplary/wall-tiktok.md and logs passing brand_police Verdicts read back from Retrieval log", async () => {
+  it("reads the Verdict only from brand_police calls on the wall piece, never from other pieces or loose text", async () => {
     const store = createMemoryBrandStore();
-    await seedFixtureIntoStore(store, "telli");
     await seedFixtureIntoStore(store, "arbio");
 
-    const { persisted, payload } = await generateWallOutputs(store, { client: "wall-test" });
-    expect(persisted.map((p) => p.brand).sort()).toEqual(["arbio", "telli"]);
+    // Arbio's v1 demo fail on a different piece must not colour the wall.
+    await store.logEvent({
+      brand: "arbio",
+      client: "claude-desktop",
+      tool: "brand_police",
+      args: { kind: "tiktok", path: "exemplary/demo-v1.md" },
+      resultSummary: "fail (41/100) — 2 hard issues",
+      score: 41,
+      ts: "2026-11-29T10:00:00.000Z",
+    });
+    let wall = await loadWallData(store);
+    expect(wall.brands.find((b) => b.brand === "arbio")!.verdict).toBeNull();
 
-    const arbioOutput = await store.readFile("arbio", WALL_OUTPUT_PATH);
-    expect(arbioOutput).not.toBeNull();
-    expect(arbioOutput!.content).toContain(SHARED_WALL_BRIEF);
-    expect(arbioOutput!.content).toContain("warm, real homes");
+    // "zero failures" in the summary is not a fail.
+    await store.logEvent({
+      brand: "arbio",
+      client: "claude-desktop",
+      tool: "brand_police",
+      args: { kind: "tiktok", path: WALL_OUTPUT_PATH },
+      resultSummary: "Checked 6 frames, zero failures",
+      score: 93,
+      ts: "2026-11-29T10:05:00.000Z",
+    });
+    wall = await loadWallData(store);
+    let arbio = wall.brands.find((b) => b.brand === "arbio")!;
+    expect(arbio.verdict).toMatchObject({ verdict: "pass", score: 93, source: "retrieval_log" });
 
-    const arbioEntry = payload.brands.find((b) => b.brand === "arbio")!;
-    expect(arbioEntry.outputFilePath).toBe(WALL_OUTPUT_PATH);
-    expect(arbioEntry.outputFileVersion).toBe(1);
-    expect(arbioEntry.verdict.source).toBe("retrieval_log");
-    expect(arbioEntry.verdict.verdict).toBe("pass");
-    expect(arbioEntry.verdict.score).toBe(94);
+    // A structured Verdict in args wins over the score band.
+    await store.logEvent({
+      brand: "arbio",
+      client: "claude-desktop",
+      tool: "brand_police",
+      args: { kind: "tiktok", path: WALL_OUTPUT_PATH, verdict: "fail" },
+      resultSummary: "Wordmark appears before the last frame",
+      score: 88,
+      ts: "2026-11-29T10:10:00.000Z",
+    });
+    wall = await loadWallData(store);
+    arbio = wall.brands.find((b) => b.brand === "arbio")!;
+    expect(arbio.verdict).toMatchObject({ verdict: "fail", score: 88 });
   });
 
-  it("detects stored MP4 wall Asset when present and renders valid markdown output", () => {
-    const fallbackQontext = buildFallbackWallBrand("qontext");
-    const md = buildWallOutputMarkdown(fallbackQontext, ["get_brand", "get_skill"]);
-    expect(md).toContain("get_brand, get_skill");
-    expect(md).toContain("sharp, structured, agent-ready");
+  it("ignores an invalid brand_police_verdict in exemplary/wall-tiktok.md frontmatter", () => {
+    const entry = extractWallBrandFromFiles({
+      brand: "arbio",
+      files: {
+        [WALL_OUTPUT_PATH]: {
+          brand: "arbio",
+          path: WALL_OUTPUT_PATH,
+          version: 1,
+          content: "",
+          frontmatter: { brand_police_score: "72", brand_police_verdict: "great" },
+          source: "proposal",
+          author: "head-of-brand",
+          deleted: false,
+          ts: "2026-11-29T10:00:00.000Z",
+        },
+      },
+      assets: [],
+    });
+    expect(entry.verdict).toMatchObject({ verdict: "needs_human", score: 72, source: "wall_output" });
+  });
 
+  it("only accepts #RGB, #RRGGBB and #RRGGBBAA swatches, including backtick-wrapped table cells", () => {
+    const swatches = parseSwatches(`
+| Name | Hex | Use |
+| --- | --- | --- |
+| Cream | \`#FAF6EE\` | Light canvas |
+| Broken4 | #ABCD | x |
+| Broken5 | #ABCDE | x |
+| Broken7 | #ABCDEF1 | x |
+| Ink | #222 | Text |
+| Glass | #C85A32CC | Accent |
+`);
+    expect(swatches).toEqual([
+      { name: "Cream", hex: "#FAF6EE", use: "Light canvas" },
+      { name: "Ink", hex: "#222222", use: "Text" },
+      { name: "Glass", hex: "#C85A32", use: "Accent" },
+    ]);
+  });
+
+  it("gives custom Brands distinct captions per scene and carries their illustration Assets", () => {
+    const entry = extractWallBrandFromFiles({
+      brand: "velvet",
+      files: {},
+      assets: [
+        { path: "assets/photos/one.jpg", contentType: "image/jpeg" },
+        { path: "assets/photos/two.jpg", contentType: "image/jpeg" },
+      ],
+    });
+    expect(entry.scenes[2].caption).not.toBe(entry.scenes[1].caption);
+    expect(entry.scenes[0].assetUrl).toBe("/api/brands/velvet/assets/photos/one.jpg");
+    expect(entry.scenes[2].assetUrl).toBe("/api/brands/velvet/assets/photos/two.jpg");
+  });
+
+  it("detects a stored MP4 wall Asset when present", () => {
     const withVideo = extractWallBrandFromFiles({
       brand: "arbio",
       files: {},

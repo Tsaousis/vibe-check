@@ -131,3 +131,29 @@ describe("brand-book extraction parsing", () => {
     expect(JSON.parse(stripJsonFences('{"name":"telli"}'))).toEqual({ name: "telli" });
   });
 });
+
+describe("brand-book rendering", () => {
+  const page = "b.example/colors";
+  const x = {
+    name: "B",
+    summary: "s",
+    oneLine: { text: "", page: "" },
+    colors: [{ name: "Ink | dark", hex: "#FFF", role: "text | icons", page }],
+    typefaces: [],
+    rules: [],
+  };
+  const meta = (p: string, contentType: string) => ({ path: p, contentType });
+
+  it("escapes | in the colours table and embeds PNG/WebP logos too", () => {
+    const files = renderBrandbookFiles(x, [meta("assets/logo/mark.svg", "image/svg+xml"), meta("assets/logo/favicon.png", "image/png")], "2026-11-29");
+    expect(files["identity/colors.md"]).toContain("| Ink \\| dark | #FFF | text \\| icons [src: brandbook:b.example/colors] |");
+    expect(files["identity/logo.md"]).toContain("![mark](assets/logo/mark.svg)");
+    expect(files["identity/logo.md"]).toContain("![favicon](assets/logo/favicon.png)");
+  });
+
+  it("keeps 3-digit hex codes that appear in the brand book", () => {
+    const pages = [{ brand: "b", kind: "brandbook" as const, url: "https://b.example/colors", fetched_at: "", text: "Ink is #fff on dark.", assets: [] }];
+    const clean = cleanExtraction({ ...x, colors: [{ ...x.colors[0], hex: "#fff" }, { name: "Made up", hex: "#ABC", role: "r", page }] }, pages, [page]);
+    expect(clean.colors.map((c) => c.hex)).toEqual(["#FFF", undefined]);
+  });
+});

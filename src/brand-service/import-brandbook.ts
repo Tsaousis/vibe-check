@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 import type { AssetMeta, BrandId, RawSource } from "@/domain";
-import { formatSourceTag } from "@/domain";
+import { escapeTableCell, formatSourceTag } from "@/domain";
 import type { Llm } from "@/ai";
 import type { BrandStore } from "@/brand-store";
 import { createBrandbookPdfConnector } from "@/connectors/brandbook-pdf";
@@ -226,7 +226,7 @@ export function cleanExtraction(x: BrandbookExtraction, pages: RawSource[], page
       .filter((c) => ok(c.page))
       .map((c) => {
         const hex = c.hex?.trim().toUpperCase();
-        return { ...c, hex: hex && /^#[0-9A-F]{6}$/.test(hex) && allText.includes(hex.toLowerCase()) ? hex : undefined };
+        return { ...c, hex: hex && /^#([0-9A-F]{3}|[0-9A-F]{6})$/.test(hex) && allText.includes(hex.toLowerCase()) ? hex : undefined };
       }),
     typefaces: (x.typefaces ?? []).filter((t) => ok(t.page)),
     rules: (x.rules ?? []).filter((r) => ok(r.page) && (FILE_KEYS as readonly string[]).includes(r.file) && r.text.trim()),
@@ -267,7 +267,7 @@ export function renderBrandbookFiles(x: BrandbookExtraction, assets: AssetMeta[]
     const body: string[] = [`# ${TITLES[key]}`, ""];
     if (key === "identity/colors.md" && x.colors.length) {
       body.push("| Name | Hex | Use |", "| --- | --- | --- |");
-      for (const c of x.colors) body.push(`| ${c.name} | ${c.hex ?? "—"} | ${c.role} ${tag(c.page)} |`);
+      for (const c of x.colors) body.push(`| ${escapeTableCell(c.name)} | ${c.hex ?? "—"} | ${escapeTableCell(c.role)} ${tag(c.page)} |`);
       body.push("");
     }
     if (key === "identity/typography.md" && x.typefaces.length) {
@@ -275,8 +275,8 @@ export function renderBrandbookFiles(x: BrandbookExtraction, assets: AssetMeta[]
       body.push("");
     }
     if (key === "identity/logo.md") {
-      const logos = assets.filter((a) => a.path.startsWith("assets/logo/") && a.contentType === "image/svg+xml");
-      for (const a of logos) body.push(`![${path.posix.basename(a.path, ".svg")}](${a.path})`);
+      const logos = assets.filter((a) => a.path.startsWith("assets/logo/") && a.contentType?.startsWith("image/"));
+      for (const a of logos) body.push(`![${path.posix.basename(a.path, path.posix.extname(a.path))}](${a.path})`);
       if (logos.length) body.push("");
     }
     const rules = rulesFor(key);

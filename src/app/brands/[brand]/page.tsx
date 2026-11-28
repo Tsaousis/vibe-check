@@ -38,6 +38,12 @@ export default async function ContextView({ params, searchParams }: Props) {
         <div className="mt-8 rounded-lg bg-neutral-50 p-3 text-xs">
           <div className="font-medium text-neutral-500">MCP URL</div>
           <code className="mt-1 block break-all">{mcpUrl}</code>
+          <Link
+            href={`/brands/${brand}/clients`}
+            className="mt-2.5 inline-block font-medium text-neutral-900 hover:underline"
+          >
+            Clients &amp; Retrieval log →
+          </Link>
         </div>
       </aside>
       <main className="min-w-0 flex-1 p-8">

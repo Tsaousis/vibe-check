@@ -45,8 +45,7 @@ export async function startMcpHttpServer(store: BrandStore): Promise<{ url: (bra
     });
     const response = await handleMcpRequest(brand, request, { store, service });
     res.writeHead(response.status, Object.fromEntries(response.headers));
-    if (response.body) for await (const chunk of response.body) res.write(chunk);
-    res.end();
+    res.end(Buffer.from(await response.arrayBuffer()));
   });
   await new Promise<void>((r) => server.listen(0, r));
   const port = (server.address() as { port: number }).port;

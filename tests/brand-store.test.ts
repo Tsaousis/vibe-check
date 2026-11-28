@@ -1,4 +1,8 @@
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { snapshotBrand } from "@/lib/snapshot";
 import { grepRegExp } from "@/brand-store/clickhouse-store";
 import { testStore, uniqueBrand } from "./helpers";
 
@@ -80,5 +84,16 @@ describe("brand-store", () => {
     }
     expect(grepRegExp("#[0-9A-F]{6}").source).toBe("#[0-9A-F]{6}");
     expect(grepRegExp("(foo|bar) baz").test("bar baz")).toBe(true);
+  });
+});
+
+describe("snapshotBrand", () => {
+  it("refuses a Brand id that would escape the fixtures dir before deleting anything", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "vibe-snap-"));
+    const outside = path.join(dir, "..", `keep-${path.basename(dir)}`);
+    mkdirSync(outside);
+    await expect(snapshotBrand(store, `../${path.basename(outside)}`, dir)).rejects.toThrow();
+    expect(existsSync(outside)).toBe(true);
+    rmSync(outside, { recursive: true });
   });
 });

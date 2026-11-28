@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import * as cheerio from "cheerio";
 import type { BrandId, RawSource, SourceKind } from "@/lib/types";
 import { decodeText, robotsPolicy, type Fetcher } from "./fetcher";
@@ -125,7 +126,7 @@ export async function fetchPublicSocials(brand: BrandId, urls: string[], opts: S
       const img = await fetcher(p.image);
       const mime = mimeOf(img);
       if (isOk(img) && mime.startsWith("image/")) {
-        const a = toAsset(`assets/social/${platform}-profile.${extOf(mime)}`, mime, img.body, p.image, fetchedAt);
+        const a = toAsset(`assets/social/${platform}-profile-${createHash("sha256").update(url).digest("hex").slice(0, 8)}.${extOf(mime)}`, mime, img.body, p.image, fetchedAt);
         assets.push({ asset: a, bytes: img.body, role: "social" });
         srcAssets.push(a);
         onEvent({ type: "found", what: "image", value: a.path, source: sourceTag(platform, url) });

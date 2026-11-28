@@ -2,14 +2,17 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { BrandId } from "@/domain";
 import type { BrandService } from "@/brand-service";
 import type { BrandStore } from "@/brand-store";
+import { brandPoliceInstruction } from "./brand-context";
 import { tools } from "./tools";
 import { errorText, type McpToolContext } from "./types";
 
 export function serverInstructions(brand: BrandId): string {
   return [
     `This is the Brand home of "${brand}" in Vibe Check: the source of truth for how this Brand looks, sounds and behaves.`,
-    `Read README.md first (use ls and cat). Every Rule ends with a source tag [src: kind:detail].`,
-    `Before returning anything public (posts, videos, images, copy), you MUST call brand_police and fix every issue it returns.`,
+    `Read the Brand before creating anything: call get_brand first, then get_skill(channel) for the channel you make content for (tiktok, linkedin, instagram), get_direction for what the Brand is pushing now and get_references(goal) for what it borrows from.`,
+    `Use ls, cat, grep and search for anything else; start with README.md. Every Rule ends with a source tag [src: kind:detail].`,
+    `Make the content with your own Creation skills (e.g. Remotion for TikTok video); this server gives you the Brand, not the format.`,
+    `${brandPoliceInstruction()} Show the Verdict to the user.`,
     `Never edit the Brand home directly; suggest changes with propose_change.`,
   ].join("\n");
 }

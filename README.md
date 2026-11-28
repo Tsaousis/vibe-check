@@ -36,6 +36,7 @@ To use ClickHouse Cloud instead of Docker, set `CLICKHOUSE_URL` (e.g. `https://<
 | `npm run dev` | Next.js dev server (UI, API, MCP) |
 | `npm run migrate` | Applies `db/migrations/*.sql` not yet applied |
 | `npm run seed [brand...]` | Seeds fixture Brand homes; idempotent (new Version only on change) |
+| `npm run figma -- <brand> <figma-file-url>` | Imports a Figma library (colour/text styles, variables, logo frames) into the Brand's identity Files and Assets. `--record <name>` saves the API responses as a fixture, `--replay <name>` uses one instead of the API |
 | `npm test` | Seam tests against a throwaway ClickHouse database (created and dropped per run) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run tunnel [-- port]` | cloudflared quick tunnel to the app; prints per-Brand MCP URLs for Claude Desktop / Claude Code |
@@ -77,6 +78,10 @@ tests/             Seam tests (brand-store, brand-service, MCP over HTTP).
 - `proposal_events`: Proposal status transitions (`pending` → `accepted` | `rejected`); the latest event wins.
 - `events`: Retrieval log (what each Client agent read, brand-police scores).
 - Assets: `ASSETS_DIR/<brand>/<path>` on disk, metadata (original URL, date, sha256) in a sidecar.
+
+### Figma connector
+
+`src/connectors/figma.ts` reads a Figma file with `FIGMA_TOKEN`: colour and text styles (file + published styles), local variables (Enterprise plan only; skipped and logged otherwise) and logo frames (frames/components named like `logo`, `wordmark`, `logomark`, exported as SVG). `src/brand-service/figma.ts` writes them into `identity/colors.md`, `identity/typography.md`, `identity/tokens.md` and `identity/logo.md` inside a `<!-- figma:start -->...<!-- figma:end -->` section (replaced on re-import, new Version only on change), with every Rule tagged `[src: figma:<fileKey>/<style>]`, and stores logo exports as Assets under `logo/figma-*.svg`. Onboarding runs it with `onboard(brand, url, { connectors: ["figma"], targets: { figma: "<figma-file-url>" } })`. Try it offline: `npm run figma -- arbio aRb1oBrandL1brary --replay arbio-library`.
 
 ## Environment
 

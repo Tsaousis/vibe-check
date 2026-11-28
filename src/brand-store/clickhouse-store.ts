@@ -69,7 +69,7 @@ export class ClickHouseBrandStore implements BrandStore {
     return this.rows<FileRow>(
       `SELECT ${FILE_COLS} FROM file_versions
        WHERE brand = {brand:String} AND startsWith(path, {prefix:String})
-       ORDER BY path ASC, version DESC
+       ORDER BY path ASC, version DESC, ts DESC
        LIMIT 1 BY path`,
       { brand, prefix },
     );
@@ -82,10 +82,18 @@ export class ClickHouseBrandStore implements BrandStore {
   async listBrands(): Promise<string[]> {
     const rows = await this.rows<{ brand: string }>(
       `SELECT brand FROM (
-         SELECT brand, path, argMax(deleted, version) AS d FROM file_versions GROUP BY brand, path
+         SELECT brand, path, argMax(deleted, (version, ts)) AS d FROM file_versions GROUP BY brand, path
        ) WHERE d = 0 GROUP BY brand ORDER BY brand`,
     );
     return rows.map((r) => r.brand);
+  }
+
+  async hasBrand(brand: string): Promise<boolean> {
+    const rows = await this.rows<{ d: number }>(
+      `SELECT argMax(deleted, (version, ts)) AS d FROM file_versions WHERE brand = {brand:String} GROUP BY path HAVING d = 0 LIMIT 1`,
+      { brand: assertBrandId(brand) },
+    );
+    return rows.length > 0;
   }
 
   async listFiles(brand: string, opts: { prefix?: string } = {}): Promise<FileEntry[]> {
@@ -103,11 +111,11 @@ export class ClickHouseBrandStore implements BrandStore {
     const rows =
       version === undefined
         ? await this.rows<FileRow>(
-            `SELECT ${FILE_COLS} FROM file_versions WHERE brand = {brand:String} AND path = {path:String} ORDER BY version DESC LIMIT 1`,
+            `SELECT ${FILE_COLS} FROM file_versions WHERE brand = {brand:String} AND path = {path:String} ORDER BY version DESC, ts DESC LIMIT 1`,
             { brand, path: p },
           )
         : await this.rows<FileRow>(
-            `SELECT ${FILE_COLS} FROM file_versions WHERE brand = {brand:String} AND path = {path:String} AND version = {version:UInt32} LIMIT 1`,
+            `SELECT ${FILE_COLS} FROM file_versions WHERE brand = {brand:String} AND path = {path:String} AND version = {version:UInt32} ORDER BY ts DESC LIMIT 1`,
             { brand, path: p, version },
           );
     if (rows.length === 0) return null;
@@ -162,7 +170,7 @@ export class ClickHouseBrandStore implements BrandStore {
 
   async fileHistory(brand: string, path: string): Promise<FileVersion[]> {
     const rows = await this.rows<FileRow>(
-      `SELECT ${FILE_COLS} FROM file_versions WHERE brand = {brand:String} AND path = {path:String} ORDER BY version DESC`,
+      `SELECT ${FILE_COLS} FROM file_versions WHERE brand = {brand:String} AND path = {path:String} ORDER BY version DESC, ts DESC`,
       { brand: assertBrandId(brand), path: normalizePath(path) },
     );
     return rows.map(rowToVersion);

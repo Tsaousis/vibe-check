@@ -21,6 +21,9 @@ export interface BrandStore {
   /** Brands that have at least one File Version. */
   listBrands(): Promise<BrandId[]>;
 
+  /** Whether the Brand has at least one current File (cheaper than listBrands for one Brand). */
+  hasBrand(brand: BrandId): Promise<boolean>;
+
   /** Current (non-deleted) Files, sorted by path. `prefix` filters by directory, e.g. "identity/". */
   listFiles(brand: BrandId, opts?: { prefix?: string }): Promise<FileEntry[]>;
 

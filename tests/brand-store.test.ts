@@ -30,6 +30,8 @@ describe("brand-store", () => {
     expect((await store.listFiles(brand)).map((f) => f.path)).toEqual(["README.md", "identity/colors.md"]);
     expect((await store.listFiles(brand, { prefix: "identity" })).map((f) => f.path)).toEqual(["identity/colors.md"]);
     expect(await store.listBrands()).toContain(brand);
+    expect(await store.hasBrand(brand)).toBe(true);
+    expect(await store.hasBrand(uniqueBrand())).toBe(false);
 
     await store.deleteFile(brand, "identity/colors.md", { source: "test", author: "a" });
     expect((await store.listFiles(brand)).map((f) => f.path)).toEqual(["README.md"]);

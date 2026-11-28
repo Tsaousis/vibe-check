@@ -41,6 +41,22 @@ function slugify(value: string): string {
     .slice(0, 56);
 }
 
+/** One line, no brackets: safe inside a `[src: ...]` tag, a heading or a YAML scalar. */
+function oneLine(value: string): string {
+  return value.replace(/[\r\n\t]+/g, " ").replace(/[[\]]/g, "").replace(/\s{2,}/g, " ").trim();
+}
+
+function safePieceId(value: string): string {
+  return value.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 120) || "piece";
+}
+
+/** Double-quoted YAML scalar (JSON strings are valid YAML). */
+function yamlString(value: string): string {
+  return JSON.stringify(value);
+}
+
+const NEGATED = /^(never|no|don't|do not|dont|avoid|stop|without)\b/i;
+
 function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -101,10 +117,12 @@ function formatImperativeRule(
   channel: string,
   note?: string,
 ): string {
-  const cleaned = note?.trim();
+  const cleaned = note ? oneLine(note).replace(/[.!]+$/, "") : "";
   if (cleaned) {
-    const sentence = cleaned.endsWith(".") ? cleaned : `${cleaned}.`;
-    return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+    if (action === "never" && !NEGATED.test(cleaned)) {
+      return `Avoid: ${cleaned.charAt(0).toLowerCase()}${cleaned.slice(1)}.`;
+    }
+    return `${cleaned.charAt(0).toUpperCase()}${cleaned.slice(1)}.`;
   }
   if (action === "keep") {
     return `Reuse the pacing, framing and tone established in "${pieceTitle}" for ${channel} outputs.`;
@@ -125,12 +143,20 @@ export async function createStudioFeedbackProposal(
   input: StudioFeedbackInput,
 ): Promise<Proposal> {
   const files = await currentFiles(store, brand);
+  if (files.length === 0) throw new Error(`Brand "${brand}" not found`);
   const allPaths = files.map((f) => f.path);
   const existingPaths = new Set(allPaths);
+  input = {
+    ...input,
+    pieceId: safePieceId(input.pieceId),
+    pieceTitle: oneLine(input.pieceTitle) || "Studio output",
+    channel: oneLine(input.channel).toLowerCase() || "text",
+    versionLabel: oneLine(input.versionLabel) || "v1",
+  };
   const source: RuleSource = { kind: "studio", detail: input.pieceId };
   const sourceTag = formatSourceTag(source);
-  const author = input.author?.trim() || "Head of Brand";
-  const note = input.note?.trim();
+  const author = (input.author && oneLine(input.author)) || "Head of Brand";
+  const note = input.note ? oneLine(input.note) || undefined : undefined;
 
   if (input.action === "keep") {
     const slug =
@@ -140,7 +166,7 @@ export async function createStudioFeedbackProposal(
     const existingExemplary = await store.readFile(brand, exemplaryPath);
     const lines: string[] = [
       "---",
-      `how_to_use: Approved ${brand} ${input.channel} output from Studio (${input.versionLabel}). Reuse its pacing, tone and visual restraint; don't undo choices that made it work.`,
+      `how_to_use: ${yamlString(`Approved ${brand} ${input.channel} output from Studio (${input.versionLabel}). Reuse its pacing, tone and visual restraint; don't undo choices that made it work.`)}`,
       "confidence: high",
       `updated: ${today()}`,
       "---",
@@ -154,9 +180,9 @@ export async function createStudioFeedbackProposal(
     if (input.frames && input.frames.length > 0) {
       lines.push("## Shots", "");
       for (const f of input.frames) {
-        const card = f.cardText ? `, card "${f.cardText}"` : "";
-        const cap = f.caption ? ` — ${f.caption}` : "";
-        lines.push(`${f.index}. ${f.visual}${card}${cap}.`);
+        const card = f.cardText ? `, card "${oneLine(f.cardText)}"` : "";
+        const cap = f.caption ? ` — ${oneLine(f.caption)}` : "";
+        lines.push(`${f.index}. ${oneLine(f.visual)}${card}${cap}.`);
       }
       lines.push("");
     } else if (input.postCopy?.trim()) {

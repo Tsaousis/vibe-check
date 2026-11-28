@@ -1,0 +1,82 @@
+import type {
+  AssetMeta,
+  BrandId,
+  FileVersion,
+  PoliceContent,
+  PoliceKind,
+  PoliceResult,
+  Proposal,
+  ProposalTrigger,
+  RuleSource,
+} from "@/domain";
+
+export interface OnboardOptions {
+  /** "Research me" (website + public socials + Tavily). */
+  research?: boolean;
+  /** Connector ids to run ("Connect my sources"). */
+  connectors?: string[];
+  /** Extra connector targets (brand-book URL or PDF path, Slack channel...). */
+  targets?: Record<string, string>;
+}
+
+export interface ConflictQuestion {
+  id: string;
+  /** e.g. "Instagram shows guests' faces, but Slack says no faces. Which is intentional?" */
+  question: string;
+  options: { id: string; label: string; source: RuleSource }[];
+  affectedPaths: string[];
+}
+
+/** Streamed by onboard() and rendered as the live log. */
+export type OnboardEvent =
+  | { type: "log"; message: string; source?: string }
+  | { type: "asset"; asset: AssetMeta }
+  | { type: "file"; path: string; version: number }
+  | { type: "conflict"; question: ConflictQuestion }
+  | { type: "error"; message: string; source?: string }
+  | { type: "done"; brand: BrandId; files: string[] };
+
+export interface ConflictAnswer {
+  questionId: string;
+  optionId?: string;
+  /** Free-text answer instead of an option. */
+  text?: string;
+}
+
+/** What `propose` turns into a Proposal (via the Curator). */
+export interface ProposeInput {
+  /** The message, feedback or reference that triggered it. */
+  text: string;
+  source: RuleSource;
+  /** Optional context: Slack thread, Studio output id, etc. */
+  context?: Record<string, unknown>;
+  author?: string;
+}
+
+export interface AcceptResult {
+  proposal: Proposal;
+  written: FileVersion[];
+  regeneratedSkills: string[];
+}
+
+export interface ScoutedReference {
+  name: string;
+  url: string;
+  why: string;
+  borrow: string[];
+  avoid: string[];
+}
+
+/**
+ * brand-service: the second seam. The UI, Slack bot, MCP tools and onboarding call this,
+ * never brand-store or the agents directly.
+ */
+export interface BrandService {
+  onboard(brand: BrandId, url: string, options?: OnboardOptions): AsyncIterable<OnboardEvent>;
+  answerConflict(brand: BrandId, answer: ConflictAnswer): Promise<FileVersion[]>;
+  propose(brand: BrandId, trigger: ProposalTrigger, input: ProposeInput): Promise<Proposal>;
+  accept(brand: BrandId, proposalId: string, opts?: { edits?: Partial<Pick<Proposal, "changes" | "rules" | "summary">>; decidedBy?: string }): Promise<AcceptResult>;
+  reject(brand: BrandId, proposalId: string, opts?: { decidedBy?: string; reason?: string }): Promise<Proposal>;
+  police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string }): Promise<PoliceResult>;
+  scoutReferences(brand: BrandId, opts?: { category?: string; k?: number }): Promise<ScoutedReference[]>;
+}

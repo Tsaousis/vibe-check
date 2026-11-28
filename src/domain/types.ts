@@ -85,6 +85,7 @@ export const SOURCE_KINDS = [
   "ref",
   "human",
   "studio",
+  "figma",
 ] as const;
 export type SourceKind = (typeof SOURCE_KINDS)[number];
 

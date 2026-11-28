@@ -27,3 +27,8 @@ export function appBaseUrl(): string {
 export function useRecordedFixtures(): boolean {
   return process.env.VIBE_RECORDED_FIXTURES === "1";
 }
+
+/** Figma personal access token for the Figma connector (empty when not configured). */
+export function figmaToken(): string {
+  return process.env.FIGMA_TOKEN || "";
+}

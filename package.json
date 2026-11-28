@@ -17,7 +17,8 @@
     "mcp:smoke": "tsx scripts/mcp-smoke.ts",
     "events": "tsx scripts/events.ts",
     "slack": "tsx scripts/slack.ts",
-    "import:brandbook": "tsx scripts/import-brandbook.ts"
+    "import:brandbook": "tsx scripts/import-brandbook.ts",
+    "demo:reset": "tsx scripts/demo-reset.ts"
   },
   "dependencies": {
     "@clickhouse/client": "^1.25.0",

@@ -186,3 +186,11 @@
     animation: none;
   }
 }
+
+
+@layer base {
+  ::selection {
+    background-color: #121212;
+    color: #ffffff;
+  }
+}

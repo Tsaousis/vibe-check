@@ -74,7 +74,6 @@ export function runTextChecks(checks: TextCheck[], units: TextUnit[]): PoliceIss
           break;
         }
         case "maxLength": {
-          if (u.role !== "post") break;
           const n = c.unit === "words" ? words(t).length : t.length;
           if (n > c.max) issues.push(cite(c.rule, "hard", `The ${u.where} is ${n} ${c.unit}; cut it to at most ${c.max}.`));
           break;

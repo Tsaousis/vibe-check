@@ -1,7 +1,9 @@
-import type { BrandStore } from "@/brand-store";
+import { getBrandStore, type BrandStore } from "@/brand-store";
+import { assertBrandId } from "@/brand-store/paths";
 import type { BrandId, FilePath, FileVersion } from "@/domain";
 import { formatSourceTag } from "@/domain";
-import { extractImages, extractUrls, htmlTitle, htmlToText } from "@/connectors/html";
+import { decodeEntities, extractImages, extractUrls, htmlTitle, htmlToText } from "@/connectors/html";
+import { safeGet } from "@/lib/safe-fetch";
 import { onboardFigma } from "./figma";
 import type { ConflictAnswer, ConflictQuestion, OnboardOptions } from "./types";
 import {
@@ -30,6 +32,10 @@ const FETCH_TIMEOUT_MS = 5500;
 const UA = "Mozilla/5.0 (compatible; VibeCheckBot/0.1; +https://github.com/Costopoulos/vibe-check)";
 
 export interface FallbackOnboardOptions extends OnboardOptions {
+  /** Files already written in this run by a higher-Confidence Source (brand book, Figma); never overwritten. */
+  protectedPaths?: Iterable<FilePath>;
+  /** Aborts the run (e.g. when the client disconnects). */
+  signal?: AbortSignal;
   researchChannels?: {
     website?: boolean;
     instagram?: boolean;
@@ -59,44 +65,55 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function safeFetchText(url: string): Promise<{ text: string; contentType: string; finalUrl: string } | null> {
-  try {
-    const res = await fetch(url, {
-      headers: { "user-agent": UA, accept: "text/html,text/css,*/*;q=0.8" },
-      redirect: "follow",
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
-    if (!res.ok) return null;
-    const text = await res.text();
-    return {
-      text: text.slice(0, 450_000),
-      contentType: res.headers.get("content-type") ?? "",
-      finalUrl: res.url || url,
-    };
-  } catch {
-    return null;
-  }
+const MAX_PAGE_BYTES = 450_000;
+const MAX_IMAGE_BYTES = 800_000;
+
+async function safeFetchText(url: string, signal?: AbortSignal): Promise<{ text: string; contentType: string; finalUrl: string } | null> {
+  const res = await safeGet(url, {
+    userAgent: UA,
+    accept: "text/html,text/css,*/*;q=0.8",
+    timeoutMs: FETCH_TIMEOUT_MS,
+    maxBytes: MAX_PAGE_BYTES,
+    overflow: "truncate",
+    signal,
+  });
+  if (!res) return null;
+  return { text: res.body.toString("utf8"), contentType: res.contentType, finalUrl: res.url };
 }
 
-async function safeFetchBinary(url: string): Promise<{ bytes: Uint8Array; contentType: string } | null> {
-  try {
-    const res = await fetch(url, {
-      headers: { "user-agent": UA, accept: "image/*,*/*;q=0.8" },
-      redirect: "follow",
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
-    if (!res.ok) return null;
-    const ct = res.headers.get("content-type") ?? "";
-    if (!ct.startsWith("image/")) return null;
-    const buf = new Uint8Array(await res.arrayBuffer());
-    if (buf.byteLength === 0 || buf.byteLength > 800_000) return null;
-    return { bytes: buf, contentType: ct.split(";")[0].trim() };
-  } catch {
-    return null;
-  }
+async function safeFetchBinary(url: string, signal?: AbortSignal): Promise<{ bytes: Uint8Array; contentType: string } | null> {
+  const res = await safeGet(url, {
+    userAgent: UA,
+    accept: "image/*,*/*;q=0.8",
+    timeoutMs: FETCH_TIMEOUT_MS,
+    maxBytes: MAX_IMAGE_BYTES,
+    overflow: "reject",
+    signal,
+  });
+  if (!res) return null;
+  const ct = res.contentType.split(";")[0].trim().toLowerCase();
+  if (!["image/svg+xml", "image/png", "image/jpeg", "image/webp", "image/gif"].includes(ct)) return null;
+  if (res.body.byteLength === 0) return null;
+  return { bytes: new Uint8Array(res.body), contentType: ct };
 }
 
-function buildFallbackMonogramSvg(brandName: string, primaryHex: string, accentHex: string): Uint8Array {
+/** Rejects SVGs that carry scripts, event handlers, external references or embedded HTML. */
+function isInertSvg(bytes: Uint8Array): boolean {
+  const text = new TextDecoder().decode(bytes);
+  return !/<script|<foreignObject|<iframe|<embed|<object|\son[a-z]+\s*=|javascript:|<!ENTITY|xlink:href\s*=\s*["']?(?!#)|\bhref\s*=\s*["']?(?!#)/i.test(text);
+}
+
+function xmlEscape(s: string): string {
+  return s.replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[c] ?? c);
+}
+
+function safeHex(hex: string, fallback: string): string {
+  return /^#[0-9a-f]{3,8}$/i.test(hex) ? hex : fallback;
+}
+
+function buildFallbackMonogramSvg(brandName: string, rawPrimaryHex: string, rawAccentHex: string): Uint8Array {
+  const primaryHex = safeHex(rawPrimaryHex, "#141416");
+  const accentHex = safeHex(rawAccentHex, "#0071E3");
   const initials = brandName
     .split(/\s+/)
     .filter(Boolean)
@@ -106,8 +123,8 @@ function buildFallbackMonogramSvg(brandName: string, primaryHex: string, accentH
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none">
   <rect x="4" y="8" width="48" height="48" rx="14" fill="${primaryHex}"/>
   <circle cx="42" cy="18" r="5" fill="${accentHex}"/>
-  <text x="28" y="40" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="22" font-weight="600" letter-spacing="-0.03em">${initials}</text>
-  <text x="68" y="41" fill="${primaryHex}" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="26" font-weight="600" letter-spacing="-0.03em">${brandName.replace(/[<>&"]/g, "")}</text>
+  <text x="28" y="40" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="22" font-weight="600" letter-spacing="-0.03em">${xmlEscape(initials)}</text>
+  <text x="68" y="41" fill="${primaryHex}" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="26" font-weight="600" letter-spacing="-0.03em">${xmlEscape(brandName)}</text>
 </svg>`;
   return new TextEncoder().encode(svg);
 }
@@ -166,9 +183,9 @@ function curatedDefaultsFor(brand: BrandId, url: string): Omit<ExtractedSite, "f
 }
 
 function extractMetaContent(html: string, key: string): string {
-  const re = new RegExp(`<meta[^>]+(?:name|property)=["']${key}["'][^>]+content=["']([^"']+)["']`, "i");
-  const reRev = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["']${key}["']`, "i");
-  return (html.match(re)?.[1] ?? html.match(reRev)?.[1] ?? "").trim();
+  const re = new RegExp(`<meta[^>]+(?:name|property)=["']${key}["'][^>]+content=(["'])(.*?)\\1`, "i");
+  const reRev = new RegExp(`<meta[^>]+content=(["'])(.*?)\\1[^>]+(?:name|property)=["']${key}["']`, "i");
+  return decodeEntities(html.match(re)?.[2] ?? html.match(reRev)?.[2] ?? "").trim();
 }
 
 function extractInlineStyles(html: string): string {
@@ -204,9 +221,14 @@ async function analyzeWebsite(
   brand: BrandId,
   url: string,
   emit: (event: StreamOnboardEvent) => void,
+  opts: { readWebsite: boolean; signal?: AbortSignal },
 ): Promise<ExtractedSite> {
   const defaults = curatedDefaultsFor(brand, url);
-  const page = await safeFetchText(url);
+  if (!opts.readWebsite) {
+    emit({ type: "log", message: `Website research is off — skipping ${url} and using the default site profile.`, source: "web" });
+    return { ...defaults, fetchedLive: false };
+  }
+  const page = await safeFetchText(url, opts.signal);
 
   if (!page) {
     emit({
@@ -230,7 +252,7 @@ async function analyzeWebsite(
   let cssSource = page.finalUrl;
   const sheetUrls = extractStylesheetUrls(page.text, page.finalUrl).slice(0, 2);
   for (const sheetUrl of sheetUrls) {
-    const sheet = await safeFetchText(sheetUrl);
+    const sheet = await safeFetchText(sheetUrl, opts.signal);
     if (sheet) {
       cssText += `\n${sheet.text}`;
       cssSource = sheet.finalUrl;
@@ -554,23 +576,29 @@ function buildConflictQuestions(brand: BrandId, site: ExtractedSite): ConflictQu
 
 /** Streams real-feeling, clickhouse-backed onboarding events when `brandService.onboard()` is not yet implemented. */
 export async function* onboardFallback(
-  store: BrandStore,
   brand: BrandId,
   rawUrl: string,
   options: FallbackOnboardOptions = {},
+  store: BrandStore = getBrandStore(),
 ): AsyncGenerator<StreamOnboardEvent> {
   const url = normalizeWebsiteUrl(rawUrl);
   const today = new Date().toISOString().slice(0, 10);
   const research = options.research ?? true;
   const channels = options.researchChannels ?? { website: true, instagram: true, tiktok: true, linkedin: true, press: true };
   const connectors = options.connectors ?? [];
+  const signal = options.signal;
+  const protectedPaths = new Set<string>(options.protectedPaths ?? []);
 
   const queuedLogs: StreamOnboardEvent[] = [];
   yield { type: "log", message: `Starting Brand discovery for ${brandDisplayName(brand)} (${url})`, source: "web" };
   await sleep(220);
 
   // 1. Analyze live website (or resilient offline profile)
-  const site = await analyzeWebsite(brand, url, (ev) => queuedLogs.push(ev));
+  const site = await analyzeWebsite(brand, url, (ev) => queuedLogs.push(ev), {
+    readWebsite: research && channels.website !== false,
+    signal,
+  });
+  if (signal?.aborted) return;
   for (const ev of queuedLogs.splice(0)) {
     yield ev;
     await sleep(160);
@@ -593,27 +621,31 @@ export async function* onboardFallback(
   await sleep(320);
 
   // 2. Save real logo Asset (fetched from site or crisp SVG monogram fallback)
-  let logoAssetPath = `assets/logo/${brand}-logo.svg`;
+  const monogramPath = `assets/logo/${brand}-logo.svg`;
+  let logoAssetPath = monogramPath;
   let logoStored = false;
   if (site.logoUrl) {
-    const dl = await safeFetchBinary(site.logoUrl);
-    if (dl) {
-      const ext = dl.contentType.includes("svg") ? "svg" : dl.contentType.includes("png") ? "png" : dl.contentType.includes("webp") ? "webp" : "png";
-      logoAssetPath = `assets/logo/${brand}-logo.${ext}`;
+    const dl = await safeFetchBinary(site.logoUrl, signal);
+    if (dl && (dl.contentType !== "image/svg+xml" || isInertSvg(dl.bytes))) {
+      const ext = { "image/svg+xml": "svg", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" }[dl.contentType] ?? "png";
+      const remotePath = `assets/logo/${brand}-logo.${ext}`;
       try {
-        const meta = await store.writeAsset(brand, logoAssetPath, dl.bytes, {
+        const meta = await store.writeAsset(brand, remotePath, dl.bytes, {
           originalUrl: site.logoUrl,
           contentType: dl.contentType,
         });
+        logoAssetPath = remotePath;
         logoStored = true;
         yield { type: "asset", asset: meta };
       } catch {
-        yield { type: "discovery", discovery: { logoUrl: site.logoUrl, logoPath: logoAssetPath } };
+        // Fall through to the monogram at its own .svg path.
       }
     }
   }
+  if (signal?.aborted) return;
 
   if (!logoStored) {
+    logoAssetPath = monogramPath;
     const darkHex = site.swatches[0]?.hex ?? "#141416";
     const accentHex = site.swatches.find((s) => /accent/i.test(s.role ?? ""))?.hex ?? "#0071E3";
     const svgBytes = buildFallbackMonogramSvg(site.name, darkHex, accentHex);
@@ -669,6 +701,8 @@ export async function* onboardFallback(
     yield { type: "log", message: `Connecting Figma design library…`, source: "figma" };
     try {
       for await (const ev of onboardFigma({ store }, brand, options.targets.figma)) {
+        if (signal?.aborted) return;
+        if (ev.type === "file") protectedPaths.add(ev.path);
         if (ev.type !== "done") yield ev;
       }
     } catch (e) {
@@ -692,10 +726,13 @@ export async function* onboardFallback(
 
   const entries = Object.entries(files);
   for (let i = 0; i < entries.length; i++) {
+    if (signal?.aborted) return;
     const [filePath, content] = entries[i];
     let version = 1;
 
-    if (storeAvailable) {
+    if (protectedPaths.has(filePath)) {
+      yield { type: "log", message: `Kept ${filePath} from the brand book / Figma import (higher Confidence than the website)`, source: "store" };
+    } else if (storeAvailable) {
       try {
         const v = await store.writeFile({
           brand,
@@ -715,8 +752,10 @@ export async function* onboardFallback(
       }
     }
 
-    written.push(filePath);
-    yield { type: "file", path: filePath, version, content };
+    if (!protectedPaths.has(filePath)) {
+      written.push(filePath);
+      yield { type: "file", path: filePath, version, content };
+    }
 
     // Surface conflict questions right after identity/colors.md and voice/tone.md so they appear naturally mid-stream!
     if (filePath === "identity/colors.md" && conflictQuestions[1]) {
@@ -746,42 +785,89 @@ export async function* onboardFallback(
 }
 
 export interface ConflictAnswerMetadata extends ConflictAnswer {
-  affectedPaths?: FilePath[];
   answerLabel?: string;
-  question?: string;
 }
 
-/** Writes the human-settled Rule into the affected Brand home File(s) with `[src: human:Head of Brand]`. */
+/** A Conflict answer the server refuses; `status` is the HTTP status the route returns. */
+export class ConflictAnswerError extends Error {
+  constructor(
+    message: string,
+    readonly status: 400 | 404 | 409,
+  ) {
+    super(message);
+    this.name = "ConflictAnswerError";
+  }
+}
+
+/** The Conflict questions `buildConflictQuestions` can ask, keyed by id suffix. Paths come from here, never from the caller. */
+const KNOWN_CONFLICTS: Record<string, { affectedPaths: FilePath[]; optionIds: string[] }> = {
+  voice: { affectedPaths: ["voice/tone.md"], optionIds: ["crisp-minimal", "warm-social"] },
+  accent: { affectedPaths: ["identity/colors.md"], optionIds: ["single-accent", "allow-secondary"] },
+};
+
+const MAX_RULE_CHARS = 240;
+
+function cleanStatement(raw: string): string {
+  return raw
+    .replace(/\[src:[^\]]*\]/gi, "")
+    .replace(/[\[\]<>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_RULE_CHARS)
+    .trim();
+}
+
+/**
+ * Writes the human-settled Rule into the affected Brand home File(s) with `[src: human:Head of Brand]`.
+ * Only answers a Conflict this onboarding asked for the Brand, once, on the Files that Conflict affects.
+ */
 export async function answerConflictFallback(
-  store: BrandStore,
   brand: BrandId,
   answer: ConflictAnswerMetadata,
+  store: BrandStore = getBrandStore(),
 ): Promise<FileVersion[]> {
-  const statement = (answer.text?.trim() || answer.answerLabel?.trim() || answer.optionId || "Settled by Head of Brand").replace(/\s+/g, " ");
-  const paths = answer.affectedPaths?.length ? answer.affectedPaths : ["voice/tone.md"];
-  const ruleText = `- ${statement.endsWith(".") ? statement : `${statement}.`} [src: human:Head of Brand]`;
-  const written: FileVersion[] = [];
-
-  for (const filePath of paths) {
-    try {
-      const current = await store.readFile(brand, filePath);
-      const base =
-        current?.content ??
-        `---\nhow_to_use: Follow these Rules.\nconfidence: high\nupdated: ${new Date().toISOString().slice(0, 10)}\n---\n\n# Rules\n`;
-      if (base.includes(ruleText)) continue;
-      const next = `${base.replace(/\s+$/, "")}\n${ruleText}\n`;
-      const v = await store.writeFile({
-        brand,
-        path: filePath,
-        content: next,
-        source: `conflict:${answer.questionId}`,
-        author: "Head of Brand",
-      });
-      written.push(v);
-    } catch {
-      // If ClickHouse is unreachable in offline UI preview, keep the flow smooth.
-    }
+  try {
+    assertBrandId(brand);
+  } catch {
+    throw new ConflictAnswerError(`Invalid brand id: ${brand}`, 400);
+  }
+  const kind = answer.questionId.startsWith(`${brand}-conflict-`) ? answer.questionId.slice(`${brand}-conflict-`.length) : "";
+  const known = Object.hasOwn(KNOWN_CONFLICTS, kind) ? KNOWN_CONFLICTS[kind] : undefined;
+  if (!known) throw new ConflictAnswerError(`Unknown Conflict ${answer.questionId} for ${brand}`, 404);
+  if (answer.optionId && !known.optionIds.includes(answer.optionId)) {
+    throw new ConflictAnswerError(`Unknown option ${answer.optionId} for ${answer.questionId}`, 400);
   }
 
+  const statement = cleanStatement(answer.text ?? "") || cleanStatement(answer.answerLabel ?? "");
+  if (!statement) throw new ConflictAnswerError("An answer text or option label is required.", 400);
+  const ruleText = `- ${statement.endsWith(".") ? statement : `${statement}.`} [src: human:Head of Brand]`;
+  const source = `conflict:${answer.questionId}`;
+
+  const targets: { path: FilePath; content: string }[] = [];
+  for (const filePath of known.affectedPaths) {
+    const history = await store.fileHistory(brand, filePath);
+    if (!history.some((v) => v.source === ONBOARD_SOURCE)) {
+      throw new ConflictAnswerError(`Conflict ${answer.questionId} was not asked for ${brand}`, 404);
+    }
+    if (history.some((v) => v.source === source)) {
+      throw new ConflictAnswerError(`Conflict ${answer.questionId} is already settled`, 409);
+    }
+    const current = await store.readFile(brand, filePath);
+    if (!current) throw new ConflictAnswerError(`${filePath} no longer exists for ${brand}`, 404);
+    targets.push({ path: filePath, content: current.content });
+  }
+
+  const written: FileVersion[] = [];
+  for (const { path: filePath, content } of targets) {
+    written.push(
+      await store.writeFile({
+        brand,
+        path: filePath,
+        content: `${content.replace(/\s+$/, "")}\n${ruleText}\n`,
+        source,
+        author: "Head of Brand",
+      }),
+    );
+  }
   return written;
 }

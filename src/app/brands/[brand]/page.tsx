@@ -1,75 +1,99 @@
 import { notFound } from "next/navigation";
-import { assertBrandId, getBrandStore, normalizePath } from "@/brand-store";
-import { BrandShell } from "@/components/brand-shell";
-import { FileTree } from "@/components/file-tree";
+import { getBrandStore } from "@/brand-store";
+import { FileViewer } from "@/components/brand-home/file-viewer";
+import { FileTree, McpUrlFooter } from "@/components/file-tree";
 import { VersionHistory } from "@/components/version-history";
 import { appBaseUrl } from "@/lib/env";
-import { formatTime } from "@/lib/format-time";
 
 export const dynamic = "force-dynamic";
 
+const MAX_UINT32 = 4_294_967_295;
+
 type Props = {
   params: Promise<{ brand: string }>;
-  searchParams: Promise<{ path?: string; version?: string }>;
+  searchParams: Promise<{ path?: string; version?: string; view?: string }>;
 };
 
-/** Context view: the Brand file tree, raw File ("view as agent"), and Version history with diffs. */
+/** Context view: the Brand home File tree, visual File rendering, and "View as agent". */
 export default async function ContextView({ params, searchParams }: Props) {
   const { brand } = await params;
-  const { path, version } = await searchParams;
-  if (!isValid(() => assertBrandId(brand))) notFound();
+  const { path, version, view } = await searchParams;
   const store = getBrandStore();
-  const [files, pendingProposals] = await Promise.all([
-    store.listFiles(brand),
-    store.listProposals(brand, { status: "pending" }),
-  ]);
+  const files = await store.listFiles(brand).catch(() => []);
   if (files.length === 0) notFound();
 
   const selected = path ?? (files.find((f) => f.path === "README.md") ?? files[0]).path;
-  const versionNo = version === undefined ? undefined : Number(version);
-  const readable = isValid(() => normalizePath(selected)) && (versionNo === undefined || (Number.isInteger(versionNo) && versionNo > 0));
-  const file = readable ? await store.readFile(brand, selected, versionNo) : null;
-  const history = file ? await store.fileHistory(brand, selected) : [];
+  const parsedVersion = version ? Number(version) : NaN;
+  const validVersion =
+    Number.isInteger(parsedVersion) && parsedVersion >= 1 && parsedVersion <= MAX_UINT32 ? parsedVersion : undefined;
+
+  // An invalid path (e.g. containing "..") is shown as "File not found" instead of a 500.
+  const [file, history, brandAssets] = await Promise.all([
+    store.readFile(brand, selected, validVersion).catch(() => null),
+    store.fileHistory(brand, selected).catch(() => []),
+    store.listAssets(brand),
+  ]);
+
   const mcpUrl = `${appBaseUrl()}/api/mcp/${brand}`;
+  const availablePaths = files.map((f) => f.path);
+  const initialView = view === "agent" ? "agent" : "visual";
 
   return (
-    <BrandShell
-      brand={brand}
-      activeTab="context"
-      pendingCount={pendingProposals.length}
-      mcpUrl={mcpUrl}
-      sidebarExtra={
-        <div>
-          <p className="mb-2 px-2 text-xs font-medium uppercase tracking-wider text-neutral-400">Files</p>
-          <FileTree brand={brand} files={files} selected={selected} />
+    <div className="flex min-h-[calc(100vh-3.5rem)] flex-1 flex-col md:flex-row">
+      {/* Left sidebar: Brand home File tree + compact copyable MCP URL */}
+      <aside className="flex w-full shrink-0 flex-col border-b border-neutral-200 bg-white md:sticky md:top-14 md:h-[calc(100vh-3.5rem)] md:w-64 md:border-r md:border-b-0 lg:w-72">
+        <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-3">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+            Brand home
+          </span>
+          <span className="font-mono text-[11px] text-neutral-400">
+            {files.length} {files.length === 1 ? "File" : "Files"}
+          </span>
         </div>
-      }
-    >
-      {file ? (
-        <div className="mx-auto max-w-4xl">
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <h2 className="font-mono text-lg font-medium">{file.path}</h2>
-            <div className="text-sm text-neutral-500">
-              Version {file.version} · {file.author} · {file.source} · {formatTime(file.ts)}
-            </div>
-          </div>
-          <pre className="mt-6 overflow-x-auto whitespace-pre-wrap rounded-xl bg-neutral-50 p-6 font-mono text-sm leading-relaxed">
-            {file.content}
-          </pre>
-          <VersionHistory key={`${file.path}@${history[0]?.version ?? file.version}`} brand={brand} path={file.path} currentVersion={file.version} versions={history} />
-        </div>
-      ) : (
-        <p className="text-neutral-500">No such File: {selected}</p>
-      )}
-    </BrandShell>
-  );
-}
 
-function isValid(check: () => unknown): boolean {
-  try {
-    check();
-    return true;
-  } catch {
-    return false;
-  }
+        <nav aria-label="Brand home File tree" className="flex-1 overflow-y-auto px-2.5 py-3">
+          <FileTree brand={brand} files={files} selected={selected} />
+        </nav>
+
+        <div className="border-t border-neutral-200 p-3">
+          <McpUrlFooter mcpUrl={mcpUrl} />
+        </div>
+      </aside>
+
+      {/* Main File viewer */}
+      <main className="min-w-0 flex-1 bg-white">
+        {file ? (
+          <FileViewer
+            key={`${file.path}@${file.version}`}
+            brand={brand}
+            file={file}
+            history={history}
+            availablePaths={availablePaths}
+            brandAssets={brandAssets}
+            initialView={initialView}
+          />
+        ) : null}
+        {file && history.length > 1 ? (
+          <div className="mx-auto max-w-3xl px-8 pb-16">
+            <VersionHistory
+              key={`${file.path}@${history[0].version}`}
+              brand={brand}
+              path={file.path}
+              currentVersion={file.version}
+              versions={history}
+            />
+          </div>
+        ) : null}
+        {file ? null : (
+          <div className="mx-auto max-w-3xl px-8 py-16">
+            <h1 className="text-xl font-semibold text-neutral-950">File not found</h1>
+            <p className="mt-2 text-sm text-neutral-500">
+              No File exists at <code className="font-mono text-neutral-800">{selected}</code> in the{" "}
+              <span className="font-medium text-neutral-900">{brand}</span> Brand home.
+            </p>
+          </div>
+        )}
+      </main>
+    </div>
+  );
 }

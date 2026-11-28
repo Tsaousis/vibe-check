@@ -1,71 +1,199 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
+"use client";
 
-export type BrandNavTab = "context" | "reviews";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 interface BrandShellProps {
   brand: string;
-  activeTab: BrandNavTab;
-  pendingCount: number;
-  mcpUrl: string;
-  sidebarExtra?: ReactNode;
+  brands: string[];
+  /** Pending Proposals, shown as a badge on the Change reviews tab. */
+  pendingCount?: number;
   children: ReactNode;
 }
 
-/**
- * Plain, Qontext-style Brand shell: white, light grey and black, so the Brand's
- * own colours remain the only colour on screen.
- */
-export function BrandShell({ brand, activeTab, pendingCount, mcpUrl, sidebarExtra, children }: BrandShellProps) {
-  const navItems: { id: BrandNavTab; label: string; href: string; badge?: number }[] = [
-    { id: "context", label: "Context", href: `/brands/${brand}` },
-    { id: "reviews", label: "Change reviews", href: `/brands/${brand}/reviews`, badge: pendingCount },
-  ];
+const NAV_TABS = [
+  { label: "Context", suffix: "" },
+  { label: "Change reviews", suffix: "/reviews" },
+  { label: "Sources", suffix: "/sources" },
+  { label: "Clients", suffix: "/clients" },
+  { label: "References", suffix: "/references" },
+  { label: "Studio", suffix: "/studio" },
+] as const;
+
+export function BrandShell({ brand, brands, pendingCount = 0, children }: BrandShellProps) {
+  const pathname = usePathname();
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const switcherRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!switcherOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (switcherRef.current && !switcherRef.current.contains(e.target as Node)) {
+        setSwitcherOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSwitcherOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [switcherOpen]);
+
+  const basePath = `/brands/${encodeURIComponent(brand)}`;
 
   return (
-    <div className="flex min-h-screen bg-white text-neutral-900">
-      <aside className="flex w-72 shrink-0 flex-col border-r border-neutral-100 p-4">
-        <Link href="/" className="text-sm text-neutral-400 hover:text-neutral-900">
-          ← Brands
-        </Link>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight">{brand}</h1>
-
-        <nav aria-label="Brand sections" className="mt-5 space-y-1">
-          {navItems.map((item) => {
-            const active = item.id === activeTab;
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${
-                  active ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
-                }`}
+    <div className="flex min-h-screen flex-col bg-white text-neutral-900">
+      {/* Qontext-style monochrome top shell */}
+      <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur-xs">
+        <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6">
+          {/* Left: Vibe Check home + Brand switcher */}
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Link
+              href="/"
+              className="flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight text-neutral-950 transition-opacity hover:opacity-70"
+            >
+              <span
+                className="flex h-5 w-5 items-center justify-center rounded bg-neutral-950 font-mono text-[10px] font-semibold text-white"
+                aria-hidden="true"
               >
-                <span>{item.label}</span>
-                {typeof item.badge === "number" && item.badge > 0 && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
-                      active ? "bg-white text-neutral-900" : "bg-neutral-900 text-white"
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+                V
+              </span>
+              <span className="hidden sm:inline">Vibe Check</span>
+            </Link>
 
-        {sidebarExtra && <div className="mt-6 flex-1 overflow-y-auto">{sidebarExtra}</div>}
+            <span className="text-neutral-300" aria-hidden="true">
+              /
+            </span>
 
-        <div className="mt-auto pt-6">
-          <div className="rounded-lg bg-neutral-50 p-3 text-xs">
-            <div className="font-medium text-neutral-500">MCP URL</div>
-            <code className="mt-1 block break-all text-neutral-700">{mcpUrl}</code>
+            {/* Brand switcher dropdown */}
+            <div ref={switcherRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setSwitcherOpen((o) => !o)}
+                aria-expanded={switcherOpen}
+                aria-haspopup="menu"
+                className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-sm font-medium text-neutral-950 transition-colors hover:border-neutral-400 hover:bg-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-900"
+              >
+                <span className="max-w-[140px] truncate">{brand}</span>
+                <svg
+                  className={`h-3.5 w-3.5 text-neutral-500 transition-transform ${switcherOpen ? "rotate-180" : ""}`}
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  aria-hidden="true"
+                >
+                  <path d="M4.5 6.5 8 10l3.5-3.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+
+              {switcherOpen && (
+                <div
+                  role="menu"
+                  aria-label="Switch Brand"
+                  className="absolute left-0 mt-1.5 w-56 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg"
+                >
+                  <div className="border-b border-neutral-100 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                    Brands
+                  </div>
+                  <ul className="max-h-64 overflow-y-auto py-1">
+                    {brands.map((b) => {
+                      const active = b === brand;
+                      return (
+                        <li key={b}>
+                          <Link
+                            role="menuitem"
+                            href={`/brands/${encodeURIComponent(b)}`}
+                            onClick={() => setSwitcherOpen(false)}
+                            className={`flex items-center justify-between px-3 py-2 text-sm transition-colors ${
+                              active
+                                ? "bg-neutral-950 font-medium text-white"
+                                : "text-neutral-800 hover:bg-neutral-100"
+                            }`}
+                          >
+                            <span className="truncate">{b}</span>
+                            {active && (
+                              <svg
+                                className="h-3.5 w-3.5 shrink-0"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="M3.5 8.5 6.5 11.5 12.5 5"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            )}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="border-t border-neutral-100 p-1">
+                    <Link
+                      role="menuitem"
+                      href="/"
+                      onClick={() => setSwitcherOpen(false)}
+                      className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950"
+                    >
+                      <span>All Brands</span>
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
+
+          {/* Center/Right: Qontext-style horizontal navigation tabs */}
+          <nav aria-label="Brand home sections" className="flex h-full items-center gap-1 overflow-x-auto">
+            {NAV_TABS.map((tab) => {
+              const href = `${basePath}${tab.suffix}`;
+              const isActive =
+                tab.suffix === ""
+                  ? pathname === basePath || pathname === `/brands/${brand}`
+                  : pathname.startsWith(href) || pathname.startsWith(`/brands/${brand}${tab.suffix}`);
+
+              return (
+                <Link
+                  key={tab.label}
+                  href={href}
+                  className={`relative flex h-14 shrink-0 items-center px-3 text-sm transition-colors ${
+                    isActive
+                      ? "font-medium text-neutral-950"
+                      : "text-neutral-500 hover:text-neutral-950"
+                  }`}
+                >
+                  {tab.label}
+                  {tab.suffix === "/reviews" && pendingCount > 0 && (
+                    <span className="ml-1.5 rounded-full bg-neutral-950 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white">
+                      {pendingCount}
+                    </span>
+                  )}
+                  {isActive && (
+                    <span
+                      className="absolute inset-x-2 bottom-0 h-[2px] bg-neutral-950"
+                      aria-hidden="true"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
-      </aside>
-      <main className="min-w-0 flex-1 p-8">{children}</main>
+      </header>
+
+      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
     </div>
   );
 }

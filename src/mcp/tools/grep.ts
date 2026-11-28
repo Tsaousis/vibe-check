@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { MAX_GREP_PATTERN } from "@/brand-store";
 import { defineTool, text } from "../types";
 
 export const grepTool = defineTool({
@@ -7,7 +6,7 @@ export const grepTool = defineTool({
   title: "Grep the Brand home",
   description: "Search every current File line by line with a regex (or plain text). Returns `path:line: text` like grep -n.",
   inputSchema: {
-    pattern: z.string().min(1).max(MAX_GREP_PATTERN).describe("Regex or plain text, e.g. 'never' or '#[0-9A-F]{6}'"),
+    pattern: z.string().min(1).describe("Regex or plain text, e.g. 'never' or '#[0-9A-F]{6}'"),
     path: z.string().optional().describe("Only Files under this directory, e.g. 'identity'"),
     ignore_case: z.boolean().optional().describe("Case-insensitive match (default true)"),
     limit: z.number().int().positive().max(500).optional().describe("Max matching lines (default 100)"),

@@ -13,6 +13,7 @@ import {
   type WriteFileInput,
 } from "@/domain";
 import { DiskAssets } from "./assets";
+import { compileGrepPattern } from "./grep-pattern";
 import { assertBrandId, normalizePath, normalizePrefix } from "./paths";
 import type { BrandStore } from "./types";
 
@@ -169,7 +170,7 @@ export class ClickHouseBrandStore implements BrandStore {
   }
 
   async grep(brand: string, pattern: string, opts: { ignoreCase?: boolean; prefix?: string; limit?: number } = {}): Promise<GrepMatch[]> {
-    const re = grepRegExp(pattern, opts.ignoreCase ? "i" : "");
+    const re = compileGrepPattern(pattern, opts.ignoreCase);
     const limit = opts.limit ?? 200;
     const out: GrepMatch[] = [];
     for (const f of await this.currentFiles(brand, opts.prefix)) {
@@ -295,20 +296,5 @@ export class ClickHouseBrandStore implements BrandStore {
 
   async close(): Promise<void> {
     await this.ch.close();
-  }
-}
-
-export const MAX_GREP_PATTERN = 200;
-/** Shapes that can backtrack exponentially: a quantified group that itself repeats or alternates, or a backreference. */
-const UNSAFE_REGEX = /\([^)]*([*+?}]|\|)[^)]*\)\s*[*+{]|\\[1-9]|\\k</;
-
-/** grep runs synchronously on remote input (MCP), so risky or overlong patterns are matched as plain text. */
-export function grepRegExp(pattern: string, flags = ""): RegExp {
-  const literal = () => new RegExp(pattern.slice(0, MAX_GREP_PATTERN).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), flags);
-  if (pattern.length > MAX_GREP_PATTERN || UNSAFE_REGEX.test(pattern)) return literal();
-  try {
-    return new RegExp(pattern, flags);
-  } catch {
-    return literal();
   }
 }

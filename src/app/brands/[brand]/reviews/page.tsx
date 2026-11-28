@@ -1,8 +1,5 @@
-import { notFound } from "next/navigation";
-import { assertBrandId, getBrandStore } from "@/brand-store";
-import { BrandShell } from "@/components/brand-shell";
+import { getBrandStore } from "@/brand-store";
 import { ChangeReviews, type ReviewItem } from "@/components/change-reviews";
-import { appBaseUrl } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -10,15 +7,11 @@ type Props = {
   params: Promise<{ brand: string }>;
 };
 
+/** Change reviews: pending Proposals with Yes / Edit / No, plus the History of past decisions. The layout checks the Brand. */
 export default async function ChangeReviewsPage({ params }: Props) {
   const { brand } = await params;
-  if (!isValidBrand(brand)) notFound();
   const store = getBrandStore();
-  const files = await store.listFiles(brand);
-  if (files.length === 0) notFound();
-
   const proposals = await store.listProposals(brand);
-  const pendingCount = proposals.filter((p) => p.status === "pending").length;
 
   const items: ReviewItem[] = await Promise.all(
     proposals.map(async (proposal) => {
@@ -33,20 +26,9 @@ export default async function ChangeReviewsPage({ params }: Props) {
     }),
   );
 
-  const mcpUrl = `${appBaseUrl()}/api/mcp/${brand}`;
-
   return (
-    <BrandShell brand={brand} activeTab="reviews" pendingCount={pendingCount} mcpUrl={mcpUrl}>
+    <main className="w-full px-6 py-10 lg:px-10">
       <ChangeReviews brand={brand} initialItems={items} />
-    </BrandShell>
+    </main>
   );
-}
-
-function isValidBrand(brand: string): boolean {
-  try {
-    assertBrandId(brand);
-    return true;
-  } catch {
-    return false;
-  }
 }

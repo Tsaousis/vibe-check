@@ -32,3 +32,14 @@ export function useRecordedFixtures(): boolean {
 export function figmaToken(): string {
   return process.env.FIGMA_TOKEN || "";
 }
+
+export function slackConfig() {
+  return {
+    botToken: process.env.SLACK_BOT_TOKEN ?? "",
+    appToken: process.env.SLACK_APP_TOKEN ?? "",
+    /** Brand this workspace's Curator writes to. */
+    brand: process.env.SLACK_BRAND || "arbio",
+    /** Channels read without a mention ("*" = every channel the bot is in). */
+    watchChannels: (process.env.SLACK_WATCH_CHANNELS || "marketing").split(",").map((c) => c.trim().replace(/^#/, "")).filter(Boolean),
+  };
+}

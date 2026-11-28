@@ -81,7 +81,7 @@ const HEX = /#([0-9a-f]{6}|[0-9a-f]{3})\b/gi;
 const NUM = "(\\d+(?:\\.\\d+)?)";
 
 /** A Rule naming a channel only applies to that channel. */
-function appliesTo(rule: CitedRule, kind: PoliceKind): boolean {
+export function appliesTo(rule: CitedRule, kind: PoliceKind): boolean {
   const named = CHANNELS.filter((c) => new RegExp(`\\b${c}\\b`, "i").test(rule.rule));
   return named.length === 0 || named.includes(kind);
 }
@@ -92,8 +92,13 @@ function textChecksFor(rule: CitedRule): TextCheck[] {
   const limit = (unit: string) =>
     t.match(new RegExp(`\\b(?:at most|max(?:imum)?|under|no more than|up to|fewer than|less than)\\s+${NUM}\\s+${unit}`, "i"));
 
-  if (PROHIBITIVE.test(t)) {
-    for (const m of t.matchAll(QUOTED)) out.push({ type: "banned", term: m[1].trim(), rule });
+  // A quoted term is banned only when its own clause prohibits it: `Never say "x"` bans x,
+  // `Call it "x", not a database` doesn't. List items (`Avoid "a", "b" and "c"`) inherit.
+  let banning = false;
+  for (const m of t.matchAll(QUOTED)) {
+    const clause = t.slice(0, m.index).replace(QUOTED, "").split(/[,;.—]/).pop() ?? "";
+    if (!/^\s*(?:and|or|nor)?\s*$/i.test(clause)) banning = PROHIBITIVE.test(clause);
+    if (banning) out.push({ type: "banned", term: m[1].trim(), rule });
   }
   const excl = t.match(/more than (one|\d+) exclamation/i);
   if (excl) out.push({ type: "maxExclamations", max: excl[1] === "one" ? 1 : Number(excl[1]), rule });
@@ -114,7 +119,7 @@ function textChecksFor(rule: CitedRule): TextCheck[] {
 }
 
 const FONT_FILE = /typograph|font|type\b/i;
-const FONT_NAME = /\b(?:in|use|set in|font:?|typeface:?|family:?)\s+`?([A-Z][\w-]*(?:\s+[A-Z][\w-]*)*)`?/g;
+const FONT_NAME = /\b(?:[Ii]n|[Uu]se|[Ss]et in|[Ff]ont:?|[Tt]ypeface:?|[Ff]amily:?)\s+`?([A-Z][\w-]*(?:\s+[A-Z][\w-]*)*)`?/g;
 
 export function compileRules(rules: CitedRule[], kind: PoliceKind): CompiledRules {
   const compiled: CompiledRules = { text: [], visual: { palette: [], fonts: [], banned: [] } };

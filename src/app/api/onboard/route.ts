@@ -1,15 +1,22 @@
 import { getBrandService, NotImplementedError, type BrandbookImportInput, type OnboardEvent } from "@/brand-service";
 import { onboardFallback, type FallbackOnboardOptions } from "@/brand-service/onboard-fallback";
-import { getBrandStore } from "@/brand-store";
+import { readOnboardedFileContent } from "@/brand-service/onboard-summary";
+import { isLocalRequest } from "@/lib/local-request";
 import {
   brandSlugFromFilename,
   brandSlugFromUrl,
+  isValidBrandSlug,
   normalizeWebsiteUrl,
+  sanitizeBrandSlug,
   type StreamOnboardEvent,
 } from "@/lib/onboarding-helpers";
+import { assertPublicHttpUrl } from "@/lib/safe-fetch";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+/** Uploaded brand-book PDFs larger than this are refused before being buffered. */
+const MAX_PDF_BYTES = 25 * 1024 * 1024;
 
 interface JsonOnboardRequest {
   mode?: "website" | "brandbook";
@@ -22,95 +29,103 @@ interface JsonOnboardRequest {
   targets?: Record<string, string>;
 }
 
+class RequestError extends Error {
+  constructor(
+    message: string,
+    readonly status = 400,
+  ) {
+    super(message);
+  }
+}
+
 function encodeSse(event: StreamOnboardEvent): Uint8Array {
   return new TextEncoder().encode(`data: ${JSON.stringify(event)}\n\n`);
 }
 
+function str(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+function stringRecord(value: unknown): Record<string, string> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter((e): e is [string, string] => typeof e[1] === "string"));
+}
+
+function readOptions(raw: unknown) {
+  const o = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as JsonOnboardRequest) : {};
+  return {
+    research: typeof o.research === "boolean" ? o.research : true,
+    researchChannels:
+      o.researchChannels && typeof o.researchChannels === "object" ? o.researchChannels : undefined,
+    connectors: stringList(o.connectors),
+    targets: stringRecord(o.targets),
+  };
+}
+
+function publicUrl(raw: string): string {
+  const url = normalizeWebsiteUrl(raw);
+  assertPublicHttpUrl(url);
+  return url;
+}
+
 async function enrichEvent(brand: string, event: OnboardEvent): Promise<StreamOnboardEvent> {
   if (event.type !== "file") return event;
-  try {
-    const file = await getBrandStore().readFile(brand, event.path);
-    if (file?.content) {
-      return { ...event, content: file.content };
-    }
-  } catch {
-    // Store read failed — emit the plain file event.
-  }
-  return event;
+  const content = await readOnboardedFileContent(brand, event.path);
+  return content ? { ...event, content } : event;
 }
 
 /**
  * POST /api/onboard
  * Streams Server-Sent Events (`text/event-stream`) emitting `StreamOnboardEvent` payloads.
  * Accepts JSON (website + sources or brand-book URL) and `multipart/form-data` (PDF brand book upload).
+ * A run that succeeds ends with a `done` event; a stream that closes without one failed.
  */
 export async function POST(req: Request) {
   const contentType = req.headers.get("content-type") ?? "";
   let mode: "website" | "brandbook" = "website";
   let websiteUrl = "";
-  let brand = "";
-  let brandbookInput: BrandbookImportInput = {};
-  let research = true;
-  let researchChannels: FallbackOnboardOptions["researchChannels"] | undefined;
-  let connectors: string[] = [];
-  let targets: Record<string, string> = {};
+  let rawBrand = "";
+  const brandbookInput: BrandbookImportInput = {};
+  let options: ReturnType<typeof readOptions>;
 
   try {
     if (contentType.includes("multipart/form-data")) {
+      const declared = Number(req.headers.get("content-length") ?? 0);
+      if (declared > MAX_PDF_BYTES + 1024 * 1024) {
+        throw new RequestError(`Brand-book uploads are limited to ${MAX_PDF_BYTES / 1024 / 1024} MB.`, 413);
+      }
       const form = await req.formData();
-      const rawMode = String(form.get("mode") ?? "brandbook");
-      mode = rawMode === "website" ? "website" : "brandbook";
-      websiteUrl = String(form.get("url") ?? "").trim();
-      const bbUrl = String(form.get("brandbookUrl") ?? "").trim();
-      const rawBrand = String(form.get("brand") ?? "").trim();
+      mode = str(form.get("mode") ?? "brandbook") === "website" ? "website" : "brandbook";
+      websiteUrl = str(form.get("url"));
+      rawBrand = str(form.get("brand"));
+      const bbUrl = str(form.get("brandbookUrl"));
+      if (bbUrl) brandbookInput.url = publicUrl(bbUrl);
       const file = form.get("file");
-
-      if (bbUrl) {
-        brandbookInput.url = normalizeWebsiteUrl(bbUrl);
-      }
       if (file instanceof File && file.size > 0) {
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        brandbookInput.pdf = { name: file.name || "brandbook.pdf", data: bytes };
+        if (file.size > MAX_PDF_BYTES) {
+          throw new RequestError(`Brand-book uploads are limited to ${MAX_PDF_BYTES / 1024 / 1024} MB.`, 413);
+        }
+        brandbookInput.pdf = { name: file.name || "brandbook.pdf", data: new Uint8Array(await file.arrayBuffer()) };
       }
-
-      if (rawBrand) {
-        brand = rawBrand.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
-      } else if (websiteUrl) {
-        brand = brandSlugFromUrl(websiteUrl);
-      } else if (brandbookInput.url) {
-        brand = brandSlugFromUrl(brandbookInput.url);
-      } else if (brandbookInput.pdf && typeof brandbookInput.pdf !== "string") {
-        brand = brandSlugFromFilename(brandbookInput.pdf.name);
-      } else {
-        brand = "brand";
-      }
-
       const rawOptions = form.get("options");
-      if (typeof rawOptions === "string" && rawOptions.trim()) {
-        const parsed = JSON.parse(rawOptions) as JsonOnboardRequest;
-        research = parsed.research ?? true;
-        researchChannels = parsed.researchChannels;
-        connectors = parsed.connectors ?? [];
-        targets = parsed.targets ?? {};
-      }
+      options = readOptions(typeof rawOptions === "string" && rawOptions.trim() ? JSON.parse(rawOptions) : {});
     } else {
-      const body = (await req.json()) as JsonOnboardRequest;
+      const parsed: unknown = await req.json();
+      const body = (parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {}) as Record<string, unknown>;
       mode = body.mode === "brandbook" ? "brandbook" : "website";
-      websiteUrl = (body.url ?? "").trim();
-      const bbUrl = (body.brandbookUrl ?? body.targets?.brandbook ?? "").trim();
-      if (bbUrl) {
-        brandbookInput.url = normalizeWebsiteUrl(bbUrl);
-      }
-      research = body.research ?? true;
-      researchChannels = body.researchChannels;
-      connectors = body.connectors ?? [];
-      targets = body.targets ?? {};
-      brand =
-        body.brand?.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "") ||
-        (websiteUrl ? brandSlugFromUrl(websiteUrl) : brandbookInput.url ? brandSlugFromUrl(brandbookInput.url) : "brand");
+      websiteUrl = str(body.url);
+      rawBrand = str(body.brand);
+      options = readOptions(body);
+      const bbUrl = str(body.brandbookUrl) || str(options.targets.brandbook);
+      if (bbUrl) brandbookInput.url = publicUrl(bbUrl);
     }
   } catch (e) {
-    return Response.json({ error: (e as Error).message || "Invalid onboarding request" }, { status: 400 });
+    const status = e instanceof RequestError ? e.status : 400;
+    return Response.json({ error: (e as Error).message || "Invalid onboarding request" }, { status });
   }
 
   if (mode === "website" && !websiteUrl) {
@@ -120,93 +135,121 @@ export async function POST(req: Request) {
     return Response.json({ error: "Please provide a brand-book PDF or URL." }, { status: 400 });
   }
 
-  const normalizedUrl = websiteUrl ? normalizeWebsiteUrl(websiteUrl) : "";
+  let normalizedUrl = "";
+  try {
+    if (websiteUrl) normalizedUrl = publicUrl(websiteUrl);
+  } catch (e) {
+    return Response.json({ error: (e as Error).message }, { status: 400 });
+  }
+
+  const brand =
+    sanitizeBrandSlug(rawBrand) ||
+    (normalizedUrl
+      ? brandSlugFromUrl(normalizedUrl)
+      : brandbookInput.url
+        ? brandSlugFromUrl(brandbookInput.url)
+        : brandbookInput.pdf && typeof brandbookInput.pdf !== "string"
+          ? brandSlugFromFilename(brandbookInput.pdf.name)
+          : "brand");
+  if (!isValidBrandSlug(brand)) {
+    return Response.json({ error: `Invalid brand id: ${brand}` }, { status: 400 });
+  }
+
+  const { research, researchChannels, connectors, targets } = options;
+  // The Figma connector reads with the server's FIGMA_TOKEN: only the local app may use it, not tunnel visitors.
+  if (connectors.includes("figma") && !isLocalRequest(req)) {
+    return Response.json({ error: "Figma import is only available from the local app (http://localhost)." }, { status: 403 });
+  }
+
   const service = getBrandService();
-  const store = getBrandStore();
+  const abort = new AbortController();
+  req.signal.addEventListener("abort", () => abort.abort(), { once: true });
+  const signal = abort.signal;
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       const send = (ev: StreamOnboardEvent) => {
+        if (signal.aborted) return;
         try {
           controller.enqueue(encodeSse(ev));
         } catch {
-          // Client disconnected
+          abort.abort();
+        }
+      };
+      /** Paths written in this run by the brand book or Figma; the website fallback never overwrites them. */
+      const importedPaths = new Set<string>();
+
+      /** Streams a brand-book import; returns false if it failed. */
+      const importBrandbook = async (forwardDone: boolean): Promise<boolean> => {
+        try {
+          for await (const ev of service.importBrandbook(brand, brandbookInput)) {
+            if (signal.aborted) return true;
+            if (ev.type === "file") importedPaths.add(ev.path);
+            if (ev.type !== "done" || forwardDone) send(await enrichEvent(brand, ev));
+          }
+          return true;
+        } catch (err) {
+          send({ type: "error", message: `Brand-book import failed: ${(err as Error).message}`, source: "brandbook" });
+          return false;
         }
       };
 
       try {
-        // Brand-book import mode (PDF upload and/or brand-book site URL)
         if (mode === "brandbook") {
           send({ type: "log", message: `Starting brand-book import for ${brand}`, source: "brandbook" });
-          try {
-            for await (const ev of service.importBrandbook(brand, brandbookInput)) {
-              send(await enrichEvent(brand, ev));
-            }
-          } catch (err) {
-            send({
-              type: "error",
-              message: `Brand-book import encountered an issue: ${(err as Error).message}`,
-              source: "brandbook",
-            });
-            // If a brand-book URL was provided, gracefully fall back to website extraction so onboarding still completes.
-            if (brandbookInput.url) {
-              send({ type: "log", message: `Falling back to direct site analysis for ${brandbookInput.url}`, source: "web" });
-              for await (const ev of onboardFallback(store, brand, brandbookInput.url, { research: false, connectors: [] })) {
-                send(ev);
-              }
-            } else {
-              send({ type: "done", brand, files: [] });
+          const ok = await importBrandbook(true);
+          // If a brand-book URL was provided, fall back to direct site analysis so onboarding still completes.
+          if (!ok && brandbookInput.url && !signal.aborted) {
+            send({ type: "log", message: `Falling back to direct site analysis for ${brandbookInput.url}`, source: "web" });
+            for await (const ev of onboardFallback(brand, brandbookInput.url, {
+              research: true,
+              researchChannels: { website: true },
+              connectors: [],
+              signal,
+            })) {
+              send(ev);
             }
           }
-          controller.close();
           return;
         }
 
-        // Website + connected sources mode
+        // Website + connected sources: an attached brand book is imported first, whichever onboarding path runs.
+        if (brandbookInput.pdf || brandbookInput.url) {
+          send({ type: "log", message: "Importing attached brand book alongside website discovery", source: "brandbook" });
+          await importBrandbook(false);
+        }
+        if (signal.aborted) return;
+
         let ranLiveService = false;
         try {
           for await (const ev of service.onboard(brand, normalizedUrl, { research, connectors, targets })) {
+            if (signal.aborted) return;
             ranLiveService = true;
             send(await enrichEvent(brand, ev));
           }
         } catch (err) {
-          if (err instanceof NotImplementedError && !ranLiveService) {
-            // Optional brand-book PDF/URL attached alongside website onboarding
-            if (brandbookInput.pdf || brandbookInput.url) {
-              send({ type: "log", message: "Importing attached brand book alongside website discovery", source: "brandbook" });
-              try {
-                for await (const ev of service.importBrandbook(brand, brandbookInput)) {
-                  if (ev.type !== "done") send(await enrichEvent(brand, ev));
-                }
-              } catch (bbErr) {
-                send({
-                  type: "error",
-                  message: `Attached brand book skipped: ${(bbErr as Error).message}`,
-                  source: "brandbook",
-                });
-              }
-            }
-
-            for await (const ev of onboardFallback(store, brand, normalizedUrl, {
-              research,
-              researchChannels,
-              connectors,
-              targets,
-            })) {
-              send(ev);
-            }
-          } else {
-            throw err;
+          if (!(err instanceof NotImplementedError) || ranLiveService) throw err;
+          for await (const ev of onboardFallback(brand, normalizedUrl, {
+            research,
+            researchChannels,
+            connectors,
+            targets,
+            protectedPaths: importedPaths,
+            signal,
+          })) {
+            send(ev);
           }
         }
       } catch (err) {
         send({ type: "error", message: (err as Error).message || "Onboarding failed", source: "system" });
-        send({ type: "done", brand, files: [] });
       } finally {
         try {
           controller.close();
         } catch {}
       }
+    },
+    cancel() {
+      abort.abort();
     },
   });
 

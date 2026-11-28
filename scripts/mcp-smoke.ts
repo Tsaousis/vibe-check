@@ -1,13 +1,14 @@
 /**
  * Real MCP client smoke test over HTTP: lists tools and calls the main brand tools.
- * Usage: npm run mcp:smoke -- [mcp-url]   (default $APP_BASE_URL/api/mcp/arbio)
+ * Usage: npm run mcp:smoke -- [mcp-url | brand]   (default $APP_BASE_URL/api/mcp/arbio)
  */
 import "../src/lib/load-env";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { appBaseUrl } from "../src/lib/env";
 
-const url = new URL(process.argv[2] || `${appBaseUrl()}/api/mcp/arbio`);
+const target = process.argv[2] || "arbio";
+const url = new URL(/^https?:\/\//.test(target) ? target : `${appBaseUrl()}/api/mcp/${target}`);
 if (!url.searchParams.has("client")) url.searchParams.set("client", "mcp-smoke");
 
 const calls: [string, Record<string, unknown>][] = [

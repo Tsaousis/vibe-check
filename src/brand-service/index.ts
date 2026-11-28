@@ -10,6 +10,8 @@ import type { BrandService } from "./types";
 export type * from "./types";
 export type { SkillWriter } from "./skills";
 export { recordProposal } from "./record";
+export { getClientsDashboard, CLIENTS_EVENT_LIMIT } from "./clients-dashboard";
+export { seedClientsDemo, RetrievalLogNotEmptyError } from "./seed-clients-demo";
 
 export interface BrandServiceDeps {
   store: BrandStore;

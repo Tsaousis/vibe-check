@@ -113,8 +113,10 @@ export interface ParsedReadmeFile {
   title: string;
   intro: string;
   introSources: RuleSource[];
+  introConfidence: Confidence;
   oneLiner?: string;
   oneLinerSources: RuleSource[];
+  oneLinerConfidence: Confidence;
   whereToLook: ReadmeNavCard[];
   always: ParsedRuleItem[];
   extraBlocks: MarkdownBlock[];
@@ -134,6 +136,9 @@ export type MarkdownBlock =
 const INLINE_CONFIDENCE_RE = /\[confidence:\s*(high|medium|low)\]/i;
 const INLINE_CONFLICT_RE = /\[conflict:\s*([^\]]+)\]/gi;
 const IMAGE_LINE_RE = /^!\[([^\]]*)\]\(([^)]+)\)\s*$/;
+const HEADING_RE = /^(#{1,6})\s+(.+?)\s*$/;
+const FENCE_OPEN_RE = /^```\s*([A-Za-z0-9_-]*)(?:\s+[^`]*)?$/;
+const CONFLICTS_HEADING_RE = /^(?:open |unresolved )?conflicts?$/;
 const HEX_RE = /#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/;
 const PERCENT_RE = /\b(\d{1,3}(?:\.\d+)?)\s*%/;
 
@@ -155,7 +160,7 @@ export function detectFileKind(filePath: string): BrandFileKind {
 
 export function resolveAssetUrl(brand: string, rawPath: string): string {
   const trimmed = rawPath.trim();
-  if (/^(https?:|data:)/i.test(trimmed)) return trimmed;
+  if (/^https?:/i.test(trimmed)) return trimmed;
   let cleaned = trimmed.replace(/^\.\/+/, "").replace(/^\/+/, "");
   if (cleaned.startsWith("assets/")) {
     cleaned = cleaned.slice("assets/".length);
@@ -316,30 +321,26 @@ export function extractConflicts(body: string, frontmatter: FileFrontmatter): Br
         options: splitConflictOptions(part),
       });
     });
-  } else if (Array.isArray(fmConflicts)) {
-    fmConflicts.forEach((entry, idx) => {
-      if (typeof entry !== "string" || !entry.trim()) return;
-      pushUnique({
-        id: `fm-conflict-${idx}`,
-        title: "Unresolved conflict",
-        description: stripSourceTags(entry),
-        sources: parseSourceTags(entry),
-        options: splitConflictOptions(entry),
-      });
-    });
   }
 
   // 2. Inline [conflict: ...] markers & ## Conflicts section
   const lines = body.split(/\r?\n/);
   let inConflictsSection = false;
   let conflictsHeadingLevel = 0;
+  let inFence = false;
 
   lines.forEach((line, idx) => {
-    const headingMatch = line.match(/^(#{1,4})\s+(.+?)\s*$/);
+    if (line.trim().startsWith("```")) {
+      inFence = !inFence;
+      return;
+    }
+    if (inFence) return;
+
+    const headingMatch = line.match(HEADING_RE);
     if (headingMatch) {
       const level = headingMatch[1].length;
       const headingText = headingMatch[2].trim().toLowerCase();
-      if (headingText === "conflicts" || headingText.startsWith("conflict")) {
+      if (CONFLICTS_HEADING_RE.test(headingText)) {
         inConflictsSection = true;
         conflictsHeadingLevel = level;
         return;
@@ -349,11 +350,13 @@ export function extractConflicts(body: string, frontmatter: FileFrontmatter): Br
       }
     }
 
+    let inlineIdx = 0;
     for (const m of line.matchAll(INLINE_CONFLICT_RE)) {
       const detail = m[1].trim();
       const lineSources = parseSourceTags(line);
+      inlineIdx++;
       pushUnique({
-        id: `inline-conflict-${idx + 1}`,
+        id: `inline-conflict-${idx + 1}-${inlineIdx}`,
         title: "Source conflict",
         description: stripSourceTags(detail),
         sources: lineSources.length > 0 ? lineSources : parseSourceTags(detail),
@@ -391,13 +394,15 @@ function stripConflictsSection(body: string): string {
   const out: string[] = [];
   let skipping = false;
   let skipLevel = 0;
+  let inFence = false;
 
   for (const line of lines) {
-    const headingMatch = line.match(/^(#{1,4})\s+(.+?)\s*$/);
+    if (line.trim().startsWith("```")) inFence = !inFence;
+    const headingMatch = inFence ? null : line.match(HEADING_RE);
     if (headingMatch) {
       const level = headingMatch[1].length;
       const headingText = headingMatch[2].trim().toLowerCase();
-      if (headingText === "conflicts" || headingText.startsWith("conflict")) {
+      if (CONFLICTS_HEADING_RE.test(headingText)) {
         skipping = true;
         skipLevel = level;
         continue;
@@ -443,7 +448,7 @@ export function parseMarkdownBlocks(body: string, fileConfidence?: Confidence): 
     }
 
     // Fenced code block
-    const fenceMatch = trimmed.match(/^```([A-Za-z0-9_-]*)\s*$/);
+    const fenceMatch = trimmed.match(FENCE_OPEN_RE);
     if (fenceMatch) {
       const language = fenceMatch[1] || "text";
       const codeLines: string[] = [];
@@ -465,7 +470,7 @@ export function parseMarkdownBlocks(body: string, fileConfidence?: Confidence): 
     }
 
     // Heading
-    const headingMatch = trimmed.match(/^(#{1,4})\s+(.+?)\s*$/);
+    const headingMatch = trimmed.match(HEADING_RE);
     if (headingMatch) {
       const level = Math.min(4, headingMatch[1].length) as 1 | 2 | 3 | 4;
       blocks.push({ type: "heading", level, text: headingMatch[2].trim() });
@@ -531,14 +536,17 @@ export function parseMarkdownBlocks(body: string, fileConfidence?: Confidence): 
       continue;
     }
 
-    // Paragraph (collect consecutive plain text lines)
-    const paraLines: string[] = [];
+    // Paragraph: the current line matched no other block, so always consume it,
+    // then collect following plain text lines until another block starts.
+    const paraLines: string[] = [trimmed];
+    i++;
     while (i < lines.length) {
       const cur = lines[i].trim();
       if (
         !cur ||
-        cur.startsWith("#") ||
-        cur.startsWith("```") ||
+        HEADING_RE.test(cur) ||
+        FENCE_OPEN_RE.test(cur) ||
+        /^(?:-{3,}|\*{3,}|_{3,})$/.test(cur) ||
         cur.startsWith(">") ||
         IMAGE_LINE_RE.test(cur) ||
         /^[-*+]\s+/.test(cur) ||
@@ -556,6 +564,10 @@ export function parseMarkdownBlocks(body: string, fileConfidence?: Confidence): 
   }
 
   return blocks;
+}
+
+function isRulesHeading(text: string): boolean {
+  return text.trim().toLowerCase() === "rules";
 }
 
 function inferSwatchWeight(name: string, use: string, index: number): number {
@@ -633,9 +645,9 @@ export function parseColorsFile(
       }
     }
 
-    if (block.type === "heading" && block.level === 2 && block.text.toLowerCase() === "rules") {
-      inRulesSection = true;
-      continue;
+    if (block.type === "heading" && block.level <= 2) {
+      inRulesSection = isRulesHeading(block.text);
+      if (inRulesSection) continue;
     }
 
     if (inRulesSection && block.type === "list") {
@@ -717,9 +729,9 @@ export function parseTypographyFile(
       continue;
     }
 
-    if (block.type === "heading" && block.level === 2 && block.text.toLowerCase() === "rules") {
-      inRulesSection = true;
-      continue;
+    if (block.type === "heading" && block.level <= 2) {
+      inRulesSection = isRulesHeading(block.text);
+      if (inRulesSection) continue;
     }
 
     if (block.type === "list") {
@@ -818,9 +830,11 @@ export function parseLogoFile(
 
   let title = "Logo";
   const assets: LogoAssetItem[] = [];
+  const seenPaths = new Set<string>();
   const rules: ParsedRuleItem[] = [];
   const remainingBlocks: MarkdownBlock[] = [];
   let inRulesSection = false;
+  let inOtherSection = false;
 
   const metaByPath = new Map(brandAssets.map((a) => [a.path.replace(/^\/+/, ""), a]));
 
@@ -829,12 +843,15 @@ export function parseLogoFile(
       title = block.text;
       continue;
     }
-    if (block.type === "heading" && block.level === 2 && block.text.toLowerCase() === "rules") {
-      inRulesSection = true;
-      continue;
+    if (block.type === "heading" && block.level <= 2) {
+      inRulesSection = isRulesHeading(block.text);
+      inOtherSection = !inRulesSection;
+      if (inRulesSection) continue;
     }
     if (block.type === "image") {
       const normalizedRel = block.rawPath.replace(/^\.\/+/, "").replace(/^\/+/, "");
+      if (seenPaths.has(normalizedRel)) continue;
+      seenPaths.add(normalizedRel);
       assets.push({
         alt: block.alt || humanizeAssetFilename(normalizedRel),
         rawPath: normalizedRel,
@@ -844,7 +861,7 @@ export function parseLogoFile(
       });
       continue;
     }
-    if (block.type === "list" && (inRulesSection || assets.length > 0)) {
+    if (block.type === "list" && (inRulesSection || (!inOtherSection && assets.length > 0))) {
       rules.push(...block.items);
       continue;
     }
@@ -870,6 +887,7 @@ export function parseImageryFile(
   const rules: ParsedRuleItem[] = [];
   const remainingBlocks: MarkdownBlock[] = [];
   let inRulesSection = false;
+  let inOtherSection = false;
 
   const metaByPath = new Map(brandAssets.map((a) => [a.path.replace(/^\/+/, ""), a]));
 
@@ -878,12 +896,14 @@ export function parseImageryFile(
       title = block.text;
       continue;
     }
-    if (block.type === "heading" && block.level === 2 && block.text.toLowerCase() === "rules") {
-      inRulesSection = true;
-      continue;
+    if (block.type === "heading" && block.level <= 2) {
+      inRulesSection = isRulesHeading(block.text);
+      inOtherSection = !inRulesSection;
+      if (inRulesSection) continue;
     }
     if (block.type === "image") {
       const normalizedRel = block.rawPath.replace(/^\.\/+/, "").replace(/^\/+/, "");
+      if (seenPaths.has(normalizedRel)) continue;
       seenPaths.add(normalizedRel);
       assets.push({
         caption: block.alt || humanizeAssetFilename(normalizedRel),
@@ -893,7 +913,7 @@ export function parseImageryFile(
       });
       continue;
     }
-    if (block.type === "list" && (inRulesSection || !block.ordered)) {
+    if (block.type === "list" && (inRulesSection || (!inOtherSection && !block.ordered))) {
       rules.push(...block.items);
       continue;
     }
@@ -926,11 +946,16 @@ function matchAvailablePaths(rawRef: string, availablePaths: string[]): string[]
   }
   if (cleaned.includes("<") || cleaned.includes("*")) {
     const pattern = cleaned
-      .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
       .replace(/<[^>]+>/g, "[^/]+")
-      .replace(/\\\*/g, ".*");
-    const re = new RegExp(`^${pattern}$`);
-    return availablePaths.filter((p) => re.test(p));
+      .replace(/\\\*\\\*/g, ".*")
+      .replace(/\\\*/g, "[^/]*");
+    try {
+      const re = new RegExp(`^${pattern}$`);
+      return availablePaths.filter((p) => re.test(p));
+    } catch {
+      return [];
+    }
   }
   return availablePaths.filter((p) => p === cleaned || p.startsWith(`${cleaned}/`));
 }
@@ -947,8 +972,10 @@ export function parseReadmeFile(
   let title = "Brand home";
   let intro = "";
   let introSources: RuleSource[] = [];
+  let introConfidence: Confidence = fileConfidence ?? "medium";
   let oneLiner: string | undefined;
   let oneLinerSources: RuleSource[] = [];
+  let oneLinerConfidence: Confidence = fileConfidence ?? "medium";
   const whereToLook: ReadmeNavCard[] = [];
   const always: ParsedRuleItem[] = [];
   const extraBlocks: MarkdownBlock[] = [];
@@ -983,21 +1010,26 @@ export function parseReadmeFile(
     if (section === "intro" && block.type === "paragraph" && !intro) {
       intro = block.text;
       introSources = block.sources;
+      introConfidence = block.confidence;
       continue;
     }
 
     if (section === "one-liner" && (block.type === "paragraph" || block.type === "blockquote") && !oneLiner) {
       oneLiner = block.text;
       oneLinerSources = block.sources;
+      oneLinerConfidence = block.confidence;
       continue;
     }
 
     if (section === "where" && block.type === "list") {
       for (const item of block.items) {
-        const rawRefs = [...item.text.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim());
-        const colonIdx = item.text.lastIndexOf(":");
+        const refMatches = [...item.text.matchAll(/`([^`]+)`/g)];
+        const rawRefs = refMatches.map((m) => m[1].trim());
+        const lastRef = refMatches[refMatches.length - 1];
+        const refsEnd = lastRef ? (lastRef.index ?? 0) + lastRef[0].length : 0;
+        const colonIdx = item.text.indexOf(":", refsEnd);
         const description =
-          colonIdx > 0 ? item.text.slice(colonIdx + 1).trim() : item.text.replace(/`[^`]+`/g, "").trim();
+          colonIdx >= 0 ? item.text.slice(colonIdx + 1).trim() : item.text.replace(/`[^`]+`/g, "").trim();
         const matchedSet = new Set<string>();
         for (const ref of rawRefs) {
           for (const matched of matchAvailablePaths(ref, availablePaths)) {
@@ -1036,8 +1068,10 @@ export function parseReadmeFile(
     title,
     intro,
     introSources,
+    introConfidence,
     oneLiner,
     oneLinerSources,
+    oneLinerConfidence,
     whereToLook,
     always,
     extraBlocks,

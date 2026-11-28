@@ -325,8 +325,10 @@ function LogoAssetCard({
   asset: LogoAssetItem;
   globalSurface: SurfaceMode | "auto";
 }) {
-  const [localSurface, setLocalSurface] = useState<SurfaceMode>(asset.defaultSurface);
-  const surface: SurfaceMode = globalSurface === "auto" ? localSurface : globalSurface;
+  // A per-card choice overrides the global surface until the global surface changes again.
+  const [override, setOverride] = useState<{ global: SurfaceMode | "auto"; mode: SurfaceMode } | null>(null);
+  const baseSurface: SurfaceMode = globalSurface === "auto" ? asset.defaultSurface : globalSurface;
+  const surface: SurfaceMode = override && override.global === globalSurface ? override.mode : baseSurface;
 
   const stageBg =
     surface === "dark"
@@ -350,7 +352,7 @@ function LogoAssetCard({
               <button
                 key={mode}
                 type="button"
-                onClick={() => setLocalSurface(mode)}
+                onClick={() => setOverride({ global: globalSurface, mode })}
                 className={`rounded px-2 py-0.5 capitalize transition-colors ${
                   active
                     ? "bg-neutral-950 font-medium text-white"
@@ -455,7 +457,7 @@ export function LogoView({
           }
         >
           {parsed.assets.map((asset) => (
-            <LogoAssetCard key={asset.url} asset={asset} globalSurface={globalSurface} />
+            <LogoAssetCard key={asset.rawPath} asset={asset} globalSurface={globalSurface} />
           ))}
         </div>
       )}
@@ -649,7 +651,7 @@ export function ReadmeView({
             </p>
             {parsed.introSources.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
-                <ConfidenceDot confidence="high" />
+                <ConfidenceDot confidence={parsed.introConfidence} />
                 <SourceChips sources={parsed.introSources} />
               </div>
             )}
@@ -670,7 +672,7 @@ export function ReadmeView({
           </p>
           {parsed.oneLinerSources.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <ConfidenceDot confidence="high" />
+              <ConfidenceDot confidence={parsed.oneLinerConfidence} />
               <SourceChips sources={parsed.oneLinerSources} />
             </div>
           )}

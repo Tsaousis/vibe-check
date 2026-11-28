@@ -293,4 +293,63 @@ describe("brand-home-parser", () => {
       expect(humanLabel.href).toBeUndefined();
     });
   });
+
+  describe("review edge cases", () => {
+    it("treats lines that only look like headings or fences as content and terminates", () => {
+      const body = ["Intro", "#DDF299 is the accent", "#brand", "##### Deep heading", '```ts title="foo"', "const a = 1;", "```", "Tail"].join("\n");
+      const blocks = parseMarkdownBlocks(body);
+      expect(blocks).toEqual([
+        expect.objectContaining({ type: "paragraph", text: "Intro #DDF299 is the accent #brand" }),
+        { type: "heading", level: 4, text: "Deep heading" },
+        { type: "code", language: "ts", code: "const a = 1;" },
+        expect.objectContaining({ type: "paragraph", text: "Tail" }),
+      ]);
+    });
+
+    it("rejects data: URIs as Asset URLs", () => {
+      expect(resolveAssetUrl("arbio", "data:image/svg+xml,<svg onload=alert(1)>")).toMatch(/^\/api\/brands\/arbio\/assets\//);
+      expect(resolveAssetUrl("arbio", "DATA:text/html,<script>")).toMatch(/^\/api\/brands\/arbio\/assets\//);
+    });
+
+    it("matches * globs in Where to look and never throws", () => {
+      const paths = ["README.md", "notes.md", "skills/arbio-tiktok/SKILL.md", "skills/arbio-ig/SKILL.md", "voice/tone.md"];
+      const body = ["## Where to look", "", "- `skills/*/SKILL.md`: one per channel", "- `*.md`: top level", "- `voice/`: see https://arbio.com: tone"].join("\n");
+      const parsed = parseReadmeFile(body, paths);
+      expect(parsed.whereToLook[0].matchedPaths).toEqual(["skills/arbio-tiktok/SKILL.md", "skills/arbio-ig/SKILL.md"]);
+      expect(parsed.whereToLook[1].matchedPaths).toEqual(["README.md", "notes.md"]);
+      expect(parsed.whereToLook[2].description).toBe("see https://arbio.com: tone");
+    });
+
+    it("reads README Confidence from the File instead of hardcoding high", () => {
+      const parsed = parseReadmeFile("# Brand\n\nWe are calm. [src: instagram:@x]", [], { confidence: "low" });
+      expect(parsed.introConfidence).toBe("low");
+    });
+
+    it("ends the Rules section at the next ## heading", () => {
+      const body = ["# Colours", "## Rules", "- Use Night. [src: human:Head]", "## Notes", "- Just a note"].join("\n");
+      const parsed = parseColorsFile(body);
+      expect(parsed.rules.map((r) => r.text)).toEqual(["Use Night."]);
+      expect(parsed.remainingBlocks).toContainEqual(expect.objectContaining({ type: "list" }));
+    });
+
+    it("deduplicates logo Asset paths", () => {
+      const body = "# Logo\n\n![a](assets/logo/a.svg)\n![a again](./assets/logo/a.svg)";
+      expect(parseLogoFile(body, "arbio").assets).toHaveLength(1);
+    });
+
+    it("keeps Conflict resolution sections and ignores fenced code when extracting Conflicts", () => {
+      const body = [
+        "## Conflict resolution",
+        "Ask the Head of Brand.",
+        "```",
+        "- example [conflict: not real]",
+        "```",
+        "- Tone [conflict: casual vs formal] and [conflict: emoji vs none]",
+      ].join("\n");
+      const conflicts = extractConflicts(body, {});
+      expect(conflicts.map((c) => c.description)).toEqual(["casual vs formal", "emoji vs none"]);
+      expect(new Set(conflicts.map((c) => c.id)).size).toBe(2);
+      expect(parseMarkdownBlocks(body)[0]).toEqual({ type: "heading", level: 2, text: "Conflict resolution" });
+    });
+  });
 });

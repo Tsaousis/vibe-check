@@ -19,3 +19,18 @@ export function parseFrontmatter(content: string): { frontmatter: FileFrontmatte
   }
   return { frontmatter, body: content.slice(m[0].length) };
 }
+
+/** Sets `key: value` inside the frontmatter only (never the body); no-op when there is no frontmatter or no such key. */
+export function setFrontmatterField(content: string, key: string, value: string): string {
+  const m = content.match(/^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/);
+  if (!m) return content;
+  const re = new RegExp(`^(${key}:[ \\t]*).*$`, "m");
+  if (!re.test(m[1])) return content;
+  const head = m[0].replace(re, `$1${value}`);
+  return head + content.slice(m[0].length);
+}
+
+/** Escapes text for one Markdown table cell (pipes and line breaks would break the row). */
+export function escapeTableCell(text: string): string {
+  return text.replace(/\r?\n/g, " ").replace(/\|/g, "\\|").trim();
+}

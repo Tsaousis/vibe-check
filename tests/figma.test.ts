@@ -3,7 +3,7 @@ import { parseRules } from "@/domain";
 import { getConnector } from "@/connectors";
 import { fetchFigmaLibrary, parseFigmaFileKey } from "@/connectors/figma";
 import { loadFigmaRecording, replayFigmaFetch, type FigmaRecording } from "@/connectors/figma-recording";
-import { importFigmaLibrary, onboardFigma } from "@/brand-service/figma";
+import { importFigmaLibrary, mergeFigmaSection, onboardFigma } from "@/brand-service/figma";
 import type { OnboardEvent } from "@/brand-service";
 import { testService, testStore, uniqueBrand } from "./helpers";
 
@@ -100,6 +100,26 @@ describe("Figma import into the Brand home", () => {
     const again = await collect(importFigmaLibrary({ store, fetch }, brand, lib));
     expect(again.filter((e) => e.type === "file")).toEqual([]);
     expect((await store.readFile(brand, "identity/colors.md"))!.version).toBe(1);
+  });
+
+  it("escapes table cells and keeps multi-line style descriptions on one Rule line", async () => {
+    const brand = uniqueBrand("figma");
+    const fetch = replayFigmaFetch(rec);
+    const lib = await fetchFigmaLibrary(rec.fileKey, { token: "t", fetch });
+    lib.colors[0] = { ...lib.colors[0], description: "Headlines | links\nand buttons" };
+    await collect(importFigmaLibrary({ store, fetch }, brand, lib));
+    const colors = (await store.readFile(brand, "identity/colors.md"))!.content;
+    expect(colors).toContain("| Headlines \\| links and buttons |");
+    expect(parseRules(colors).find((r) => r.text.startsWith(lib.colors[0].name))!.text).toContain("(Headlines | links and buttons)");
+  });
+
+  it("replacing the Figma section refreshes `updated:` in the frontmatter only", () => {
+    const first = mergeFigmaSection(null, "identity/colors.md", "<!-- figma:start -->\nold\n<!-- figma:end -->", "2026-01-01");
+    const withBody = first.replace("# ", "updated: 2026-01-01 is not frontmatter\n\n# ");
+    const next = mergeFigmaSection(withBody, "identity/colors.md", "<!-- figma:start -->\nnew\n<!-- figma:end -->", "2026-02-02");
+    expect(next).toMatch(/^---[\s\S]*updated: 2026-02-02[\s\S]*---/);
+    expect(next).toContain("updated: 2026-01-01 is not frontmatter");
+    expect(mergeFigmaSection(next, "identity/colors.md", "<!-- figma:start -->\nnew\n<!-- figma:end -->", "2026-03-03")).toBe(next);
   });
 
   it("brand-service onboard with only the Figma toggle runs the real connector", async () => {

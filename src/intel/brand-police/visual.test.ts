@@ -120,7 +120,8 @@ describe("brand-police, visual path: images", () => {
   it("refuses local files outside the allowed folders", async () => {
     const file = join(mkdtempSync(join(tmpdir(), "bp-test-")), "a.png");
     writeFileSync(file, await png("#F7F5F0"));
-    await expect(police(store, fake(), BRAND, { kind: "image", content: { type: "file", path: file } }, { media: { fileRoots: [join(tmpdir(), "nope-allowed")] } })).rejects.toThrow(/outside/);
+    await expect(police(store, fake(), BRAND, { kind: "image", content: { type: "file", path: file } }, { media: { fileRoots: [join(tmpdir(), "nope-allowed")] } })).rejects.toThrow(/not found in the allowed folders/);
+    await expect(police(store, fake(), BRAND, { kind: "image", content: { type: "file", path: "/nope/missing.png" } }, { media: { fileRoots: [join(tmpdir(), "nope-allowed")] } })).rejects.toThrow(/not found in the allowed folders/);
   });
 
   it("reads a local image file", async () => {

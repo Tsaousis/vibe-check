@@ -99,11 +99,10 @@ async function readLocal(path: string, o: MediaOptions, maxBytes: number): Promi
   if (![...IMAGE_EXT, ...VIDEO_EXT].includes(ext)) throw new Error(`brand-police: unsupported file type "${ext}"`);
   const configured = o.fileRoots ?? process.env.BRAND_POLICE_FILE_ROOTS?.split(":").filter(Boolean);
   const roots = configured?.length ? configured : [resolve("data/assets")];
-  const abs = await realpath(resolve(path)).catch(() => {
-    throw new Error("brand-police: file not found");
-  });
+  const abs = await realpath(resolve(path)).catch(() => null);
   const real = await Promise.all(roots.map((r) => realpath(resolve(r)).catch(() => null)));
-  if (!real.some((r) => r && (abs === r || abs.startsWith(r + sep)))) throw new Error("brand-police: file is outside the allowed folders");
+  if (!abs || !real.some((r) => r && (abs === r || abs.startsWith(r + sep))))
+    throw new Error("brand-police: file not found in the allowed folders");
   const s = await stat(abs);
   if (!s.isFile()) throw new Error("brand-police: not a file");
   if (s.size > maxBytes) throw new Error(`brand-police: file is larger than ${maxBytes} bytes`);

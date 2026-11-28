@@ -54,6 +54,8 @@ describe("brand-store", () => {
     expect(asset?.data.toString()).toBe("<svg/>");
     expect(asset?.meta.originalUrl).toBe("https://example.com/x.svg");
     expect((await store.listAssets(brand)).map((a) => a.path)).toEqual(["assets/logo/x.svg"]);
+    expect(await store.readAsset(brand, ".meta/assets/logo/x.svg.json")).toBeNull();
+    await expect(store.writeAsset(brand, ".meta/assets/logo/x.svg.json", Buffer.from("{}"))).rejects.toThrow(/Invalid Asset path/);
   });
 
   it("applies a decision recorded in the same millisecond as its pending event", async () => {

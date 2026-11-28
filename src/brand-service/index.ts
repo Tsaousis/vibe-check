@@ -4,6 +4,7 @@ import { getBrandStore, type BrandStore } from "@/brand-store";
 import { onboardFigma } from "./figma";
 import { buildChanges, propose } from "./propose";
 import { createRuleSectionSkillWriter, type SkillWriter } from "./skills";
+import { importBrandbook } from "./import-brandbook";
 import type { BrandService } from "./types";
 
 export type * from "./types";
@@ -31,7 +32,7 @@ export class NotImplementedError extends Error {
  * replace the stub here with an import so parallel work doesn't conflict.
  */
 export function createBrandService(deps: BrandServiceDeps): BrandService {
-  const { store } = deps;
+  const { store, llm } = deps;
   const skillWriter = deps.skillWriter ?? createRuleSectionSkillWriter(store);
 
   return {
@@ -44,6 +45,10 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
         return;
       }
       throw new NotImplementedError("onboard", "onboarding agent ticket");
+    },
+
+    importBrandbook(brand, input) {
+      return importBrandbook({ store, llm }, brand, input);
     },
 
     async answerConflict() {

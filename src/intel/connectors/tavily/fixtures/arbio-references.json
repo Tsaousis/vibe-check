@@ -1,0 +1,42 @@
+{
+  "top hospitality brands with a strong visual identity": {
+    "query": "top hospitality brands with a strong visual identity",
+    "results": [
+      {
+        "title": "Ace Hotel: design-led hospitality",
+        "url": "https://acehotel.com/about",
+        "content": "Ace Hotel built its brand on local craft, warm minimal interiors and a relaxed, literate voice.",
+        "score": 0.91
+      },
+      {
+        "title": "Aesop stores and copywriting",
+        "url": "https://www.aesop.com/about",
+        "content": "Aesop is known for quiet, literate copy and considered store design.",
+        "score": 0.84
+      },
+      {
+        "title": "Sonder apartments brand refresh",
+        "url": "https://www.sonder.com/brand",
+        "content": "Sonder refreshed its apartment-hotel brand with bright photography.",
+        "score": 0.71
+      }
+    ]
+  },
+  "slow living magazines and brands with calm photography": {
+    "query": "slow living magazines and brands with calm photography",
+    "results": [
+      {
+        "title": "Kinfolk: slow living",
+        "url": "https://www.kinfolk.com/",
+        "content": "Kinfolk pairs natural-light interiors with generous white space and short, calm captions.",
+        "score": 0.88
+      },
+      {
+        "title": "Ace Hotel: design-led hospitality",
+        "url": "https://acehotel.com/about",
+        "content": "Ace Hotel built its brand on local craft, warm minimal interiors and a relaxed, literate voice.",
+        "score": 0.8
+      }
+    ]
+  }
+}

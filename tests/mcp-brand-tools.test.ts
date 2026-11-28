@@ -61,7 +61,9 @@ describe("MCP brand tools (Arbio fixture)", () => {
         "get_skill",
         "get_direction",
         "get_references",
+        "brand_police",
         "propose_change",
+        "brand_police",
       ]),
     );
     const instructions = client.getInstructions() ?? "";

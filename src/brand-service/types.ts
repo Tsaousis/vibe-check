@@ -90,6 +90,6 @@ export interface BrandService {
   studioFeedback(brand: BrandId, input: import("./studio-feedback").StudioFeedbackInput): Promise<Proposal>;
   accept(brand: BrandId, proposalId: string, opts?: { edits?: Partial<Pick<Proposal, "changes" | "rules" | "summary">>; decidedBy?: string }): Promise<AcceptResult>;
   reject(brand: BrandId, proposalId: string, opts?: { decidedBy?: string; reason?: string }): Promise<Proposal>;
-  police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string }): Promise<PoliceResult>;
+  police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string; log?: boolean }): Promise<PoliceResult>;
   scoutReferences(brand: BrandId, opts?: { category?: string; k?: number }): Promise<ScoutedReference[]>;
 }

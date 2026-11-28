@@ -25,9 +25,12 @@
     "@clickhouse/client": "^1.25.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@slack/bolt": "^5.1.0",
+    "cheerio": "^1.2.0",
+    "gray-matter": "^4.0.3",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sharp": "^0.34.5",
     "unpdf": "^2.2.3",
     "zod": "^4.6.7"
   },

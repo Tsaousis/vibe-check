@@ -3,7 +3,12 @@ import { getLlm, getResearch, type Llm, type Research } from "@/ai";
 import { getBrandStore, type BrandStore } from "@/brand-store";
 import { onboardFigma } from "./figma";
 import { buildChanges, propose } from "./propose";
-import { createRuleSectionSkillWriter, type SkillWriter } from "./skills";
+import type { SkillWriter } from "./skills";
+import { createAgentSkillWriter } from "./agent-skills";
+import { onboardWebsite } from "./onboard";
+import { answerConflict } from "./answer-conflict";
+import { police } from "./police";
+import { scoutReferences } from "./scout-references";
 import { createStudioFeedbackProposal } from "./studio-feedback";
 import { importBrandbook } from "./import-brandbook";
 import type { BrandService } from "./types";
@@ -20,7 +25,7 @@ export interface BrandServiceDeps {
   store: BrandStore;
   llm: Llm;
   research: Research;
-  /** Regenerates Skills on accept; defaults to the minimal rule-section writer. */
+  /** Regenerates Skills on accept; defaults to the agent Skill writer (rule-section writer as fallback). */
   skillWriter?: SkillWriter;
 }
 
@@ -33,32 +38,28 @@ export class NotImplementedError extends Error {
 
 /**
  * Wires the brand-service operations. Each operation lives in its own file under
- * src/brand-service/ once implemented (onboard.ts, propose.ts, police.ts, ...);
- * replace the stub here with an import so parallel work doesn't conflict.
+ * src/brand-service/ (onboard.ts, propose.ts, police.ts, ...).
  */
 export function createBrandService(deps: BrandServiceDeps): BrandService {
   const { store, llm } = deps;
-  const skillWriter = deps.skillWriter ?? createRuleSectionSkillWriter(store);
+  const skillWriter = deps.skillWriter ?? createAgentSkillWriter(deps);
 
   return {
     async *onboard(brand, url, options = {}) {
       // Figma-only onboarding ("Connect my sources" with just the Figma toggle) runs the real connector.
-      // TODO(onboarding agent ticket): run Figma via onboardFigma() alongside the other sources.
       const connectors = options.connectors ?? [];
       if (!options.research && connectors.length === 1 && connectors[0] === "figma") {
         yield* onboardFigma({ store }, brand, options.targets?.figma ?? url);
         return;
       }
-      throw new NotImplementedError("onboard", "onboarding agent ticket");
+      yield* onboardWebsite(deps, brand, url, options);
     },
 
     importBrandbook(brand, input) {
       return importBrandbook({ store, llm }, brand, input);
     },
 
-    async answerConflict() {
-      throw new NotImplementedError("answerConflict", "onboarding agent ticket");
-    },
+    answerConflict: (brand, answer) => answerConflict(deps, brand, answer),
 
     propose: (brand, trigger, input) => propose(deps, brand, trigger, input),
 
@@ -117,13 +118,9 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       return { ...pending, status: "rejected" };
     },
 
-    async police() {
-      throw new NotImplementedError("police", "brand-police ticket");
-    },
+    police: (brand, kind, content, opts) => police(deps, brand, kind, content, opts),
 
-    async scoutReferences() {
-      throw new NotImplementedError("scoutReferences", "Reference scout ticket");
-    },
+    scoutReferences: (brand, opts) => scoutReferences(deps, brand, opts),
   };
 }
 

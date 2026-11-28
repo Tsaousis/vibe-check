@@ -1,0 +1,65 @@
+{
+  "reference-scout.queries": {
+    "category": "vacation rental management / design-led hospitality",
+    "queries": [
+      "top hospitality brands with a strong visual identity",
+      "slow living magazines and brands with calm photography"
+    ]
+  },
+  "reference-scout.suggest": {
+    "suggestions": [
+      {
+        "name": "Ace Hotel",
+        "kind": "brand",
+        "link": "https://acehotel.com",
+        "why": "Design-led hospitality with a warm, local voice close to Arbio's calm competence.",
+        "weight": 0.5,
+        "scope": ["copy.tone", "instagram"],
+        "borrow": ["warm, local storytelling about the neighbourhood"],
+        "avoid": ["nightlife and bar imagery"],
+        "evidence": [0]
+      },
+      {
+        "name": "Kinfolk",
+        "kind": "brand",
+        "why": "Natural-light interiors and calm captions match Arbio's imagery Rules.",
+        "weight": 1.4,
+        "scope": ["visual.imagery", "tiktok.hook"],
+        "borrow": ["natural-light interiors with generous white space"],
+        "avoid": ["muted, desaturated grading"],
+        "evidence": [3, 0]
+      },
+      {
+        "name": "Aesop",
+        "kind": "brand",
+        "link": "https://www.aesop.com",
+        "why": "Already a Reference.",
+        "weight": 0.6,
+        "scope": ["copy.tone"],
+        "borrow": ["quiet copy"],
+        "avoid": [],
+        "evidence": [1]
+      },
+      {
+        "name": "Made Up Brand",
+        "kind": "brand",
+        "why": "Not in the results.",
+        "weight": 0.9,
+        "scope": ["*"],
+        "borrow": ["everything"],
+        "avoid": [],
+        "evidence": [42]
+      },
+      {
+        "name": "Sonder",
+        "kind": "brand",
+        "why": "Apartment hotels, but nothing concrete to borrow.",
+        "weight": 0.3,
+        "scope": ["visual.imagery"],
+        "borrow": [],
+        "avoid": [],
+        "evidence": [2]
+      }
+    ]
+  }
+}

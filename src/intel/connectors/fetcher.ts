@@ -45,7 +45,8 @@ export function isPublicAddress(ip: string): boolean {
   return !(x === "::" || x === "::1" || /^f[cd]/.test(x) || /^fe[89ab]/.test(x) || x.startsWith("ff"));
 }
 
-async function assertPublic(url: string): Promise<void> {
+/** Throws unless the URL is http(s) and its host resolves only to public addresses. */
+export async function assertPublic(url: string): Promise<void> {
   const u = new URL(url);
   if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error(`blocked protocol ${u.protocol}`);
   const host = u.hostname.replace(/^\[|\]$/g, "");

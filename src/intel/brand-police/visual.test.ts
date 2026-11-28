@@ -11,6 +11,7 @@ import { JUDGE_TASK, VISION_TASK, police } from "@/intel/brand-police";
 import { loadBrandRules } from "./rules";
 
 const BRAND = "arbio";
+process.env.BRAND_POLICE_FILE_ROOTS = tmpdir();
 let store: InMemoryBrandStore;
 
 const png = (hex: string, w = 360, h = 640) =>
@@ -96,10 +97,30 @@ describe("brand-police, visual path: images", () => {
   it("reads https URLs and rejects anything else", async () => {
     const bytes = await png("#0B1F3A");
     const fetch = (async () => new Response(new Uint8Array(bytes), { status: 200 })) as unknown as typeof globalThis.fetch;
-    const v = await police(store, fake(), BRAND, { kind: "image", content: { type: "url", url: "https://cdn.example.com/a.png" } }, { media: { fetch } });
+    const v = await police(store, fake(), BRAND, { kind: "image", content: { type: "url", url: "https://cdn.example.com/a.png" } }, { media: { fetch, assertUrl: async () => {} } });
     expect(v.verdict).toBe("pass");
     await expect(police(store, fake(), BRAND, { kind: "image", content: { type: "url", url: "http://example.com/a.png" } })).rejects.toThrow(/https/);
     await expect(police(store, fake(), BRAND, { kind: "image", content: { type: "file", path: "/etc/passwd" } })).rejects.toThrow(/unsupported/);
+  });
+
+  it("refuses private addresses, including after a redirect", async () => {
+    await expect(police(store, fake(), BRAND, { kind: "image", content: { type: "url", url: "https://169.254.169.254/a.png" } })).rejects.toThrow(/not allowed/);
+    const hops: string[] = [];
+    const fetch = (async (u: string) => {
+      hops.push(String(u));
+      return new Response(null, { status: 302, headers: { location: "https://127.0.0.1/a.png" } });
+    }) as unknown as typeof globalThis.fetch;
+    const assertUrl = async (u: string) => {
+      if (new URL(u).hostname === "127.0.0.1") throw new Error("private");
+    };
+    await expect(police(store, fake(), BRAND, { kind: "image", content: { type: "url", url: "https://cdn.example.com/a.png" } }, { media: { fetch, assertUrl } })).rejects.toThrow(/not allowed/);
+    expect(hops).toEqual(["https://cdn.example.com/a.png"]);
+  });
+
+  it("refuses local files outside the allowed folders", async () => {
+    const file = join(mkdtempSync(join(tmpdir(), "bp-test-")), "a.png");
+    writeFileSync(file, await png("#F7F5F0"));
+    await expect(police(store, fake(), BRAND, { kind: "image", content: { type: "file", path: file } }, { media: { fileRoots: [join(tmpdir(), "nope-allowed")] } })).rejects.toThrow(/outside/);
   });
 
   it("reads a local image file", async () => {

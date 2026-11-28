@@ -1,10 +1,11 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import type { PoliceContent } from "@/intel/types";
+import { assertPublic } from "@/intel/connectors/fetcher";
 import { rgbToHex, rgbToLab, deltaE2000, type Rgb } from "./color";
 
 const run = promisify(execFile);
@@ -22,8 +23,10 @@ export interface MediaOptions {
   videoFrames?: number;
   maxBytes?: number;
   timeoutMs?: number;
-  /** If set, local paths must resolve inside one of these folders. Defaults to `BRAND_POLICE_FILE_ROOTS` (`:`-separated). */
+  /** Local paths must resolve inside one of these folders. Defaults to `BRAND_POLICE_FILE_ROOTS` (`:`-separated), else `data/assets`. */
   fileRoots?: string[];
+  /** Checks every URL hop before it is fetched. Defaults to allowing public addresses only. */
+  assertUrl?: (url: string) => Promise<void>;
   ffmpegPath?: string;
   ffprobePath?: string;
   fetch?: typeof fetch;
@@ -92,12 +95,15 @@ async function bytesToFrames(bytes: Buffer, label: string, o: MediaOptions): Pro
 }
 
 async function readLocal(path: string, o: MediaOptions, maxBytes: number): Promise<Buffer> {
-  const abs = resolve(path);
-  const ext = extname(abs).toLowerCase();
+  const ext = extname(path).toLowerCase();
   if (![...IMAGE_EXT, ...VIDEO_EXT].includes(ext)) throw new Error(`brand-police: unsupported file type "${ext}"`);
-  const roots = o.fileRoots ?? process.env.BRAND_POLICE_FILE_ROOTS?.split(":").filter(Boolean) ?? [];
-  if (roots.length && !roots.some((r) => abs === resolve(r) || abs.startsWith(resolve(r) + sep)))
-    throw new Error("brand-police: file is outside the allowed folders");
+  const configured = o.fileRoots ?? process.env.BRAND_POLICE_FILE_ROOTS?.split(":").filter(Boolean);
+  const roots = configured?.length ? configured : [resolve("data/assets")];
+  const abs = await realpath(resolve(path)).catch(() => {
+    throw new Error("brand-police: file not found");
+  });
+  const real = await Promise.all(roots.map((r) => realpath(resolve(r)).catch(() => null)));
+  if (!real.some((r) => r && (abs === r || abs.startsWith(r + sep)))) throw new Error("brand-police: file is outside the allowed folders");
   const s = await stat(abs);
   if (!s.isFile()) throw new Error("brand-police: not a file");
   if (s.size > maxBytes) throw new Error(`brand-police: file is larger than ${maxBytes} bytes`);
@@ -105,11 +111,24 @@ async function readLocal(path: string, o: MediaOptions, maxBytes: number): Promi
 }
 
 async function download(url: string, o: MediaOptions, maxBytes: number): Promise<Buffer> {
-  const u = new URL(url);
-  if (u.protocol !== "https:") throw new Error("brand-police: only https URLs are accepted");
-  const res = await (o.fetch ?? fetch)(u, { signal: AbortSignal.timeout(o.timeoutMs ?? 20_000), redirect: "follow" });
+  const signal = AbortSignal.timeout(o.timeoutMs ?? 20_000);
+  const check = o.assertUrl ?? assertPublic;
+  let current = url;
+  let res: Response;
+  for (let hop = 0; ; hop++) {
+    if (new URL(current).protocol !== "https:")
+      throw new Error(hop ? "brand-police: redirected away from https" : "brand-police: only https URLs are accepted");
+    await check(current).catch((e: Error) => {
+      throw new Error(`brand-police: URL not allowed (${e.message})`);
+    });
+    res = await (o.fetch ?? fetch)(current, { signal, redirect: "manual" });
+    const next = res.headers.get("location");
+    if (res.status < 300 || res.status >= 400 || !next) break;
+    if (hop >= 5) throw new Error("brand-police: too many redirects");
+    await res.body?.cancel();
+    current = new URL(next, current).toString();
+  }
   if (!res.ok || !res.body) throw new Error(`brand-police: download failed (${res.status})`);
-  if (res.url && new URL(res.url).protocol !== "https:") throw new Error("brand-police: redirected away from https");
   if (Number(res.headers.get("content-length") ?? 0) > maxBytes) throw new Error(`brand-police: download is larger than ${maxBytes} bytes`);
   const chunks: Buffer[] = [];
   let size = 0;

@@ -1,5 +1,5 @@
 ---
-how_to_use: Use the wordmark asset as-is. Place it on Linen or white with clear space equal to the height of the "a".
+how_to_use: Use the wordmark asset as-is, in Night on light backgrounds or White on dark backgrounds.
 confidence: high
 updated: 2026-11-28
 ---
@@ -8,6 +8,7 @@ updated: 2026-11-28
 
 ![Arbio wordmark](assets/logo/arbio-wordmark.svg)
 
-- The logo is the lowercase wordmark "arbio" in Arbio Forest. [src: web:https://arbio.com]
-- Never recolour, stretch or add effects to the wordmark. [src: brandbook:arbio-brand-basics.pdf]
-- On video, the wordmark appears only on the last frame, bottom centre. [src: tiktok:@arbio.living]
+- The logo is the lowercase wordmark "arbio", set in a single colour. [src: web:https://arbio.com/en]
+- Use Night (#121212) on light backgrounds and White on dark backgrounds; never Lime. [src: web:https://arbio.com/en]
+- Never recolour, stretch, outline or add effects to the wordmark. [src: human:Head of Brand]
+- On video, the wordmark appears only on the last frame. [src: human:Head of Brand]

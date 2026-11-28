@@ -1,6 +1,6 @@
 import { curate } from "@/agents/curator";
 import type { BrandStore } from "@/brand-store";
-import { formatSourceTag, stripSourceTags, type BrandFile, type BrandId, type FileChange, type Proposal, type ProposalTrigger, type Rule } from "@/domain";
+import { formatSourceTag, setFrontmatterField, stripSourceTags, type BrandFile, type BrandId, type FileChange, type Proposal, type ProposalTrigger, type Rule } from "@/domain";
 import type { BrandServiceDeps } from "./index";
 import { recordProposal } from "./record";
 import type { ProposeInput } from "./types";
@@ -117,7 +117,7 @@ function newFile(path: string): string {
 }
 
 function touchUpdated(content: string): string {
-  return content.replace(/^(---\n[\s\S]*?^updated:\s*).*$/m, `$1${today()}`);
+  return setFrontmatterField(content, "updated", today());
 }
 
 function today(): string {

@@ -15,7 +15,7 @@ export async function handleMcpRequest(
   const store = deps.store ?? getBrandStore();
   const service = deps.service ?? getBrandService();
 
-  if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(brand) || !(await store.listBrands()).includes(brand)) {
+  if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(brand) || !(await store.hasBrand(brand))) {
     return Response.json({ jsonrpc: "2.0", error: { code: -32001, message: `Unknown Brand: ${brand}` }, id: null }, { status: 404 });
   }
 

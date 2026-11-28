@@ -94,6 +94,9 @@ export function editModal(p: Proposal, privateMetadata: string): SlackBlock {
     close: { type: "plain_text", text: "Cancel" },
     blocks: [
       ...inputs,
+      ...(p.rules.length > MAX_EDIT_RULES
+        ? [{ type: "context", elements: [mrkdwn(`Rules ${MAX_EDIT_RULES + 1}-${p.rules.length} are applied unchanged.`)] }]
+        : []),
       {
         type: "input",
         block_id: "rule_new",
@@ -105,10 +108,9 @@ export function editModal(p: Proposal, privateMetadata: string): SlackBlock {
   };
 }
 
-/** Reads the edited Rule texts back from a submitted modal's state. */
-export function editedTexts(values: Record<string, Record<string, { value?: string | null }>>, ruleCount: number): string[] {
-  const texts: string[] = [];
-  for (let i = 0; i < Math.min(ruleCount, MAX_EDIT_RULES); i++) texts.push(values[`rule_${i}`]?.text?.value ?? "");
+/** Reads the edited Rule texts back from a submitted modal's state; Rules past MAX_EDIT_RULES keep their text. */
+export function editedTexts(values: Record<string, Record<string, { value?: string | null }>>, originalTexts: string[]): string[] {
+  const texts = originalTexts.map((t, i) => (i < MAX_EDIT_RULES ? (values[`rule_${i}`]?.text?.value ?? "") : t));
   const extra = values.rule_new?.text?.value?.trim();
   if (extra) texts.push(extra);
   return texts;

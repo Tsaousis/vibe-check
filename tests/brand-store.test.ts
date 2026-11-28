@@ -1,4 +1,9 @@
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { snapshotBrand } from "@/lib/snapshot";
+import { grepRegExp } from "@/brand-store/clickhouse-store";
 import { testStore, uniqueBrand } from "./helpers";
 
 const store = testStore();
@@ -30,6 +35,8 @@ describe("brand-store", () => {
     expect((await store.listFiles(brand)).map((f) => f.path)).toEqual(["README.md", "identity/colors.md"]);
     expect((await store.listFiles(brand, { prefix: "identity" })).map((f) => f.path)).toEqual(["identity/colors.md"]);
     expect(await store.listBrands()).toContain(brand);
+    expect(await store.hasBrand(brand)).toBe(true);
+    expect(await store.hasBrand(uniqueBrand())).toBe(false);
 
     await store.deleteFile(brand, "identity/colors.md", { source: "test", author: "a" });
     expect((await store.listFiles(brand)).map((f) => f.path)).toEqual(["README.md"]);
@@ -42,6 +49,7 @@ describe("brand-store", () => {
     await store.writeFile({ brand, path: "voice/tone.md", content: "Plain words.\nNo hype words. [src: human:Head of Brand]", source: "t", author: "a" });
     await store.writeFile({ brand, path: "identity/colors.md", content: "Forest #1F3D36", source: "t", author: "a" });
     expect(await store.grep(brand, "hype")).toEqual([{ path: "voice/tone.md", line: 2, text: "No hype words. [src: human:Head of Brand]" }]);
+    expect((await store.grep(brand, "#[0-9A-F]{6}")).map((m) => m.path)).toEqual(["identity/colors.md"]);
     const hits = await store.search(brand, "forest colors");
     expect(hits[0].path).toBe("identity/colors.md");
   });
@@ -54,5 +62,38 @@ describe("brand-store", () => {
     expect(asset?.data.toString()).toBe("<svg/>");
     expect(asset?.meta.originalUrl).toBe("https://example.com/x.svg");
     expect((await store.listAssets(brand)).map((a) => a.path)).toEqual(["assets/logo/x.svg"]);
+    expect(await store.readAsset(brand, ".meta/assets/logo/x.svg.json")).toBeNull();
+    await expect(store.writeAsset(brand, ".meta/assets/logo/x.svg.json", Buffer.from("{}"))).rejects.toThrow(/Invalid Asset path/);
+  });
+
+  it("applies a decision recorded in the same millisecond as its pending event", async () => {
+    const brand = uniqueBrand();
+    const ts = new Date().toISOString();
+    await store.appendProposalEvent({ proposalId: "p1", brand, status: "accepted", payload: { decidedBy: "x" }, ts });
+    await store.appendProposalEvent({ proposalId: "p1", brand, status: "pending", payload: { summary: "s", changes: [] }, ts });
+    expect((await store.getProposal(brand, "p1"))?.status).toBe("accepted");
+  });
+
+  it("matches catastrophic or overlong grep patterns as plain text", () => {
+    for (const p of ["(a+)+$", "(a|aa)*b", "(x*)*y", "(a)\\1", "a".repeat(300)]) {
+      const re = grepRegExp(p);
+      const start = Date.now();
+      re.test("a".repeat(40) + "!");
+      expect(Date.now() - start).toBeLessThan(50);
+      expect(re.source).not.toBe(p);
+    }
+    expect(grepRegExp("#[0-9A-F]{6}").source).toBe("#[0-9A-F]{6}");
+    expect(grepRegExp("(foo|bar) baz").test("bar baz")).toBe(true);
+  });
+});
+
+describe("snapshotBrand", () => {
+  it("refuses a Brand id that would escape the fixtures dir before deleting anything", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "vibe-snap-"));
+    const outside = path.join(dir, "..", `keep-${path.basename(dir)}`);
+    mkdirSync(outside);
+    await expect(snapshotBrand(store, `../${path.basename(outside)}`, dir)).rejects.toThrow();
+    expect(existsSync(outside)).toBe(true);
+    rmSync(outside, { recursive: true });
   });
 });

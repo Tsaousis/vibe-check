@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { inject } from "vitest";
 import type { OnboardEvent } from "@/brand-service/types";
 import { parseRules } from "@/domain";
+import { assetPathFor, cleanExtraction, importBrandbook, renderBrandbookFiles, stripJsonFences } from "@/brand-service/import-brandbook";
 import { brandbookPdfConnector } from "@/connectors/brandbook-pdf";
 import { createBrandStore } from "@/brand-store";
 import { DEMO_BRANDS, resetDemo } from "@/lib/demo-reset";
@@ -61,12 +62,14 @@ describe("brand-book import", () => {
       () => {},
     );
     expect(sources).toHaveLength(11);
+    await expect(brandbookPdfConnector.fetch({ brand: "make", target: PDF }, () => {})).rejects.toThrow(/http\(s\) URL/);
     expect(sources.every((s) => s.kind === "pdf")).toBe(true);
     expect(sources[2].url).toBe("make-brand-guidelines.pdf#p3");
     expect(sources[2].text).toMatch(/clear ?space/i);
 
     const brand = uniqueBrand("make");
-    const events = await drain(service.importBrandbook(brand, { pdf: PDF }));
+    await expect(drain(service.importBrandbook(brand, { pdf: PDF }))).rejects.toThrow(/http\(s\) URL/);
+    const events = await drain(service.importBrandbook(brand, { pdf: { name: "make-brand-guidelines.pdf", data } }));
     expect(events.filter((e) => e.type === "error")).toEqual([]);
     const logo = (await store.readFile(brand, "identity/logo.md"))!;
     expect(logo.frontmatter.confidence).toBe("high");
@@ -109,5 +112,65 @@ describe("demo reset", () => {
       const { clickhouseConfig } = await import("@/lib/env");
       await dropDatabase(clickhouseConfig({ database }));
     }
+  });
+});
+
+describe("brand-book import helpers", () => {
+  it("gives same-named Assets from different URLs distinct paths", () => {
+    const taken = new Set<string>();
+    const dark = assetPathFor("https://b.example/dark/logo.svg", taken);
+    const light = assetPathFor("https://b.example/light/logo.svg", taken);
+    expect(dark).toBe("assets/logo/logo.svg");
+    expect(light).toMatch(/^assets\/logo\/logo-[0-9a-f]{8}\.svg$/);
+  });
+});
+
+describe("brand-book extraction parsing", () => {
+  it("strips a ```json fence around the model's JSON", () => {
+    expect(JSON.parse(stripJsonFences('```json\n{"name":"telli"}\n```'))).toEqual({ name: "telli" });
+    expect(JSON.parse(stripJsonFences('{"name":"telli"}'))).toEqual({ name: "telli" });
+  });
+});
+
+describe("brand-book rendering", () => {
+  const page = "b.example/colors";
+  const x = {
+    name: "B",
+    summary: "s",
+    oneLine: { text: "", page: "" },
+    colors: [{ name: "Ink | dark", hex: "#FFF", role: "text | icons", page }],
+    typefaces: [],
+    rules: [],
+  };
+  const meta = (p: string, contentType: string) => ({ path: p, contentType });
+
+  it("escapes | in the colours table and embeds PNG/WebP logos too", () => {
+    const files = renderBrandbookFiles(x, [meta("assets/logo/mark.svg", "image/svg+xml"), meta("assets/logo/favicon.png", "image/png")], "2026-11-29");
+    expect(files["identity/colors.md"]).toContain("| Ink \\| dark | #FFF | text \\| icons [src: brandbook:b.example/colors] |");
+    expect(files["identity/logo.md"]).toContain("![mark](assets/logo/mark.svg)");
+    expect(files["identity/logo.md"]).toContain("![favicon](assets/logo/favicon.png)");
+  });
+
+  it("keeps 3-digit hex codes that appear in the brand book", () => {
+    const pages = [{ brand: "b", kind: "brandbook" as const, url: "https://b.example/colors", fetched_at: "", text: "Ink is #fff on dark.", assets: [] }];
+    const clean = cleanExtraction({ ...x, colors: [{ ...x.colors[0], hex: "#fff" }, { name: "Made up", hex: "#ABC", role: "r", page }] }, pages, [page]);
+    expect(clean.colors.map((c) => c.hex)).toEqual(["#FFF", undefined]);
+  });
+});
+
+describe("brand-book image checks", () => {
+  it("skips an image URL whose response is not the image type its extension promises", async () => {
+    const brand = uniqueBrand("bb");
+    const http = async (url: string) =>
+      url === "https://b.example/"
+        ? { url, status: 200, contentType: "text/html", body: Buffer.from('<html><title>B</title><body><p>Ink is #fff.</p><img src="/logo.svg" alt="logo"></body></html>') }
+        : url === "https://b.example/logo.svg"
+          ? { url, status: 200, contentType: "application/json", body: Buffer.from('{"secret":true}') }
+          : { url, status: 404, contentType: "text/plain", body: Buffer.alloc(0) };
+    const llm = { generate: async () => '```json\n{"name":"B","summary":"s","oneLine":{"text":"","page":""},"colors":[],"typefaces":[],"rules":[]}\n```' };
+    const events = await drain(importBrandbook({ store, llm: llm as never, http }, brand, { url: "https://b.example/" }));
+    expect(events.filter((e) => e.type === "error").map((e) => (e as { message: string }).message)).toEqual([expect.stringMatching(/served as application\/json, expected image\/svg\+xml/)]);
+    expect(await store.listAssets(brand)).toEqual([]);
+    expect(events.at(-1)).toMatchObject({ type: "done" });
   });
 });

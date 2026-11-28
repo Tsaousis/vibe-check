@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getBrandStore } from "@/brand-store";
+import { assertBrandId, getBrandStore } from "@/brand-store";
 import { FileViewer } from "@/components/brand-home/file-viewer";
 import { FileTree, McpUrlFooter } from "@/components/file-tree";
 import { VersionHistory } from "@/components/version-history";
@@ -18,6 +18,7 @@ type Props = {
 export default async function ContextView({ params, searchParams }: Props) {
   const { brand } = await params;
   const { path, version, view } = await searchParams;
+  if (!isValid(() => assertBrandId(brand))) notFound();
   const store = getBrandStore();
   const files = await store.listFiles(brand).catch(() => []);
   if (files.length === 0) notFound();
@@ -96,4 +97,13 @@ export default async function ContextView({ params, searchParams }: Props) {
       </main>
     </div>
   );
+}
+
+function isValid(check: () => unknown): boolean {
+  try {
+    check();
+    return true;
+  } catch {
+    return false;
+  }
 }

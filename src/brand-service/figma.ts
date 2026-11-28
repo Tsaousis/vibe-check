@@ -1,4 +1,4 @@
-import type { AssetMeta, BrandId, FilePath } from "@/domain";
+import { escapeTableCell, setFrontmatterField, type AssetMeta, type BrandId, type FilePath } from "@/domain";
 import type { BrandStore } from "@/brand-store";
 import {
   describeTextStyle,
@@ -38,6 +38,11 @@ function slug(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "logo";
 }
 
+/** Style names and descriptions are free text; a line break would split a Rule. */
+function oneLine(s: string): string {
+  return s.replace(/\s*\r?\n\s*/g, " ").trim();
+}
+
 function nodeUrl(lib: FigmaLibrary, nodeId: string): string {
   return `${lib.fileUrl}?node-id=${nodeId.replace(/:/g, "-")}`;
 }
@@ -64,11 +69,11 @@ function colorsSection(lib: FigmaLibrary): string | null {
   const body: string[] = [];
   if (lib.colors.length) {
     body.push("| Name | Hex | Use |", "| --- | --- | --- |");
-    for (const c of lib.colors) body.push(`| ${c.name} | ${c.hex} | ${c.description ?? ""} |`);
+    for (const c of lib.colors) body.push(`| ${escapeTableCell(c.name)} | ${c.hex} | ${escapeTableCell(c.description ?? "")} |`);
     body.push("", "### Rules", "");
     for (const c of lib.colors) {
       const alpha = c.opacity < 1 ? ` at ${Math.round(c.opacity * 100)}% opacity` : "";
-      body.push(`- ${c.name} is ${c.hex}${alpha}${c.description ? ` (${c.description})` : ""}. ${tag(lib, c.name)}`);
+      body.push(`- ${oneLine(c.name)} is ${c.hex}${alpha}${c.description ? ` (${oneLine(c.description)})` : ""}. ${tag(lib, c.name)}`);
     }
   }
   if (colorVars.length) {
@@ -83,7 +88,7 @@ function typographySection(lib: FigmaLibrary): string | null {
   const families = [...new Set(lib.texts.map((t) => t.fontFamily).filter(Boolean))];
   const body = lib.texts.map((t) => {
     const details = describeTextStyle(t).split(", ").slice(1).join(", ");
-    return `- ${t.name}: **${t.fontFamily}**${details ? `, ${details}` : ""}${t.description ? ` (${t.description})` : ""}. ${tag(lib, t.name)}`;
+    return `- ${oneLine(t.name)}: **${t.fontFamily}**${details ? `, ${details}` : ""}${t.description ? ` (${oneLine(t.description)})` : ""}. ${tag(lib, t.name)}`;
   });
   if (families.length) body.push(`- Typefaces in the Figma library: ${families.join(", ")}. Use no others. ${tag(lib, "text styles")}`);
   return section(lib, body);
@@ -98,8 +103,8 @@ function tokensSection(lib: FigmaLibrary): string | null {
 function logoSection(lib: FigmaLibrary, assets: { name: string; meta: AssetMeta }[]): string | null {
   if (!assets.length) return null;
   const body: string[] = [];
-  for (const a of assets) body.push(`![${a.name}](assets/${a.meta.path})`, "");
-  for (const a of assets) body.push(`- Logo "${a.name}" is \`assets/${a.meta.path}\`, exported from Figma. ${tag(lib, a.name)}`);
+  for (const a of assets) body.push(`![${a.name}](${a.meta.path})`, "");
+  for (const a of assets) body.push(`- Logo "${a.name}" is \`${a.meta.path}\`, exported from Figma. ${tag(lib, a.name)}`);
   return section(lib, body);
 }
 
@@ -111,8 +116,9 @@ export function mergeFigmaSection(existing: string | null, path: FilePath, secti
   }
   const s = existing.indexOf(START);
   const e = existing.indexOf(END);
-  if (s !== -1 && e > s) return existing.slice(0, s) + sectionText + existing.slice(e + END.length);
-  return `${existing.replace(/\s+$/, "")}\n\n${sectionText}\n`;
+  const merged =
+    s !== -1 && e > s ? existing.slice(0, s) + sectionText + existing.slice(e + END.length) : `${existing.replace(/\s+$/, "")}\n\n${sectionText}\n`;
+  return merged === existing ? existing : setFrontmatterField(merged, "updated", today);
 }
 
 /** Writes the library into the Brand home, streaming onboarding events. */
@@ -125,7 +131,7 @@ export async function* importFigmaLibrary(deps: FigmaImportDeps, brand: BrandId,
   const assets: { name: string; meta: AssetMeta }[] = [];
   const used = new Set<string>();
   for (const logo of lib.logos) {
-    let name = `logo/figma-${slug(logo.name)}`;
+    let name = `assets/logo/figma-${slug(logo.name)}`;
     while (used.has(name)) name += `-${slug(logo.nodeId)}`;
     used.add(name);
     const res = await fetchImpl(logo.url);

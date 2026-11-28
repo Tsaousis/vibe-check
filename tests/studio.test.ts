@@ -46,6 +46,9 @@ function createMemoryBrandStore(): BrandStore {
       for (const v of fileVersions) if (!v.deleted) set.add(v.brand);
       return [...set].sort();
     },
+    async hasBrand(brand) {
+      return (await this.listBrands()).includes(brand);
+    },
     async listFiles(brand, opts = {}) {
       const prefix = opts.prefix ?? "";
       const out: FileEntry[] = [];

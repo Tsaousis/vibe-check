@@ -32,6 +32,9 @@ function createMemoryBrandStore(): BrandStore {
       }
       return [...set].sort();
     },
+    async hasBrand(brand) {
+      return (await this.listBrands()).includes(brand);
+    },
     async listFiles(brand, opts) {
       const out: FileEntry[] = [];
       for (const versions of files.values()) {

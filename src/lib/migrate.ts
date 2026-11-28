@@ -8,8 +8,11 @@ const MIGRATIONS_DIR = path.resolve(process.cwd(), "db/migrations");
 /** Creates the database if needed and applies every db/migrations/*.sql not applied yet. */
 export async function migrate(cfg: ClickHouseConfig = clickhouseConfig()): Promise<string[]> {
   const root = createClickHouse({ ...cfg, database: "default" });
-  await root.command({ query: `CREATE DATABASE IF NOT EXISTS ${quoteIdent(cfg.database)}` });
-  await root.close();
+  try {
+    await root.command({ query: `CREATE DATABASE IF NOT EXISTS ${quoteIdent(cfg.database)}` });
+  } finally {
+    await root.close();
+  }
 
   const ch = createClickHouse(cfg);
   try {
@@ -38,18 +41,39 @@ export async function migrate(cfg: ClickHouseConfig = clickhouseConfig()): Promi
 
 export async function dropDatabase(cfg: ClickHouseConfig): Promise<void> {
   const root = createClickHouse({ ...cfg, database: "default" });
-  await root.command({ query: `DROP DATABASE IF EXISTS ${quoteIdent(cfg.database)}` });
-  await root.close();
+  try {
+    await root.command({ query: `DROP DATABASE IF EXISTS ${quoteIdent(cfg.database)}` });
+  } finally {
+    await root.close();
+  }
 }
 
-function splitStatements(sql: string): string[] {
-  return sql
-    .split("\n")
-    .filter((l) => !l.trim().startsWith("--"))
-    .join("\n")
-    .split(";")
-    .map((s) => s.trim())
-    .filter(Boolean);
+/** Splits a migration on `;`, ignoring `--` comments and anything inside '...' strings. */
+export function splitStatements(sql: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let inString = false;
+  for (let i = 0; i < sql.length; i++) {
+    const c = sql[i];
+    if (inString) {
+      cur += c;
+      if (c === "\\") cur += sql[++i] ?? "";
+      else if (c === "'") inString = false;
+    } else if (c === "'") {
+      inString = true;
+      cur += c;
+    } else if (c === "-" && sql[i + 1] === "-") {
+      while (i < sql.length && sql[i] !== "\n") i++;
+      cur += "\n";
+    } else if (c === ";") {
+      out.push(cur);
+      cur = "";
+    } else {
+      cur += c;
+    }
+  }
+  out.push(cur);
+  return out.map((s) => s.trim()).filter(Boolean);
 }
 
 function quoteIdent(name: string): string {

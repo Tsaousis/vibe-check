@@ -12,7 +12,14 @@ import { loadFigmaRecording, recordingFigmaFetch, replayFigmaFetch } from "../sr
 const args = process.argv.slice(2);
 const flag = (name: string) => {
   const values: string[] = [];
-  for (let i = args.indexOf(name); i !== -1; i = args.indexOf(name, i + 1)) values.push(args.splice(i, 2)[1]);
+  for (let i = args.indexOf(name); i !== -1; i = args.indexOf(name, i)) {
+    const [, value] = args.splice(i, 2);
+    if (value === undefined || value.startsWith("--")) {
+      console.error(`${name} needs a value`);
+      process.exit(1);
+    }
+    values.push(value);
+  }
   return values;
 };
 const [record] = flag("--record");

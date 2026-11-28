@@ -1,7 +1,7 @@
-import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import type { AssetMeta, BrandId, RawSource } from "@/domain";
-import { formatSourceTag } from "@/domain";
+import { escapeTableCell, formatSourceTag } from "@/domain";
 import type { Llm } from "@/ai";
 import type { BrandStore } from "@/brand-store";
 import { createBrandbookPdfConnector } from "@/connectors/brandbook-pdf";
@@ -99,24 +99,36 @@ export interface ImportBrandbookDeps {
   today?: string;
 }
 
+/** Downloads a PDF given by URL; local files are read by the caller (CLI) and passed as bytes. */
 async function loadPdfInput(target: string, http: HttpGet): Promise<{ name: string; data: Uint8Array }> {
-  const name = path.posix.basename(/^https?:/.test(target) ? new URL(target).pathname : target.split(path.sep).join("/"));
-  if (/^https?:/.test(target)) {
-    const res = await http(target);
-    if (res.status >= 400) throw new Error(`PDF download failed (${res.status}): ${target}`);
-    return { name, data: new Uint8Array(res.body) };
-  }
-  return { name, data: new Uint8Array(await readFile(target)) };
+  if (!/^https?:\/\//i.test(target)) throw new Error(`PDF must be an http(s) URL or uploaded bytes, got "${target}"`);
+  const name = path.posix.basename(new URL(target).pathname);
+  const res = await http(target);
+  if (res.status >= 400) throw new Error(`PDF download failed (${res.status}): ${target}`);
+  return { name, data: new Uint8Array(res.body) };
+}
+
+/** Models sometimes wrap JSON in a ```json fence even in JSON mode. */
+export function stripJsonFences(raw: string): string {
+  return raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
 }
 
 function pageIdFor(source: RawSource): string {
   return source.kind === "pdf" ? source.url : brandbookPageId(source.url);
 }
 
-function assetPathFor(url: string): string {
+/** Asset path from the URL's basename; a second URL with the same basename gets a short URL hash. */
+export function assetPathFor(url: string, taken: Set<string> = new Set()): string {
   const pathname = url.startsWith("upload:") ? url.slice("upload:".length) : new URL(url).pathname;
   const base = path.posix.basename(pathname).replace(/[^A-Za-z0-9._-]/g, "-");
-  return /logo|logomark|wordmark|favicon/i.test(pathname) ? `assets/logo/${base}` : `assets/brandbook/${base}`;
+  const dir = /logo|logomark|wordmark|favicon/i.test(pathname) ? "assets/logo" : "assets/brandbook";
+  let p = `${dir}/${base}`;
+  if (taken.has(p)) {
+    const ext = path.posix.extname(base);
+    p = `${dir}/${base.slice(0, base.length - ext.length)}-${createHash("sha1").update(url).digest("hex").slice(0, 8)}${ext}`;
+  }
+  taken.add(p);
+  return p;
 }
 
 export async function* importBrandbook(deps: ImportBrandbookDeps, brand: BrandId, input: BrandbookImportInput): AsyncGenerator<OnboardEvent> {
@@ -144,6 +156,7 @@ export async function* importBrandbook(deps: ImportBrandbookDeps, brand: BrandId
 
   // Assets: logos first, then other brand images; the PDF itself is kept as an Asset too.
   const assets: AssetMeta[] = [];
+  const taken = new Set<string>();
   const candidates = [...new Map(sources.flatMap((s) => s.assets).map((a) => [a.url, a])).values()]
     .filter((a) => IMAGE_CT.test(a.contentType ?? ""))
     .sort((a, b) => Number(!/logo/i.test(a.url)) - Number(!/logo/i.test(b.url)) || Number(b.contentType === "image/svg+xml") - Number(a.contentType === "image/svg+xml"));
@@ -157,10 +170,15 @@ export async function* importBrandbook(deps: ImportBrandbookDeps, brand: BrandId
       } else {
         const res = await http(asset.url, { maxBytes: MAX_ASSET_BYTES });
         if (res.status >= 400) continue;
+        const served = res.contentType.split(";")[0].trim().toLowerCase();
+        if (served !== asset.contentType) {
+          yield { type: "error", message: `Asset ${asset.url} skipped: served as ${served || "unknown"}, expected ${asset.contentType}`, source: "brandbook" };
+          continue;
+        }
         data = res.body;
       }
       if (data.byteLength > MAX_ASSET_BYTES && asset.contentType !== "application/pdf") continue;
-      const meta = await deps.store.writeAsset(brand, assetPathFor(asset.url), data, {
+      const meta = await deps.store.writeAsset(brand, assetPathFor(asset.url, taken), data, {
         originalUrl: asset.url,
         contentType: asset.contentType,
       });
@@ -177,7 +195,7 @@ export async function* importBrandbook(deps: ImportBrandbookDeps, brand: BrandId
   let extraction: BrandbookExtraction;
   try {
     const raw = await deps.llm.generate({ tier: "pro", system: SYSTEM, prompt, json: true, responseSchema: SCHEMA, temperature: 0.1 });
-    extraction = JSON.parse(raw) as BrandbookExtraction;
+    extraction = JSON.parse(stripJsonFences(raw)) as BrandbookExtraction;
   } catch (e) {
     yield { type: "error", message: `Brand-book extraction failed: ${(e as Error).message}`, source: "brandbook" };
     yield { type: "done", brand, files: [] };
@@ -208,7 +226,7 @@ export function cleanExtraction(x: BrandbookExtraction, pages: RawSource[], page
       .filter((c) => ok(c.page))
       .map((c) => {
         const hex = c.hex?.trim().toUpperCase();
-        return { ...c, hex: hex && /^#[0-9A-F]{6}$/.test(hex) && allText.includes(hex.toLowerCase()) ? hex : undefined };
+        return { ...c, hex: hex && /^#([0-9A-F]{3}|[0-9A-F]{6})$/.test(hex) && allText.includes(hex.toLowerCase()) ? hex : undefined };
       }),
     typefaces: (x.typefaces ?? []).filter((t) => ok(t.page)),
     rules: (x.rules ?? []).filter((r) => ok(r.page) && (FILE_KEYS as readonly string[]).includes(r.file) && r.text.trim()),
@@ -249,7 +267,7 @@ export function renderBrandbookFiles(x: BrandbookExtraction, assets: AssetMeta[]
     const body: string[] = [`# ${TITLES[key]}`, ""];
     if (key === "identity/colors.md" && x.colors.length) {
       body.push("| Name | Hex | Use |", "| --- | --- | --- |");
-      for (const c of x.colors) body.push(`| ${c.name} | ${c.hex ?? "—"} | ${c.role} ${tag(c.page)} |`);
+      for (const c of x.colors) body.push(`| ${escapeTableCell(c.name)} | ${c.hex ?? "—"} | ${escapeTableCell(c.role)} ${tag(c.page)} |`);
       body.push("");
     }
     if (key === "identity/typography.md" && x.typefaces.length) {
@@ -257,8 +275,8 @@ export function renderBrandbookFiles(x: BrandbookExtraction, assets: AssetMeta[]
       body.push("");
     }
     if (key === "identity/logo.md") {
-      const logos = assets.filter((a) => a.path.startsWith("assets/logo/") && a.contentType === "image/svg+xml");
-      for (const a of logos) body.push(`![${path.posix.basename(a.path, ".svg")}](${a.path})`);
+      const logos = assets.filter((a) => a.path.startsWith("assets/logo/") && a.contentType?.startsWith("image/"));
+      for (const a of logos) body.push(`![${path.posix.basename(a.path, path.posix.extname(a.path))}](${a.path})`);
       if (logos.length) body.push("");
     }
     const rules = rulesFor(key);

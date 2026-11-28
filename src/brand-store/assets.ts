@@ -9,14 +9,14 @@ export class DiskAssets {
   constructor(private readonly root: string) {}
 
   private file(brand: string, p: string) {
-    return path.resolve(this.root, assertBrandId(brand), normalizePath(p));
+    return path.resolve(this.root, assertBrandId(brand), assetPath(p));
   }
   private metaFile(brand: string, p: string) {
     return path.resolve(this.root, assertBrandId(brand), ".meta", normalizePath(p) + ".json");
   }
 
   async write(brand: string, p: string, data: Uint8Array, meta: Omit<AssetMeta, "path"> = {}): Promise<AssetMeta> {
-    const rel = normalizePath(p);
+    const rel = assetPath(p);
     const full: AssetMeta = {
       ...meta,
       path: rel,
@@ -31,16 +31,20 @@ export class DiskAssets {
   }
 
   async read(brand: string, p: string): Promise<{ data: Buffer; meta: AssetMeta } | null> {
-    const rel = normalizePath(p);
     try {
+      const rel = assetPath(p);
       const data = await readFile(this.file(brand, rel));
-      let meta: AssetMeta = { path: rel };
-      try {
-        meta = JSON.parse(await readFile(this.metaFile(brand, rel), "utf8"));
-      } catch {}
-      return { data, meta };
+      return { data, meta: await this.readMeta(brand, rel) };
     } catch {
       return null;
+    }
+  }
+
+  private async readMeta(brand: string, rel: string): Promise<AssetMeta> {
+    try {
+      return JSON.parse(await readFile(this.metaFile(brand, rel), "utf8"));
+    } catch {
+      return { path: rel };
     }
   }
 
@@ -61,11 +65,18 @@ export class DiskAssets {
           await walk(full);
         } else {
           const rel = path.relative(base, full).split(path.sep).join("/");
-          out.push((await this.read(brand, rel))!.meta);
+          out.push(await this.readMeta(brand, rel));
         }
       }
     };
     await walk(base);
     return out.sort((a, b) => a.path.localeCompare(b.path));
   }
+}
+
+/** Normalised Asset path; the .meta/ directory is internal and never readable or writable as an Asset. */
+function assetPath(p: string): string {
+  const rel = normalizePath(p);
+  if (rel === ".meta" || rel.startsWith(".meta/")) throw new Error(`Invalid Asset path: ${p}`);
+  return rel;
 }

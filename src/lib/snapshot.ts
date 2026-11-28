@@ -1,6 +1,6 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { BrandStore } from "@/brand-store";
+import { assertBrandId, type BrandStore } from "@/brand-store";
 import { FIXTURES_DIR } from "./seed";
 
 /**
@@ -8,7 +8,7 @@ import { FIXTURES_DIR } from "./seed";
  * so a Brand home built through onboarding can be curated by hand and seeded offline.
  */
 export async function snapshotBrand(store: BrandStore, brand: string, dir = FIXTURES_DIR): Promise<{ files: number; assets: number }> {
-  const base = path.join(dir, brand);
+  const base = path.join(dir, assertBrandId(brand));
   await rm(base, { recursive: true, force: true });
   const files = await store.listFiles(brand);
   for (const f of files) {

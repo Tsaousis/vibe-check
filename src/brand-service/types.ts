@@ -76,8 +76,8 @@ export interface BrandbookImportInput {
 }
 
 /**
- * brand-service: the second seam. The UI, Slack bot, MCP tools and onboarding call this,
- * never brand-store or the agents directly.
+ * brand-service: the second seam. The UI, Slack bot, MCP tools and onboarding call this for
+ * workflows and mutations, never the agents directly; plain reads may use brand-store.
  */
 export interface BrandService {
   onboard(brand: BrandId, url: string, options?: OnboardOptions): AsyncIterable<OnboardEvent>;
@@ -88,7 +88,7 @@ export interface BrandService {
   propose(brand: BrandId, trigger: ProposalTrigger, input: ProposeInput): Promise<Proposal | null>;
   /** Records a sourced Proposal from a Studio "Keep this" or "Never this" decision. */
   studioFeedback(brand: BrandId, input: import("./studio-feedback").StudioFeedbackInput): Promise<Proposal>;
-  accept(brand: BrandId, proposalId: string, opts?: { edits?: Partial<Pick<Proposal, "changes" | "rules" | "summary">>; decidedBy?: string }): Promise<AcceptResult>;
+  accept(brand: BrandId, proposalId: string, opts?: { edits?: Partial<Pick<Proposal, "changes" | "rules" | "summary">> & { replaces?: Record<string, string> }; decidedBy?: string }): Promise<AcceptResult>;
   reject(brand: BrandId, proposalId: string, opts?: { decidedBy?: string; reason?: string }): Promise<Proposal>;
   police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string; log?: boolean }): Promise<PoliceResult>;
   scoutReferences(brand: BrandId, opts?: { category?: string; k?: number }): Promise<ScoutedReference[]>;

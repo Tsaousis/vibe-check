@@ -1,7 +1,22 @@
 import type { McpTool } from "../types";
 import { catTool } from "./cat";
+import { getBrandTool } from "./get-brand";
+import { getDirectionTool } from "./get-direction";
+import { getReferencesTool } from "./get-references";
+import { getSkillTool } from "./get-skill";
+import { grepTool } from "./grep";
 import { lsTool } from "./ls";
+import { searchTool } from "./search";
 
 /** Every MCP tool exposed per Brand. One import + one entry per tool file. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const tools: McpTool<any>[] = [lsTool, catTool];
+export const tools: McpTool<any>[] = [
+  getBrandTool,
+  getSkillTool,
+  getDirectionTool,
+  getReferencesTool,
+  lsTool,
+  catTool,
+  grepTool,
+  searchTool,
+];

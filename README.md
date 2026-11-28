@@ -21,11 +21,11 @@ npm run dev                   # http://localhost:3000
 Connect Claude Code:
 
 ```bash
-claude mcp add --transport http arbio http://localhost:3000/api/mcp/arbio
+claude mcp add --transport http arbio "http://localhost:3000/api/mcp/arbio?client=claude-code"
 claude mcp list   # arbio: ... ✔ Connected
 ```
 
-For Claude Desktop, expose the app with a tunnel (`cloudflared tunnel --url http://localhost:3000`) and set `APP_BASE_URL` to the tunnel URL.
+For Claude Desktop, run `npm run tunnel` (cloudflared quick tunnel) and add the printed URL as a custom connector. Tools, tunnel, connector setup and the demo Creation skills (Remotion for TikTok, a LinkedIn skill): [`docs/client-agents.md`](docs/client-agents.md).
 
 To use ClickHouse Cloud instead of Docker, set `CLICKHOUSE_URL` (e.g. `https://<host>.clickhouse.cloud:8443`), `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`, `CLICKHOUSE_DATABASE` and run `npm run migrate && npm run seed`.
 
@@ -38,6 +38,9 @@ To use ClickHouse Cloud instead of Docker, set `CLICKHOUSE_URL` (e.g. `https://<
 | `npm run seed [brand...]` | Seeds fixture Brand homes; idempotent (new Version only on change) |
 | `npm test` | Seam tests against a throwaway ClickHouse database (created and dropped per run) |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run tunnel [-- port]` | cloudflared quick tunnel to the app; prints per-Brand MCP URLs for Claude Desktop / Claude Code |
+| `npm run mcp:smoke -- [url]` | Real MCP client against an endpoint (default `$APP_BASE_URL/api/mcp/arbio`): lists tools, calls the brand tools |
+| `npm run events -- [brand] [limit]` | Latest Retrieval log Events from ClickHouse |
 
 Tests need ClickHouse running (`npm run db:up`). Gemini and Tavily are replaced by recorded fixtures (`fixtures/recordings/`); record new ones with real keys and `VIBE_RECORD_FIXTURES=1`.
 
@@ -78,3 +81,21 @@ tests/             Seam tests (brand-store, brand-service, MCP over HTTP).
 ## Environment
 
 See [`.env.example`](.env.example) for every variable (ClickHouse, Gemini, Tavily, Slack, Figma). `.env` and `.env.local` are gitignored; never commit secrets.
+
+## Claude Desktop dry run (pending human run)
+
+Status: **pending human run**. Already verified from the dev VM (not Claude Desktop): through a cloudflared quick tunnel, a real MCP client (`npm run mcp:smoke`) and Claude Code (`claude mcp list` ✔ Connected) reach the Arbio endpoint; `get_brand`, `get_skill("tiktok")`, `get_direction`, `search` and `get_references` return Arbio content, and each call writes one Event to ClickHouse.
+
+Run on a laptop with Claude Desktop (steps in [`docs/client-agents.md`](docs/client-agents.md)) and fill in the results:
+
+- [ ] `npm run dev` + `npm run tunnel`; custom connector added with the printed URL (`...?client=claude-desktop`). Connector shows the tools: yes / no
+- [ ] In a chat, `get_brand`, `get_skill("tiktok")`, `get_direction` and `search` ("winter") return Arbio content: yes / no
+- [ ] `npm run events -- arbio 10` shows one Event per call with client `claude-desktop`: yes / no
+- [ ] Claude mentions or follows the brand_police instruction (server instructions / end of `get_skill`): yes / no
+- [ ] Remotion skills uploaded (Settings > Capabilities > Skills, code execution on); Claude can create a Remotion project in the sandbox (`npm install` works): yes / no
+- [ ] `npx remotion render` produces an MP4 in the sandbox (Chrome Headless Shell download + render): **render works / doesn't** (error: ...)
+- [ ] The rendered MP4 (or frames / scene spec) can be sent to `brand_police` from Desktop (once VIB-10 lands): **brand_police reachable / not**
+- [ ] LinkedIn post via `creation-skills/linkedin-post` + `get_skill("linkedin")`: yes / no
+
+Decision: **Desktop / Code** for the on-stage Client agent (go/no-go). Fallback per spec: Claude Code (local render, local MCP) if Desktop can't render or reach brand_police.
+

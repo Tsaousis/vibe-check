@@ -31,7 +31,15 @@ export default async function ContextView({ params, searchParams }: Props) {
           ← Brands
         </Link>
         <h1 className="mt-3 text-2xl font-semibold">{brand}</h1>
-        <p className="mt-1 text-xs uppercase tracking-wider text-neutral-400">Context</p>
+        <div className="mt-2 flex items-center gap-3 text-xs">
+          <span className="font-medium uppercase tracking-wider text-neutral-900">Context</span>
+          <Link
+            href={`/brands/${brand}/studio`}
+            className="uppercase tracking-wider text-neutral-400 hover:text-neutral-900"
+          >
+            Studio →
+          </Link>
+        </div>
         <nav className="mt-6">
           <FileTree brand={brand} files={files} selected={selected} />
         </nav>

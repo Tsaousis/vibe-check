@@ -4,11 +4,14 @@ import { getBrandStore, type BrandStore } from "@/brand-store";
 import { onboardFigma } from "./figma";
 import { buildChanges, propose } from "./propose";
 import { createRuleSectionSkillWriter, type SkillWriter } from "./skills";
+import { createStudioFeedbackProposal } from "./studio-feedback";
 import { importBrandbook } from "./import-brandbook";
 import type { BrandService } from "./types";
 
 export type * from "./types";
 export type { SkillWriter } from "./skills";
+export type { StudioFeedbackInput } from "./studio-feedback";
+export { createStudioFeedbackProposal } from "./studio-feedback";
 export { recordProposal } from "./record";
 
 export interface BrandServiceDeps {
@@ -56,6 +59,8 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
     },
 
     propose: (brand, trigger, input) => propose(deps, brand, trigger, input),
+
+    studioFeedback: (brand, input) => createStudioFeedbackProposal(store, brand, input),
 
     /**
      * Applies a pending Proposal: writes one Version per change, regenerates the affected

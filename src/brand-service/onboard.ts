@@ -1,0 +1,44 @@
+import type { BrandId, RuleSource } from "@/domain";
+import { onboard as runAgent, readConflicts } from "@/intel/agents/onboarding";
+import { formatSourceTag } from "@/intel/markdown";
+import type { BrandServiceDeps } from "./index";
+import { intelDeps } from "./intel";
+import type { OnboardEvent, OnboardOptions } from "./types";
+
+const tagFromKey = (k: string): RuleSource => {
+  const i = k.indexOf(":");
+  return { kind: k.slice(0, i) as RuleSource["kind"], detail: k.slice(i + 1) };
+};
+
+/** Website (+ public socials) onboarding: streams the agent's progress as brand-service OnboardEvents. */
+export async function* onboardWebsite(deps: BrandServiceDeps, brand: BrandId, url: string, options: OnboardOptions = {}): AsyncGenerator<OnboardEvent> {
+  const intel = intelDeps(deps);
+  try {
+    for await (const e of runAgent(intel, url, { brand, research: options.research ?? true })) {
+      if (e.type === "reading") yield { type: "log", message: `Reading ${e.url}`, source: e.kind };
+      else if (e.type === "found") yield { type: "log", message: `Found ${e.what}: ${e.value}`, source: formatSourceTag(e.source) };
+      else if (e.type === "skipped") yield { type: "log", message: `Skipped ${e.url}: ${e.reason}` };
+      else if (e.type === "file") {
+        const f = await deps.store.readFile(brand, e.path);
+        yield { type: "file", path: e.path, version: f?.version ?? 1 };
+      } else if (e.type === "question") {
+        const c = (await readConflicts(intel.store, brand)).find((x) => x.id === e.id);
+        yield {
+          type: "conflict",
+          question: {
+            id: e.id,
+            question: e.question,
+            options: (c?.options ?? e.options.map((label) => ({ label, sources: [] as string[] }))).map((o, i) => ({
+              id: String(i + 1),
+              label: o.label,
+              source: o.sources[0] ? tagFromKey(o.sources[0]) : { kind: "web", detail: url },
+            })),
+            affectedPaths: c ? [c.path] : [],
+          },
+        };
+      } else if (e.type === "done") yield { type: "done", brand, files: e.files };
+    }
+  } catch (err) {
+    yield { type: "error", message: err instanceof Error ? err.message : String(err), source: url };
+  }
+}

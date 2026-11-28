@@ -1,4 +1,5 @@
 import type { McpTool } from "../types";
+import { brandPoliceTool } from "./brand-police";
 import { catTool } from "./cat";
 import { getBrandTool } from "./get-brand";
 import { getDirectionTool } from "./get-direction";
@@ -15,6 +16,7 @@ export const tools: McpTool<any>[] = [
   getSkillTool,
   getDirectionTool,
   getReferencesTool,
+  brandPoliceTool,
   lsTool,
   catTool,
   grepTool,

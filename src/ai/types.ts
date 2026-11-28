@@ -8,6 +8,8 @@ export interface LlmPart {
 }
 
 export interface LlmRequest {
+  /** Stable name for the call, e.g. "onboarding.identity" (fixtures, logs). */
+  task?: string;
   tier: ModelTier;
   system?: string;
   /** A plain prompt or multimodal parts. */

@@ -40,7 +40,7 @@ describe("MCP brand tools (Arbio fixture)", () => {
   it("exposes every brand tool and tells agents to read the Brand and call brand_police", async () => {
     const names = (await client.listTools()).tools.map((t) => t.name);
     expect(names).toEqual(
-      expect.arrayContaining(["ls", "cat", "grep", "search", "get_brand", "get_skill", "get_direction", "get_references"]),
+      expect.arrayContaining(["ls", "cat", "grep", "search", "get_brand", "get_skill", "get_direction", "get_references", "brand_police"]),
     );
     const instructions = client.getInstructions() ?? "";
     expect(instructions).toMatch(/get_brand/);

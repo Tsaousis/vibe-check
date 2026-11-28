@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import type { Proposal } from "@/domain";
+import type { FileVersion, Proposal } from "@/domain";
 import { getLlm, getResearch, type Llm, type Research } from "@/ai";
 import { getBrandStore, type BrandStore } from "@/brand-store";
+import { applyRuleEditsToChanges, proposeChange } from "./propose";
 import type { BrandService } from "./types";
 
 export type * from "./types";
@@ -10,6 +11,11 @@ export interface BrandServiceDeps {
   store: BrandStore;
   llm: Llm;
   research: Research;
+  /**
+   * Optional hook invoked immediately after a Proposal's File Versions are written.
+   * Returns the paths of regenerated Skills (wired by the Skill writer ticket, VIB-17).
+   */
+  onAccept?: (proposal: Proposal, written: FileVersion[]) => Promise<string[]>;
 }
 
 export class NotImplementedError extends Error {
@@ -25,7 +31,7 @@ export class NotImplementedError extends Error {
  * replace the stub here with an import so parallel work doesn't conflict.
  */
 export function createBrandService(deps: BrandServiceDeps): BrandService {
-  const { store } = deps;
+  const { store, onAccept } = deps;
 
   return {
     // eslint-disable-next-line require-yield
@@ -37,8 +43,8 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       throw new NotImplementedError("answerConflict", "onboarding agent ticket");
     },
 
-    async propose() {
-      throw new NotImplementedError("propose", "Curator ticket");
+    async propose(brand, trigger, input) {
+      return proposeChange(store, brand, trigger, input);
     },
 
     /** Applies a pending Proposal: writes one Version per change and records the decision. */
@@ -46,8 +52,15 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       const pending = await store.getProposal(brand, proposalId);
       if (!pending) throw new Error(`Proposal ${proposalId} not found`);
       if (pending.status !== "pending") throw new Error(`Proposal ${proposalId} is already ${pending.status}`);
-      const proposal: Proposal = { ...pending, ...opts.edits };
-      const written = [];
+
+      const edits = opts.edits ? { ...opts.edits } : undefined;
+      if (edits?.rules && !edits.changes) {
+        edits.changes = applyRuleEditsToChanges(pending, edits.rules);
+      }
+
+      const proposal: Proposal = { ...pending, ...edits };
+      const decidedBy = opts.decidedBy ?? "human";
+      const written: FileVersion[] = [];
       for (const change of proposal.changes) {
         written.push(
           await store.writeFile({
@@ -55,31 +68,38 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
             path: change.path,
             content: change.content,
             source: `proposal:${proposalId}`,
-            author: opts.decidedBy ?? "human",
+            author: decidedBy,
           }),
         );
       }
-      // TODO(Skill writer ticket): regenerate proposal.affectedSkills here.
-      const regeneratedSkills: string[] = [];
+
+      // Hook for Skill writer (VIB-17): regenerate proposal.affectedSkills after Versions land.
+      const regeneratedSkills = onAccept ? await onAccept(proposal, written) : [];
       await store.appendProposalEvent({
         proposalId,
         brand,
         status: "accepted",
-        payload: { decidedBy: opts.decidedBy ?? "human", proposal: opts.edits ?? {}, regeneratedSkills },
+        payload: { decidedBy, proposal: edits ?? {}, regeneratedSkills },
       });
-      return { proposal: { ...proposal, status: "accepted" }, written, regeneratedSkills };
+      return {
+        proposal: { ...proposal, status: "accepted", decidedBy, decidedAt: new Date().toISOString() },
+        written,
+        regeneratedSkills,
+      };
     },
 
     async reject(brand, proposalId, opts = {}) {
       const pending = await store.getProposal(brand, proposalId);
       if (!pending) throw new Error(`Proposal ${proposalId} not found`);
+      if (pending.status !== "pending") throw new Error(`Proposal ${proposalId} is already ${pending.status}`);
+      const decidedBy = opts.decidedBy ?? "human";
       await store.appendProposalEvent({
         proposalId,
         brand,
         status: "rejected",
-        payload: { decidedBy: opts.decidedBy ?? "human", reason: opts.reason ?? "" },
+        payload: { decidedBy, reason: opts.reason ?? "" },
       });
-      return { ...pending, status: "rejected" };
+      return { ...pending, status: "rejected", decidedBy, decidedAt: new Date().toISOString() };
     },
 
     async police() {

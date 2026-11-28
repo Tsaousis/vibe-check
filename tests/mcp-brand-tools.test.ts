@@ -2,7 +2,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { seedFixtureBrand } from "@/lib/seed";
-import { startMcpHttpServer, testStore } from "./helpers";
+import { startMcpHttpServer, testService, testStore } from "./helpers";
 
 const store = testStore();
 const CLIENT = `vib9-${Date.now().toString(36)}`;
@@ -40,7 +40,17 @@ describe("MCP brand tools (Arbio fixture)", () => {
   it("exposes every brand tool and tells agents to read the Brand and call brand_police", async () => {
     const names = (await client.listTools()).tools.map((t) => t.name);
     expect(names).toEqual(
-      expect.arrayContaining(["ls", "cat", "grep", "search", "get_brand", "get_skill", "get_direction", "get_references"]),
+      expect.arrayContaining([
+        "ls",
+        "cat",
+        "grep",
+        "search",
+        "get_brand",
+        "get_skill",
+        "get_direction",
+        "get_references",
+        "propose_change",
+      ]),
     );
     const instructions = client.getInstructions() ?? "";
     expect(instructions).toMatch(/get_brand/);
@@ -128,5 +138,41 @@ describe("MCP brand tools (Arbio fixture)", () => {
       expect(Number.isNaN(Date.parse(ev.ts))).toBe(false);
     }
     expect((await eventsFor("get_skill"))[0].resultSummary).toBe("skills/arbio-tiktok/SKILL.md v1");
+  });
+
+  it("propose_change creates a pending Proposal without editing the File; accepting updates MCP cat", async () => {
+    const beforeCat = (await call("cat", { path: "voice/tone.md" })).out;
+    expect(beforeCat).not.toContain("Never mention competitor hotels");
+
+    const { res, out } = await call("propose_change", {
+      path: "voice/tone.md",
+      change: "Never mention competitor hotels by name.",
+      reason: "Keep focus on Arbio's own hospitality",
+      source: "human:Head of Brand",
+    });
+    expect(res.isError).toBeFalsy();
+    expect(out).toMatch(/status: pending/);
+
+    const idMatch = out.match(/Proposal ([0-9a-f-]+) created/i);
+    expect(idMatch).toBeTruthy();
+    const proposalId = idMatch![1];
+
+    // Still unchanged over MCP cat until a human approves.
+    expect((await call("cat", { path: "voice/tone.md" })).out).toBe(beforeCat);
+
+    const pending = await store.getProposal("arbio", proposalId);
+    expect(pending?.status).toBe("pending");
+    expect(pending?.trigger).toBe("client_agent");
+
+    // Approving writes a new Version immediately visible over MCP cat.
+    const service = testService(store);
+    await service.accept("arbio", proposalId, { decidedBy: "Head of Brand" });
+    const afterCat = (await call("cat", { path: "voice/tone.md" })).out;
+    expect(afterCat).toContain("Never mention competitor hotels by name.");
+
+    // Retrieval log recorded the propose_change call.
+    const logged = await eventsFor("propose_change");
+    expect(logged.length).toBeGreaterThanOrEqual(1);
+    expect(logged[0].resultSummary).toContain(proposalId);
   });
 });

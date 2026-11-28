@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { inject } from "vitest";
 import type { OnboardEvent } from "@/brand-service/types";
 import { parseRules } from "@/domain";
-import { assetPathFor, cleanExtraction, renderBrandbookFiles, stripJsonFences } from "@/brand-service/import-brandbook";
+import { assetPathFor, cleanExtraction, importBrandbook, renderBrandbookFiles, stripJsonFences } from "@/brand-service/import-brandbook";
 import { brandbookPdfConnector } from "@/connectors/brandbook-pdf";
 import { createBrandStore } from "@/brand-store";
 import { DEMO_BRANDS, resetDemo } from "@/lib/demo-reset";
@@ -155,5 +155,22 @@ describe("brand-book rendering", () => {
     const pages = [{ brand: "b", kind: "brandbook" as const, url: "https://b.example/colors", fetched_at: "", text: "Ink is #fff on dark.", assets: [] }];
     const clean = cleanExtraction({ ...x, colors: [{ ...x.colors[0], hex: "#fff" }, { name: "Made up", hex: "#ABC", role: "r", page }] }, pages, [page]);
     expect(clean.colors.map((c) => c.hex)).toEqual(["#FFF", undefined]);
+  });
+});
+
+describe("brand-book image checks", () => {
+  it("skips an image URL whose response is not the image type its extension promises", async () => {
+    const brand = uniqueBrand("bb");
+    const http = async (url: string) =>
+      url === "https://b.example/"
+        ? { url, status: 200, contentType: "text/html", body: Buffer.from('<html><title>B</title><body><p>Ink is #fff.</p><img src="/logo.svg" alt="logo"></body></html>') }
+        : url === "https://b.example/logo.svg"
+          ? { url, status: 200, contentType: "application/json", body: Buffer.from('{"secret":true}') }
+          : { url, status: 404, contentType: "text/plain", body: Buffer.alloc(0) };
+    const llm = { generate: async () => '```json\n{"name":"B","summary":"s","oneLine":{"text":"","page":""},"colors":[],"typefaces":[],"rules":[]}\n```' };
+    const events = await drain(importBrandbook({ store, llm: llm as never, http }, brand, { url: "https://b.example/" }));
+    expect(events.filter((e) => e.type === "error").map((e) => (e as { message: string }).message)).toEqual([expect.stringMatching(/served as application\/json, expected image\/svg\+xml/)]);
+    expect(await store.listAssets(brand)).toEqual([]);
+    expect(events.at(-1)).toMatchObject({ type: "done" });
   });
 });

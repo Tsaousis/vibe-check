@@ -112,13 +112,20 @@ export async function decideEdit(
   decidedBy: string,
 ): Promise<SlackReply> {
   const fallbackPath = original.rules[0]?.path ?? original.changes[0]?.path;
-  const rules: Rule[] = texts
-    .map((t, i) => ({ text: t.trim(), path: original.rules[i]?.path ?? fallbackPath, sources: [original.source] }))
-    .filter((r) => r.text);
+  const originalReplaces = (original.context?.replaces ?? {}) as Record<string, string>;
+  const replaces: Record<string, string> = {};
+  const rules: Rule[] = [];
+  texts.forEach((t, i) => {
+    const text = t.trim();
+    if (!text) return;
+    const replaced = original.rules[i] && originalReplaces[original.rules[i].text];
+    if (replaced) replaces[text] = replaced;
+    rules.push({ text, path: original.rules[i]?.path ?? fallbackPath, sources: [original.source] });
+  });
   if (rules.length === 0) return decideNo(service, brand, original.id, decidedBy);
   const { proposal, written, regeneratedSkills } = await service.accept(brand, original.id, {
     decidedBy,
-    edits: { rules, summary: `${original.summary} (edited by ${decidedBy})` },
+    edits: { rules, summary: `${original.summary} (edited by ${decidedBy})`, replaces },
   });
   return decidedBlocks(proposal, liveText(proposal, written.filter((v) => regeneratedSkills.includes(v.path))));
 }

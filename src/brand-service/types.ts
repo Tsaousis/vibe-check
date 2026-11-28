@@ -86,7 +86,7 @@ export interface BrandService {
   answerConflict(brand: BrandId, answer: ConflictAnswer): Promise<FileVersion[]>;
   /** Runs the Curator; resolves to null when the input states no taste (small talk). */
   propose(brand: BrandId, trigger: ProposalTrigger, input: ProposeInput): Promise<Proposal | null>;
-  accept(brand: BrandId, proposalId: string, opts?: { edits?: Partial<Pick<Proposal, "changes" | "rules" | "summary">>; decidedBy?: string }): Promise<AcceptResult>;
+  accept(brand: BrandId, proposalId: string, opts?: { edits?: Partial<Pick<Proposal, "changes" | "rules" | "summary">> & { replaces?: Record<string, string> }; decidedBy?: string }): Promise<AcceptResult>;
   reject(brand: BrandId, proposalId: string, opts?: { decidedBy?: string; reason?: string }): Promise<Proposal>;
   police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string }): Promise<PoliceResult>;
   scoutReferences(brand: BrandId, opts?: { category?: string; k?: number }): Promise<ScoutedReference[]>;

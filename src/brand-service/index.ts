@@ -65,9 +65,14 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       const pending = await store.getProposal(brand, proposalId);
       if (!pending) throw new Error(`Proposal ${proposalId} not found`);
       if (pending.status !== "pending") throw new Error(`Proposal ${proposalId} is already ${pending.status}`);
-      const edits = opts.edits?.rules && !opts.edits.changes
-        ? { ...opts.edits, changes: await buildChanges(store, brand, opts.edits.rules.map((r) => ({ ...r, path: r.path ?? pending.changes[0]?.path }))) }
-        : opts.edits;
+      const { replaces: editedReplaces, ...rest } = opts.edits ?? {};
+      const replaces = editedReplaces ?? (pending.context?.replaces as Record<string, string> | undefined) ?? {};
+      const context = editedReplaces ? { context: { ...pending.context, replaces } } : {};
+      const edits = !opts.edits
+        ? undefined
+        : rest.rules && !rest.changes
+          ? { ...rest, ...context, changes: await buildChanges(store, brand, rest.rules.map((r) => ({ ...r, path: r.path ?? pending.changes[0]?.path })), replaces) }
+          : { ...rest, ...context };
       const proposal: Proposal = { ...pending, ...edits };
       const written = [];
       for (const change of proposal.changes) {

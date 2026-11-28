@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { BrandStore } from "@/brand-store";
 
-const FIXTURES_DIR = path.resolve(process.cwd(), "fixtures/brands");
+export const FIXTURES_DIR = path.resolve(process.cwd(), "fixtures/brands");
 
 async function walk(dir: string): Promise<string[]> {
   let entries;
@@ -41,9 +41,11 @@ export async function seedFixtureBrand(store: BrandStore, brand: string): Promis
     written.push(rel);
   }
   const assets: string[] = [];
+  // Optional assets.json maps "assets/<path>" to the Asset's original URL.
+  const origins: Record<string, string> = await readFile(path.join(base, "assets.json"), "utf8").then(JSON.parse, () => ({}));
   for (const full of await walk(path.join(base, "assets"))) {
     const rel = "assets/" + path.relative(path.join(base, "assets"), full).split(path.sep).join("/");
-    await store.writeAsset(brand, rel, await readFile(full), { originalUrl: `fixture:${brand}/${rel}` });
+    await store.writeAsset(brand, rel, await readFile(full), { originalUrl: origins[rel] ?? `fixture:${brand}/${rel}` });
     assets.push(rel);
   }
   return { written, assets };

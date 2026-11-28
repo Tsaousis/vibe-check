@@ -16,7 +16,9 @@
     "tunnel": "bash scripts/tunnel.sh",
     "mcp:smoke": "tsx scripts/mcp-smoke.ts",
     "events": "tsx scripts/events.ts",
-    "slack": "tsx scripts/slack.ts"
+    "slack": "tsx scripts/slack.ts",
+    "import:brandbook": "tsx scripts/import-brandbook.ts",
+    "demo:reset": "tsx scripts/demo-reset.ts"
   },
   "dependencies": {
     "@clickhouse/client": "^1.25.0",
@@ -25,6 +27,7 @@
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "unpdf": "^2.2.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

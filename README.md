@@ -11,7 +11,7 @@ npm install
 cp .env.example .env          # fill in keys you have; ClickHouse defaults match docker-compose
 npm run db:up                 # local ClickHouse on :8123 (user default / password vibe)
 npm run migrate               # creates the database and tables
-npm run seed                  # loads fixture Brand homes (Arbio) from fixtures/brands/
+npm run seed                  # loads fixture Brand homes (telli, Arbio) from fixtures/brands/
 npm run dev                   # http://localhost:3000
 ```
 
@@ -52,6 +52,8 @@ Code: `src/agents/curator.ts` (Gemini prompt + validation), `src/brand-service/p
 | `npm run slack` | Slack Curator bot (Socket Mode); needs `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`, `GEMINI_API_KEY` |
 | `npm run seed [brand...]` | Seeds fixture Brand homes; idempotent (new Version only on change) |
 | `npm run figma -- <brand> <figma-file-url>` | Imports a Figma library (colour/text styles, variables, logo frames) into the Brand's identity Files and Assets. `--record <name>` saves the API responses as a fixture, `--replay <name>` uses one instead of the API |
+| `npm run demo:reset` | Restores the exact demo state offline: drops the database and Assets, re-seeds telli + Arbio only (Qontext absent, to onboard live) |
+| `npm run import:brandbook -- <brand> <url\|file.pdf>... [--snapshot]` | Imports a brand book (guidelines site and/or PDF) into high-Confidence Files tagged `[src: brandbook:<page>]`; `--snapshot` writes the Brand home to `fixtures/brands/<brand>/` |
 | `npm test` | Seam tests against a throwaway ClickHouse database (created and dropped per run) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run tunnel [-- port]` | cloudflared quick tunnel to the app; prints per-Brand MCP URLs for Claude Desktop / Claude Code |
@@ -80,7 +82,9 @@ src/
                    /api/brands/[brand]/assets/... (Assets).
   lib/             env, ClickHouse client, migrate, seed.
 db/migrations/     ClickHouse SQL, applied in order by `npm run migrate`.
-fixtures/brands/   Hand-written Brand homes: <brand>/files/**.md and <brand>/assets/**.
+fixtures/brands/   Demo Brand homes: <brand>/files/**.md, <brand>/assets/** and assets.json (original Asset URLs).
+                   telli is imported from brand.telli.com; Arbio is curated from arbio.com.
+fixtures/brandbooks/ Public brand-book PDFs used as fixtures (Make's brand guidelines).
 tests/             Seam tests (brand-store, brand-service, MCP over HTTP).
 ```
 

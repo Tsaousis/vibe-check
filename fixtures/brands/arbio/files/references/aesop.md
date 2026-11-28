@@ -17,4 +17,4 @@ Skincare brand known for quiet, literary copy and slow, considered store films.
 
 ## Avoid
 
-- Aesop's dark, moody interiors; Arbio's backgrounds stay light. [src: human:Head of Brand]
+- Aesop's literary long copy; Arbio stays short, in paired sentences. [src: web:https://arbio.com/en]

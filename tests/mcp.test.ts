@@ -43,7 +43,7 @@ describe("MCP endpoint", () => {
 
   it("cat reads a File, and missing Files are errors", async () => {
     const colors = textOf(await client.callTool({ name: "cat", arguments: { path: "identity/colors.md" } }));
-    expect(colors).toContain("#1F3D36");
+    expect(colors).toContain("#DDF299");
     const missing = await client.callTool({ name: "cat", arguments: { path: "nope.md" } });
     expect(missing.isError).toBe(true);
   });

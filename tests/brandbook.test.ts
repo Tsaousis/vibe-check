@@ -1,0 +1,113 @@
+import { readFile } from "node:fs/promises";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { inject } from "vitest";
+import type { OnboardEvent } from "@/brand-service/types";
+import { parseRules } from "@/domain";
+import { brandbookPdfConnector } from "@/connectors/brandbook-pdf";
+import { createBrandStore } from "@/brand-store";
+import { DEMO_BRANDS, resetDemo } from "@/lib/demo-reset";
+import { testService, testStore, uniqueBrand } from "./helpers";
+
+const store = testStore();
+const service = testService(store);
+afterAll(() => store.close());
+
+const PDF = path.resolve("fixtures/brandbooks/make-brand-guidelines.pdf");
+
+async function drain(events: AsyncIterable<OnboardEvent>): Promise<OnboardEvent[]> {
+  const out: OnboardEvent[] = [];
+  for await (const e of events) out.push(e);
+  return out;
+}
+
+function brandbookRulesOk(content: string, file: string) {
+  const rules = parseRules(content, file);
+  expect(rules.length).toBeGreaterThan(0);
+  for (const r of rules) expect(r.sources.map((s) => s.kind)).toContain("brandbook");
+}
+
+describe("brand-book import", () => {
+  it("importing brand.telli.com yields identity and voice Files tagged with brandbook Sources", async () => {
+    const brand = uniqueBrand("telli");
+    const events = await drain(service.importBrandbook(brand, { url: "https://brand.telli.com" }));
+    expect(events.filter((e) => e.type === "error")).toEqual([]);
+    const paths = (await store.listFiles(brand)).map((f) => f.path);
+    expect(paths).toEqual(expect.arrayContaining(["README.md", "identity/colors.md", "identity/typography.md", "identity/logo.md", "voice/tone.md", "voice/values.md"]));
+
+    const colors = (await store.readFile(brand, "identity/colors.md"))!;
+    expect(colors.frontmatter.confidence).toBe("high");
+    expect(colors.content).toContain("| Hero blue | #004FE1 |");
+    expect(colors.content).toContain("[src: brandbook:brand.telli.com/colors]");
+    const typography = (await store.readFile(brand, "identity/typography.md"))!.content;
+    expect(typography).toMatch(/Diatype/);
+    expect(typography).toMatch(/Tiempos/);
+    for (const p of ["identity/colors.md", "identity/logo.md", "voice/tone.md"]) brandbookRulesOk((await store.readFile(brand, p))!.content, p);
+
+    const assets = await store.listAssets(brand);
+    expect(assets.map((a) => a.path)).toContain("assets/logo/telli-logo-dark.svg");
+    expect(assets.find((a) => a.path === "assets/logo/telli-logo-dark.svg")?.originalUrl).toMatch(/^https:\/\/brand\.telli\.com\//);
+
+    const again = await drain(service.importBrandbook(brand, { url: "https://brand.telli.com" }));
+    expect(again.at(-1)).toEqual({ type: "done", brand, files: [] });
+  });
+
+  it("uploading a brand PDF produces one RawSource per page and Files", async () => {
+    const data = new Uint8Array(await readFile(PDF));
+    const sources = await brandbookPdfConnector.fetch(
+      { brand: "make", target: "make-brand-guidelines.pdf", options: { data, name: "make-brand-guidelines.pdf" } },
+      () => {},
+    );
+    expect(sources).toHaveLength(11);
+    expect(sources.every((s) => s.kind === "pdf")).toBe(true);
+    expect(sources[2].url).toBe("make-brand-guidelines.pdf#p3");
+    expect(sources[2].text).toMatch(/clear ?space/i);
+
+    const brand = uniqueBrand("make");
+    const events = await drain(service.importBrandbook(brand, { pdf: PDF }));
+    expect(events.filter((e) => e.type === "error")).toEqual([]);
+    const logo = (await store.readFile(brand, "identity/logo.md"))!;
+    expect(logo.frontmatter.confidence).toBe("high");
+    expect(logo.content).toMatch(/\[src: brandbook:make-brand-guidelines\.pdf#p\d+\]/);
+    brandbookRulesOk(logo.content, "identity/logo.md");
+    expect((await store.listAssets(brand)).map((a) => a.path)).toContain("assets/brandbook/make-brand-guidelines.pdf");
+  });
+});
+
+describe("demo reset", () => {
+  it("restores exactly telli + Arbio, Qontext absent, no alcohol or faces Rule for Arbio", async () => {
+    const database = `${inject("clickhouseDatabase")}_reset`;
+    const assetsDir = mkdtempSync(path.join(tmpdir(), "vibe-reset-"));
+    const dirty = createBrandStore({ clickhouse: { database }, assetsDir });
+    await resetDemo({ clickhouse: { database }, assetsDir });
+    await dirty.writeFile({ brand: "qontext", path: "README.md", content: "live", source: "t", author: "a" });
+    await dirty.writeFile({ brand: "arbio", path: "voice/tone.md", content: "- No faces, no alcohol. [src: slack:#brand]", source: "t", author: "a" });
+    await dirty.close();
+
+    const result = await resetDemo({ clickhouse: { database }, assetsDir });
+    expect(result.map((r) => r.brand)).toEqual([...DEMO_BRANDS]);
+    const reset = createBrandStore({ clickhouse: { database }, assetsDir });
+    try {
+      expect((await reset.listBrands()).sort()).toEqual(["arbio", "telli"]);
+      const ruleFiles = (await reset.listFiles("arbio")).filter((f) => !f.path.startsWith("exemplary/"));
+      const tasteRules = [];
+      for (const f of ruleFiles) {
+        const file = (await reset.readFile("arbio", f.path))!;
+        tasteRules.push(...parseRules(file.content, f.path).filter((r) => /alcohol|\bfaces?\b/i.test(r.text)));
+      }
+      expect(tasteRules).toEqual([]);
+      const refs = (await reset.listFiles("arbio", { prefix: "references/" })).map((f) => f.path);
+      expect(refs).toEqual(expect.arrayContaining(["references/airbnb.md", "references/citizenm.md", "references/hygge.md"]));
+      expect((await reset.readFile("arbio", "voice/tone.md"))!.version).toBe(1);
+      expect((await reset.readFile("telli", "identity/colors.md"))!.content).toContain("#004FE1");
+      expect((await reset.readAsset("telli", "assets/logo/telli-logo-dark.svg"))?.meta.originalUrl).toMatch(/^https:\/\/brand\.telli\.com\//);
+    } finally {
+      await reset.close();
+      const { dropDatabase } = await import("@/lib/migrate");
+      const { clickhouseConfig } = await import("@/lib/env");
+      await dropDatabase(clickhouseConfig({ database }));
+    }
+  });
+});

@@ -8,8 +8,11 @@ const MIGRATIONS_DIR = path.resolve(process.cwd(), "db/migrations");
 /** Creates the database if needed and applies every db/migrations/*.sql not applied yet. */
 export async function migrate(cfg: ClickHouseConfig = clickhouseConfig()): Promise<string[]> {
   const root = createClickHouse({ ...cfg, database: "default" });
-  await root.command({ query: `CREATE DATABASE IF NOT EXISTS ${quoteIdent(cfg.database)}` });
-  await root.close();
+  try {
+    await root.command({ query: `CREATE DATABASE IF NOT EXISTS ${quoteIdent(cfg.database)}` });
+  } finally {
+    await root.close();
+  }
 
   const ch = createClickHouse(cfg);
   try {
@@ -38,8 +41,11 @@ export async function migrate(cfg: ClickHouseConfig = clickhouseConfig()): Promi
 
 export async function dropDatabase(cfg: ClickHouseConfig): Promise<void> {
   const root = createClickHouse({ ...cfg, database: "default" });
-  await root.command({ query: `DROP DATABASE IF EXISTS ${quoteIdent(cfg.database)}` });
-  await root.close();
+  try {
+    await root.command({ query: `DROP DATABASE IF EXISTS ${quoteIdent(cfg.database)}` });
+  } finally {
+    await root.close();
+  }
 }
 
 function splitStatements(sql: string): string[] {

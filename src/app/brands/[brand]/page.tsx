@@ -1,86 +1,84 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBrandStore } from "@/brand-store";
-import { FileTree } from "@/components/file-tree";
+import { FileViewer } from "@/components/brand-home/file-viewer";
+import { FileTree, McpUrlFooter } from "@/components/file-tree";
 import { appBaseUrl } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
+const MAX_UINT32 = 4_294_967_295;
+
 type Props = {
   params: Promise<{ brand: string }>;
-  searchParams: Promise<{ path?: string; version?: string }>;
+  searchParams: Promise<{ path?: string; version?: string; view?: string }>;
 };
 
-/** Context view: the Brand file tree and the raw File ("view as agent"). */
+/** Context view: the Brand home File tree, visual File rendering, and "View as agent". */
 export default async function ContextView({ params, searchParams }: Props) {
   const { brand } = await params;
-  const { path, version } = await searchParams;
+  const { path, version, view } = await searchParams;
   const store = getBrandStore();
-  const files = await store.listFiles(brand);
+  const files = await store.listFiles(brand).catch(() => []);
   if (files.length === 0) notFound();
 
   const selected = path ?? (files.find((f) => f.path === "README.md") ?? files[0]).path;
-  const file = await store.readFile(brand, selected, version ? Number(version) : undefined);
-  const history = file ? await store.fileHistory(brand, selected) : [];
+  const parsedVersion = version ? Number(version) : NaN;
+  const validVersion =
+    Number.isInteger(parsedVersion) && parsedVersion >= 1 && parsedVersion <= MAX_UINT32 ? parsedVersion : undefined;
+
+  // An invalid path (e.g. containing "..") is shown as "File not found" instead of a 500.
+  const [file, history, brandAssets] = await Promise.all([
+    store.readFile(brand, selected, validVersion).catch(() => null),
+    store.fileHistory(brand, selected).catch(() => []),
+    store.listAssets(brand),
+  ]);
+
   const mcpUrl = `${appBaseUrl()}/api/mcp/${brand}`;
+  const availablePaths = files.map((f) => f.path);
+  const initialView = view === "agent" ? "agent" : "visual";
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="w-72 shrink-0 border-r border-neutral-100 p-4">
-        <Link href="/" className="text-sm text-neutral-400 hover:text-neutral-900">
-          ← Brands
-        </Link>
-        <h1 className="mt-3 text-2xl font-semibold">{brand}</h1>
-        <p className="mt-1 text-xs uppercase tracking-wider text-neutral-400">Context</p>
-        <nav className="mt-6">
+    <div className="flex min-h-[calc(100vh-3.5rem)] flex-1 flex-col md:flex-row">
+      {/* Left sidebar: Brand home File tree + compact copyable MCP URL */}
+      <aside className="flex w-full shrink-0 flex-col border-b border-neutral-200 bg-white md:sticky md:top-14 md:h-[calc(100vh-3.5rem)] md:w-64 md:border-r md:border-b-0 lg:w-72">
+        <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-3">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+            Brand home
+          </span>
+          <span className="font-mono text-[11px] text-neutral-400">
+            {files.length} {files.length === 1 ? "File" : "Files"}
+          </span>
+        </div>
+
+        <nav aria-label="Brand home File tree" className="flex-1 overflow-y-auto px-2.5 py-3">
           <FileTree brand={brand} files={files} selected={selected} />
         </nav>
-        <div className="mt-8 rounded-lg bg-neutral-50 p-3 text-xs">
-          <div className="font-medium text-neutral-500">MCP URL</div>
-          <code className="mt-1 block break-all">{mcpUrl}</code>
-          <Link
-            href={`/brands/${brand}/clients`}
-            className="mt-2.5 inline-block font-medium text-neutral-900 hover:underline"
-          >
-            Clients &amp; Retrieval log →
-          </Link>
+
+        <div className="border-t border-neutral-200 p-3">
+          <McpUrlFooter mcpUrl={mcpUrl} />
         </div>
       </aside>
-      <main className="min-w-0 flex-1 p-8">
+
+      {/* Main File viewer */}
+      <main className="min-w-0 flex-1 bg-white">
         {file ? (
-          <>
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 className="font-mono text-lg">{file.path}</h2>
-              <div className="text-sm text-neutral-500">
-                Version {file.version} · {file.author} · {new Date(file.ts).toLocaleString()}
-              </div>
-            </div>
-            <pre className="mt-6 overflow-x-auto whitespace-pre-wrap rounded-xl bg-neutral-50 p-6 font-mono text-sm leading-relaxed">
-              {file.content}
-            </pre>
-            {history.length > 1 && (
-              <div className="mt-8">
-                <h3 className="text-xs uppercase tracking-wider text-neutral-400">Version history</h3>
-                <ul className="mt-2 text-sm">
-                  {history.map((v) => (
-                    <li key={v.version}>
-                      <Link
-                        href={`/brands/${brand}?path=${encodeURIComponent(v.path)}&version=${v.version}`}
-                        className="hover:underline"
-                      >
-                        v{v.version}
-                      </Link>{" "}
-                      <span className="text-neutral-500">
-                        {v.deleted ? "deleted" : v.source} · {v.author} · {new Date(v.ts).toLocaleString()}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </>
+          <FileViewer
+            key={`${file.path}@${file.version}`}
+            brand={brand}
+            file={file}
+            history={history}
+            availablePaths={availablePaths}
+            brandAssets={brandAssets}
+            initialView={initialView}
+          />
         ) : (
-          <p className="text-neutral-500">No such File: {selected}</p>
+          <div className="mx-auto max-w-3xl px-8 py-16">
+            <h1 className="text-xl font-semibold text-neutral-950">File not found</h1>
+            <p className="mt-2 text-sm text-neutral-500">
+              No File exists at <code className="font-mono text-neutral-800">{selected}</code> in the{" "}
+              <span className="font-medium text-neutral-900">{brand}</span> Brand home.
+            </p>
+          </div>
         )}
       </main>
     </div>

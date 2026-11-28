@@ -13,6 +13,7 @@ import {
   type WriteFileInput,
 } from "@/domain";
 import { DiskAssets } from "./assets";
+import { compileGrepPattern } from "./grep-pattern";
 import { assertBrandId, normalizePath, normalizePrefix } from "./paths";
 import type { BrandStore } from "./types";
 
@@ -169,12 +170,7 @@ export class ClickHouseBrandStore implements BrandStore {
   }
 
   async grep(brand: string, pattern: string, opts: { ignoreCase?: boolean; prefix?: string; limit?: number } = {}): Promise<GrepMatch[]> {
-    let re: RegExp;
-    try {
-      re = new RegExp(pattern, opts.ignoreCase ? "i" : "");
-    } catch {
-      re = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), opts.ignoreCase ? "i" : "");
-    }
+    const re = compileGrepPattern(pattern, opts.ignoreCase);
     const limit = opts.limit ?? 200;
     const out: GrepMatch[] = [];
     for (const f of await this.currentFiles(brand, opts.prefix)) {

@@ -7,15 +7,11 @@ import { SourceChips } from "./source-chips";
 
 interface ConflictBannerProps {
   brand: string;
-  filePath: string;
   conflicts: BrandConflict[];
 }
 
-export function ConflictBanner({ brand, filePath, conflicts }: ConflictBannerProps) {
+export function ConflictBanner({ brand, conflicts }: ConflictBannerProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [selectedOption, setSelectedOption] = useState<Record<string, string>>({});
-  const [customNote, setCustomNote] = useState<Record<string, string>>({});
-  const [queuedIds, setQueuedIds] = useState<Record<string, string>>({});
 
   if (conflicts.length === 0) return null;
 
@@ -41,9 +37,6 @@ export function ConflictBanner({ brand, filePath, conflicts }: ConflictBannerPro
       <div className="space-y-2.5">
         {conflicts.map((conflict) => {
           const isOpen = activeId === conflict.id;
-          const queuedResolution = queuedIds[conflict.id];
-          const chosen = selectedOption[conflict.id] ?? conflict.options[0] ?? "";
-          const note = customNote[conflict.id] ?? "";
 
           return (
             <div
@@ -57,11 +50,6 @@ export function ConflictBanner({ brand, filePath, conflicts }: ConflictBannerPro
                       Conflict
                     </span>
                     <span className="text-sm font-semibold text-neutral-900">{conflict.title}</span>
-                    {queuedResolution && (
-                      <span className="rounded-full bg-neutral-900 px-2 py-0.5 text-[11px] font-medium text-white">
-                        Drafted for Change reviews
-                      </span>
-                    )}
                   </div>
                   <p className="text-sm leading-relaxed text-neutral-700">{conflict.description}</p>
                   {conflict.sources.length > 0 && (
@@ -87,76 +75,29 @@ export function ConflictBanner({ brand, filePath, conflicts }: ConflictBannerPro
               {isOpen && (
                 <div className="mt-4 rounded-lg border border-neutral-200 bg-white p-4">
                   <p className="text-xs font-medium text-neutral-900">
-                    Choose which Source should become the canonical Rule
+                    Competing positions
                   </p>
-                  <p className="mt-1 text-xs text-neutral-500">
-                    Rule changes never auto-apply silently. Your decision is routed through Change reviews as a Proposal.
+                  <ul className="mt-3 space-y-2">
+                    {conflict.options.map((opt) => (
+                      <li
+                        key={opt}
+                        className="rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-700"
+                      >
+                        {opt}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-xs text-neutral-500">
+                    Rule changes never auto-apply silently. Settling this Conflict goes through Change reviews as a
+                    Proposal that a human approves.
                   </p>
 
-                  <div className="mt-3 space-y-2">
-                    {conflict.options.map((opt) => {
-                      const active = chosen === opt;
-                      return (
-                        <label
-                          key={opt}
-                          className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition-colors ${
-                            active
-                              ? "border-neutral-900 bg-neutral-50 text-neutral-900"
-                              : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400"
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name={`conflict-${conflict.id}`}
-                            value={opt}
-                            checked={active}
-                            onChange={() =>
-                              setSelectedOption((prev) => ({ ...prev, [conflict.id]: opt }))
-                            }
-                            className="mt-0.5 accent-neutral-900"
-                          />
-                          <span>{opt}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-
-                  <div className="mt-3">
-                    <label
-                      htmlFor={`conflict-note-${conflict.id}`}
-                      className="block text-[11px] font-medium uppercase tracking-wider text-neutral-500"
-                    >
-                      Optional note for Change review
-                    </label>
-                    <input
-                      id={`conflict-note-${conflict.id}`}
-                      type="text"
-                      value={note}
-                      onChange={(e) =>
-                        setCustomNote((prev) => ({ ...prev, [conflict.id]: e.target.value }))
-                      }
-                      placeholder="e.g. Confirm with Head of Brand and update TikTok Skill"
-                      className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setQueuedIds((prev) => ({ ...prev, [conflict.id]: note || chosen }));
-                        setActiveId(null);
-                      }}
-                      className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 transition-colors hover:border-neutral-900 hover:text-neutral-900"
-                    >
-                      Save draft choice
-                    </button>
-
+                  <div className="mt-4 flex justify-end border-t border-neutral-100 pt-3">
                     <Link
-                      href={`/brands/${encodeURIComponent(brand)}/reviews?file=${encodeURIComponent(filePath)}&resolution=${encodeURIComponent(note || chosen)}`}
+                      href={`/brands/${encodeURIComponent(brand)}/reviews`}
                       className="rounded-lg bg-neutral-900 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-neutral-700"
                     >
-                      Open in Change reviews →
+                      Open Change reviews →
                     </Link>
                   </div>
                 </div>

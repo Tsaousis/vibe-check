@@ -44,7 +44,6 @@ export function BrandShell({ brand, brands, children }: BrandShellProps) {
   }, [switcherOpen]);
 
   const basePath = `/brands/${encodeURIComponent(brand)}`;
-  const allBrands = brands.includes(brand) ? brands : [brand, ...brands];
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-neutral-900">
@@ -102,7 +101,7 @@ export function BrandShell({ brand, brands, children }: BrandShellProps) {
                     Brands
                   </div>
                   <ul className="max-h-64 overflow-y-auto py-1">
-                    {allBrands.map((b) => {
+                    {brands.map((b) => {
                       const active = b === brand;
                       return (
                         <li key={b}>

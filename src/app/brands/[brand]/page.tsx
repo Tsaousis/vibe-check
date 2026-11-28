@@ -6,6 +6,8 @@ import { appBaseUrl } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
+const MAX_UINT32 = 4_294_967_295;
+
 type Props = {
   params: Promise<{ brand: string }>;
   searchParams: Promise<{ path?: string; version?: string; view?: string }>;
@@ -16,16 +18,18 @@ export default async function ContextView({ params, searchParams }: Props) {
   const { brand } = await params;
   const { path, version, view } = await searchParams;
   const store = getBrandStore();
-  const files = await store.listFiles(brand);
+  const files = await store.listFiles(brand).catch(() => []);
   if (files.length === 0) notFound();
 
   const selected = path ?? (files.find((f) => f.path === "README.md") ?? files[0]).path;
-  const parsedVersion = version ? Number(version) : undefined;
-  const validVersion = parsedVersion && Number.isFinite(parsedVersion) ? parsedVersion : undefined;
+  const parsedVersion = version ? Number(version) : NaN;
+  const validVersion =
+    Number.isInteger(parsedVersion) && parsedVersion >= 1 && parsedVersion <= MAX_UINT32 ? parsedVersion : undefined;
 
+  // An invalid path (e.g. containing "..") is shown as "File not found" instead of a 500.
   const [file, history, brandAssets] = await Promise.all([
-    store.readFile(brand, selected, validVersion),
-    store.fileHistory(brand, selected),
+    store.readFile(brand, selected, validVersion).catch(() => null),
+    store.fileHistory(brand, selected).catch(() => []),
     store.listAssets(brand),
   ]);
 

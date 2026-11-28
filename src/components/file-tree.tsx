@@ -131,8 +131,7 @@ function TreeBranch({
           );
         }
 
-        const containsSelected = selected ? selected.startsWith(`${child.key}/`) : false;
-        const isCollapsed = collapsed.has(child.key) && !containsSelected;
+        const isCollapsed = collapsed.has(child.key);
 
         return (
           <li key={child.key} className="pt-0.5">
@@ -190,6 +189,15 @@ export function FileTree({
 }) {
   const root = useMemo(() => buildTree(files), [files]);
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  const [prevSelected, setPrevSelected] = useState(selected);
+
+  // Expand the folders that contain a newly selected File.
+  if (selected !== prevSelected) {
+    setPrevSelected(selected);
+    if (selected && [...collapsed].some((key) => selected.startsWith(`${key}/`))) {
+      setCollapsed(new Set([...collapsed].filter((key) => !selected.startsWith(`${key}/`))));
+    }
+  }
 
   const handleToggle = (key: string) => {
     setCollapsed((prev) => {

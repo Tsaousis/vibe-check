@@ -280,7 +280,7 @@ export function FileViewer({
 
           {/* Inline Conflicts */}
           {conflicts.length > 0 && (
-            <ConflictBanner brand={brand} filePath={file.path} conflicts={conflicts} />
+            <ConflictBanner brand={brand} conflicts={conflicts} />
           )}
 
           {/* File-specific Visual Renderer */}

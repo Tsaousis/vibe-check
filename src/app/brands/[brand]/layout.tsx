@@ -12,11 +12,13 @@ type Props = {
 
 export default async function BrandLayout({ params, children }: Props) {
   const { brand } = await params;
-  const brands = await getBrandStore().listBrands();
+  const store = getBrandStore();
+  const brands = await store.listBrands();
   if (!brands.includes(brand)) notFound();
+  const pending = await store.listProposals(brand, { status: "pending" });
 
   return (
-    <BrandShell brand={brand} brands={brands}>
+    <BrandShell brand={brand} brands={brands} pendingCount={pending.length}>
       {children}
     </BrandShell>
   );

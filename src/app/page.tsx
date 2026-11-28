@@ -14,12 +14,21 @@ export default async function Home() {
             The Brand home every AI agent reads before making anything public.
           </p>
         </div>
-        <Link
-          href="/onboarding"
-          className="mt-1 inline-flex items-center rounded-full bg-[#0071E3] px-6 py-3 text-[15px] font-medium tracking-[-0.01em] text-white shadow-[0_2px_12px_rgba(0,113,227,0.28)] transition-all duration-200 hover:bg-[#0077ED] active:scale-[0.98]"
-        >
-          Onboard a brand
-        </Link>
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          <Link
+            href="/wall"
+            className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-3 text-[15px] font-medium tracking-[-0.01em] text-white transition-opacity hover:opacity-85"
+          >
+            <span>Multi-brand wall</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+          <Link
+            href="/onboarding"
+            className="inline-flex items-center rounded-full bg-[#0071E3] px-6 py-3 text-[15px] font-medium tracking-[-0.01em] text-white shadow-[0_2px_12px_rgba(0,113,227,0.28)] transition-all duration-200 hover:bg-[#0077ED] active:scale-[0.98]"
+          >
+            Onboard a brand
+          </Link>
+        </div>
       </div>
       <h2 className="mt-14 text-sm font-medium uppercase tracking-wider text-neutral-400">Brands</h2>
       <ul className="mt-4 divide-y divide-neutral-100 border-y border-neutral-100">

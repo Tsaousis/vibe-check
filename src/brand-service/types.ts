@@ -74,7 +74,8 @@ export interface ScoutedReference {
 export interface BrandService {
   onboard(brand: BrandId, url: string, options?: OnboardOptions): AsyncIterable<OnboardEvent>;
   answerConflict(brand: BrandId, answer: ConflictAnswer): Promise<FileVersion[]>;
-  propose(brand: BrandId, trigger: ProposalTrigger, input: ProposeInput): Promise<Proposal>;
+  /** Runs the Curator; resolves to null when the input states no taste (small talk). */
+  propose(brand: BrandId, trigger: ProposalTrigger, input: ProposeInput): Promise<Proposal | null>;
   accept(brand: BrandId, proposalId: string, opts?: { edits?: Partial<Pick<Proposal, "changes" | "rules" | "summary">>; decidedBy?: string }): Promise<AcceptResult>;
   reject(brand: BrandId, proposalId: string, opts?: { decidedBy?: string; reason?: string }): Promise<Proposal>;
   police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string }): Promise<PoliceResult>;

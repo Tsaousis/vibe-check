@@ -143,6 +143,8 @@ export interface Proposal {
   /** Exemplary work that breaks the new Rules. */
   conflictingExemplary: FilePath[];
   source: RuleSource;
+  /** Where it came from, e.g. { slack: { channel, ts, threadTs, user } } so replies stay in sync. */
+  context?: Record<string, unknown>;
   status: ProposalStatus;
   createdAt: string;
   decidedAt?: string;

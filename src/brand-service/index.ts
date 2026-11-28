@@ -1,16 +1,21 @@
-import { randomUUID } from "node:crypto";
 import type { Proposal } from "@/domain";
 import { getLlm, getResearch, type Llm, type Research } from "@/ai";
 import { getBrandStore, type BrandStore } from "@/brand-store";
 import { onboardFigma } from "./figma";
+import { buildChanges, propose } from "./propose";
+import { createRuleSectionSkillWriter, type SkillWriter } from "./skills";
 import type { BrandService } from "./types";
 
 export type * from "./types";
+export type { SkillWriter } from "./skills";
+export { recordProposal } from "./record";
 
 export interface BrandServiceDeps {
   store: BrandStore;
   llm: Llm;
   research: Research;
+  /** Regenerates Skills on accept; defaults to the minimal rule-section writer. */
+  skillWriter?: SkillWriter;
 }
 
 export class NotImplementedError extends Error {
@@ -27,6 +32,7 @@ export class NotImplementedError extends Error {
  */
 export function createBrandService(deps: BrandServiceDeps): BrandService {
   const { store } = deps;
+  const skillWriter = deps.skillWriter ?? createRuleSectionSkillWriter(store);
 
   return {
     async *onboard(brand, url, options = {}) {
@@ -44,16 +50,20 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       throw new NotImplementedError("answerConflict", "onboarding agent ticket");
     },
 
-    async propose() {
-      throw new NotImplementedError("propose", "Curator ticket");
-    },
+    propose: (brand, trigger, input) => propose(deps, brand, trigger, input),
 
-    /** Applies a pending Proposal: writes one Version per change and records the decision. */
+    /**
+     * Applies a pending Proposal: writes one Version per change, regenerates the affected
+     * Skills and records the decision. Edited rules without changes get their changes rebuilt.
+     */
     async accept(brand, proposalId, opts = {}) {
       const pending = await store.getProposal(brand, proposalId);
       if (!pending) throw new Error(`Proposal ${proposalId} not found`);
       if (pending.status !== "pending") throw new Error(`Proposal ${proposalId} is already ${pending.status}`);
-      const proposal: Proposal = { ...pending, ...opts.edits };
+      const edits = opts.edits?.rules && !opts.edits.changes
+        ? { ...opts.edits, changes: await buildChanges(store, brand, opts.edits.rules.map((r) => ({ ...r, path: r.path ?? pending.changes[0]?.path }))) }
+        : opts.edits;
+      const proposal: Proposal = { ...pending, ...edits };
       const written = [];
       for (const change of proposal.changes) {
         written.push(
@@ -66,13 +76,17 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
           }),
         );
       }
-      // TODO(Skill writer ticket): regenerate proposal.affectedSkills here.
-      const regeneratedSkills: string[] = [];
+      const skillVersions = await skillWriter.regenerate(brand, proposal.affectedSkills, {
+        proposal,
+        author: "skill-writer",
+      });
+      written.push(...skillVersions);
+      const regeneratedSkills = skillVersions.map((v) => v.path);
       await store.appendProposalEvent({
         proposalId,
         brand,
         status: "accepted",
-        payload: { decidedBy: opts.decidedBy ?? "human", proposal: opts.edits ?? {}, regeneratedSkills },
+        payload: { decidedBy: opts.decidedBy ?? "human", proposal: edits ?? {}, edited: Boolean(edits), regeneratedSkills },
       });
       return { proposal: { ...proposal, status: "accepted" }, written, regeneratedSkills };
     },
@@ -97,17 +111,6 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       throw new NotImplementedError("scoutReferences", "Reference scout ticket");
     },
   };
-}
-
-/** Records a new pending Proposal (used by the Curator and tests). */
-export async function recordProposal(
-  store: BrandStore,
-  input: Omit<Proposal, "id" | "status" | "createdAt"> & { id?: string },
-): Promise<Proposal> {
-  const id = input.id ?? randomUUID();
-  const { id: _ignored, ...rest } = input;
-  await store.appendProposalEvent({ proposalId: id, brand: input.brand, status: "pending", payload: { ...rest } });
-  return (await store.getProposal(input.brand, id))!;
 }
 
 const globalForService = globalThis as unknown as { __vibeBrandService?: BrandService };

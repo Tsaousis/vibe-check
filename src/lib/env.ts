@@ -24,8 +24,9 @@ export function appBaseUrl(): string {
   return (process.env.APP_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 }
 
+/** Replay recorded Gemini/Tavily fixtures; VIBE_RECORD_FIXTURES=1 also enables recording missing ones. */
 export function useRecordedFixtures(): boolean {
-  return process.env.VIBE_RECORDED_FIXTURES === "1";
+  return process.env.VIBE_RECORDED_FIXTURES === "1" || process.env.VIBE_RECORD_FIXTURES === "1";
 }
 
 /** Figma personal access token for the Figma connector (empty when not configured). */

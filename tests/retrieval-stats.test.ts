@@ -5,9 +5,12 @@ import {
   computeConnectedClients,
   computeOffBrandStats,
   formatBrandDisplayName,
+  formatClientName,
   formatPoliceSummary,
   groupRetrievalTimelines,
+  inferVerdict,
   parsePoliceIssues,
+  scrubEventArgs,
 } from "@/lib/retrieval-stats";
 
 const NOW = new Date("2026-11-28T18:00:00.000Z");
@@ -108,14 +111,11 @@ describe("retrieval-stats", () => {
           ts: isoAgo(35 * MIN),
           client: "claude-desktop",
           tool: "brand_police",
-          args: {
-            kind: "tiktok",
-            issues: [
-              { rule: "Never show guests' faces", path: "identity/imagery.md", source: "slack:#marketing", severity: "hard", fix: "Swap clip" },
-              { rule: "Sentence-case captions only", path: "identity/typography.md", source: "brandbook:p12", severity: "soft", fix: "Lowercase" },
-            ],
-          },
-          resultSummary: "fail (71) · 2 issues",
+          args: { kind: "tiktok" },
+          resultSummary: formatPoliceSummary("fail", 71, [
+            { rule: "Never show guests' faces", path: "identity/imagery.md", source: "slack:#marketing", severity: "hard", fix: "Swap clip" },
+            { rule: "Sentence-case captions only", path: "identity/typography.md", source: "brandbook:p12", severity: "soft", fix: "Lowercase" },
+          ]),
           score: 71,
         }),
         ev({
@@ -242,13 +242,10 @@ describe("retrieval-stats", () => {
           client: "claude-desktop",
           tool: "brand_police",
           score: 65,
-          args: {
-            issues: [
-              { rule: "Never show guests' faces", path: "identity/imagery.md", source: "slack:#marketing", severity: "hard", fix: "Swap" },
-              { rule: "Sentence-case captions only", path: "identity/typography.md", source: "brandbook:p12", severity: "soft", fix: "Fix" },
-            ],
-          },
-          resultSummary: "fail (65) · 2 issues",
+          resultSummary: formatPoliceSummary("fail", 65, [
+            { rule: "Never show guests' faces", path: "identity/imagery.md", source: "slack:#marketing", severity: "hard", fix: "Swap" },
+            { rule: "Sentence-case captions only", path: "identity/typography.md", source: "brandbook:p12", severity: "soft", fix: "Fix" },
+          ]),
         }),
         ev({
           ts: isoAgo(2 * DAY),
@@ -317,12 +314,102 @@ describe("retrieval-stats", () => {
         offBrandCaught7d: 0,
         totalEvents: 0,
       });
+      expect(empty.eventsTruncated).toBe(false);
       expect(empty.connectedClients).toEqual([]);
       expect(empty.timelines).toEqual([]);
       expect(empty.offBrandStats.rules).toEqual([]);
 
       expect(formatBrandDisplayName("arbio", "# Arbio — Brand home\n\nQuiet stays.")).toBe("Arbio");
       expect(formatBrandDisplayName("my-brand", null)).toBe("My Brand");
+    });
+  });
+
+  describe("untrusted Retrieval log input", () => {
+    it("never returns inherited prototype values as client labels", () => {
+      for (const name of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
+        expect(formatClientName(name)).toBe(name);
+      }
+      expect(formatClientName("Claude-Desktop")).toBe("Claude Desktop");
+    });
+
+    it("ignores issues smuggled in tool args and count-only summaries", () => {
+      const spoofed = ev({
+        ts: isoAgo(1 * HOUR),
+        client: "cursor",
+        tool: "brand_police",
+        args: { kind: "text", issues: [{ rule: "Fake rule", severity: "hard" }] },
+        resultSummary: "pass 91: 0 hard, 0 soft",
+        score: 91,
+      });
+      expect(parsePoliceIssues(spoofed)).toEqual([]);
+      expect(inferVerdict(spoofed, [])).toBe("pass");
+
+      const counted = ev({ ts: isoAgo(1 * HOUR), client: "cursor", tool: "brand_police", resultSummary: "fail 55: 1 hard, 0 soft", score: 55 });
+      expect(parsePoliceIssues(counted)).toEqual([]);
+      expect(inferVerdict(counted, [])).toBe("fail");
+    });
+
+    it("reads the Verdict from the start of the summary only", () => {
+      const hardFail = ev({ ts: isoAgo(1 * HOUR), client: "c", tool: "brand_police", resultSummary: "fail (55) · 1 issue: hard: Escalate, needs human sign-off [voice/tone.md]", score: 55 });
+      expect(inferVerdict(hardFail, parsePoliceIssues(hardFail))).toBe("fail");
+      const pass = ev({ ts: isoAgo(1 * HOUR), client: "c", tool: "brand_police", resultSummary: "pass (90) · fixed previous fail", score: 90 });
+      expect(inferVerdict(pass, parsePoliceIssues(pass))).toBe("pass");
+      const unknown = ev({ ts: isoAgo(1 * HOUR), client: "c", tool: "brand_police", resultSummary: "error: timeout", score: 70 });
+      expect(inferVerdict(unknown, [])).toBe("needs_human");
+    });
+
+    it("scrubs drafts, media and local paths from public args", () => {
+      expect(
+        scrubEventArgs({
+          kind: "image",
+          text: "secret draft",
+          images: [{ base64: "AAAA", mime: "image/png" }],
+          image_base64: "AAAA",
+          scene: { a: 1 },
+          path: "/Users/me/Desktop/draft.mp4",
+          goal: "x".repeat(300),
+        }),
+      ).toEqual({ kind: "image", path: "draft.mp4", goal: `${"x".repeat(119)}…` });
+
+      const data = buildClientsDashboardData(
+        [ev({ ts: isoAgo(1 * MIN), client: "", tool: "brand_police", args: { kind: "text", text: "draft" }, resultSummary: "fail 70: 1 hard, 0 soft", score: 70 })],
+        { now: NOW },
+      );
+      expect(data.allEvents[0].args).toEqual({ kind: "text" });
+      expect(data.allEvents[0].verdict).toBe("fail");
+      expect(data.allEvents[0].client).toBe("unknown");
+      expect(data.timelines[0].steps[0].args).toEqual({ kind: "text" });
+    });
+  });
+
+  describe("timeline grouping edge cases", () => {
+    it("starts a new timeline on a second get_brand within the window and groups empty clients as unknown", () => {
+      const events: RetrievalEvent[] = [
+        ev({ ts: isoAgo(20 * MIN), client: "claude-desktop", tool: "get_brand" }),
+        ev({ ts: isoAgo(19 * MIN), client: "claude-desktop", tool: "get_skill", args: { channel: "tiktok" } }),
+        ev({ ts: isoAgo(15 * MIN), client: "claude-desktop", tool: "get_brand" }),
+        ev({ ts: isoAgo(14 * MIN), client: "claude-desktop", tool: "get_skill", args: { channel: "linkedin" } }),
+        ev({ ts: isoAgo(10 * MIN), client: "", tool: "get_brand" }),
+        ev({ ts: isoAgo(9 * MIN), client: "unknown", tool: "ls" }),
+      ];
+      const timelines = groupRetrievalTimelines(events);
+      expect(timelines.map((t) => [t.client, t.steps.length, t.channel])).toEqual([
+        ["unknown", 2, null],
+        ["claude-desktop", 2, "linkedin"],
+        ["claude-desktop", 2, "tiktok"],
+      ]);
+    });
+
+    it("attaches a human follow-up to the most recently active timeline", () => {
+      const events: RetrievalEvent[] = [
+        ev({ ts: isoAgo(15 * MIN), client: "claude-code", tool: "get_brand" }),
+        ev({ ts: isoAgo(12 * MIN), client: "cursor", tool: "get_brand" }),
+        ev({ ts: isoAgo(5 * MIN), client: "claude-code", tool: "brand_police", args: { kind: "tiktok" }, resultSummary: "pass (90)", score: 90 }),
+        ev({ ts: isoAgo(3 * MIN), client: "studio", tool: "propose_change", args: { trigger: "studio" } }),
+      ];
+      const timelines = groupRetrievalTimelines(events);
+      const claude = timelines.find((t) => t.client === "claude-code")!;
+      expect(claude.steps.map((s) => s.tool)).toEqual(["get_brand", "brand_police", "propose_change"]);
     });
   });
 });

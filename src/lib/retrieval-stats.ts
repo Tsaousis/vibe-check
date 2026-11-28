@@ -107,14 +107,21 @@ export interface ClientsDashboardSummary {
   totalEvents: number;
 }
 
+/** A Retrieval log row as served to the UI: args are scrubbed and the Verdict is resolved server-side. */
+export interface RetrievalLogRow extends RetrievalEvent {
+  verdict: Verdict | null;
+}
+
 export interface ClientsDashboardData {
   summary: ClientsDashboardSummary;
   connectedClients: ConnectedClientStats[];
   timelines: RetrievalTimeline[];
   offBrandStats: OffBrandStats;
-  allEvents: RetrievalEvent[];
+  allEvents: RetrievalLogRow[];
   availableClients: string[];
   availableTools: string[];
+  /** True when the Brand has more events than were loaded, so totals cover only the latest ones. */
+  eventsTruncated: boolean;
 }
 
 const KNOWN_CLIENT_LABELS: Record<string, string> = {
@@ -130,7 +137,7 @@ const KNOWN_CLIENT_LABELS: Record<string, string> = {
 
 export function formatClientName(client: string): string {
   const key = client.trim().toLowerCase();
-  if (KNOWN_CLIENT_LABELS[key]) return KNOWN_CLIENT_LABELS[key];
+  if (Object.hasOwn(KNOWN_CLIENT_LABELS, key)) return KNOWN_CLIENT_LABELS[key];
   if (key.includes("claude") && key.includes("desktop")) return "Claude Desktop";
   if (key.includes("claude") && key.includes("code")) return "Claude Code";
   if (key.includes("cursor")) return "Cursor";
@@ -163,6 +170,54 @@ function isValidScore(score: unknown): score is number {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizeClient(client: string | null | undefined): string {
+  return (client ?? "").trim() || "unknown";
+}
+
+/** Tool args safe to show on the public Clients page; drafts, media and scene specs are never echoed back. */
+const PUBLIC_ARG_KEYS = new Set([
+  "channel",
+  "kind",
+  "path",
+  "query",
+  "pattern",
+  "goal",
+  "k",
+  "title",
+  "outputTitle",
+  "topic",
+  "rule",
+  "outputId",
+  "output_id",
+  "sessionId",
+  "session_id",
+  "runId",
+  "run_id",
+  "attempt",
+  "trigger",
+  "action",
+  "url",
+]);
+const MAX_PUBLIC_ARG_CHARS = 120;
+
+/** Keeps only small, whitelisted tool args; local file paths are reduced to their file name. */
+export function scrubEventArgs(args: unknown): Record<string, unknown> {
+  if (!isRecord(args)) return {};
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(args)) {
+    if (!PUBLIC_ARG_KEYS.has(key)) continue;
+    if (typeof value === "number" || typeof value === "boolean") {
+      out[key] = value;
+    } else if (typeof value === "string") {
+      let v = value.trim();
+      if (key === "path" && /^(?:\/|~|[a-z]:[\\/])/i.test(v)) v = v.split(/[\\/]/).pop() ?? "";
+      if (key === "url") v = v.replace(/[?#].*$/, "");
+      out[key] = v.length > MAX_PUBLIC_ARG_CHARS ? `${v.slice(0, MAX_PUBLIC_ARG_CHARS - 1)}…` : v;
+    }
+  }
+  return out;
 }
 
 function normalizeIssueObject(raw: unknown): ParsedIssue | null {
@@ -232,11 +287,12 @@ function parseIssueSegment(segment: string): ParsedIssue | null {
 }
 
 /**
- * Extracts reported off-brand issues from a `brand_police` RetrievalEvent.
- * Supports:
- * 1. Structured arrays in `args.issues`, `args.result.issues`, or JSON `resultSummary`
- * 2. Semicolon/pipe-delimited issue lists in `resultSummary`
- * 3. `rule:` lines or patterns in `resultSummary`
+ * Extracts reported off-brand issues from a `brand_police` RetrievalEvent's server-written `resultSummary`
+ * (tool `args` are caller input and never trusted). Supports:
+ * 1. JSON `resultSummary` ({ issues } or an issue array)
+ * 2. Semicolon/pipe-delimited issue lists (see `formatPoliceSummary`)
+ * 3. `rule:` patterns
+ * Count-only summaries ("fail 55: 1 hard, 0 soft") yield no issues.
  */
 export function parsePoliceIssues(event: RetrievalEvent): ParsedIssue[] {
   if (event.tool !== "brand_police") return [];
@@ -254,16 +310,6 @@ export function parsePoliceIssues(event: RetrievalEvent): ParsedIssue[] {
       }
     }
   };
-
-  if (isRecord(event.args)) {
-    collectArray(event.args.issues);
-    if (isRecord(event.args.result)) {
-      collectArray(event.args.result.issues);
-    }
-    if (isRecord(event.args.verdict)) {
-      collectArray(event.args.verdict.issues);
-    }
-  }
 
   const summary = (event.resultSummary || "").trim();
   if (summary.startsWith("{") || summary.startsWith("[")) {
@@ -289,7 +335,7 @@ export function parsePoliceIssues(event: RetrievalEvent): ParsedIssue[] {
     ? issuesSectionMatch[1]
     : /^(?:fail|needs_human|needs human)\b[^:]*:\s*(.+)$/is.exec(summary)?.[1] ?? "";
 
-  if (candidateText) {
+  if (candidateText && !COUNT_ONLY_ISSUES.test(candidateText.trim())) {
     const parts = candidateText
       .split(/\s*(?:;|\||\n)\s*/)
       .map((s) => s.trim())
@@ -309,6 +355,9 @@ export function parsePoliceIssues(event: RetrievalEvent): ParsedIssue[] {
   return [];
 }
 
+const COUNT_ONLY_ISSUES = /^\d+\s+hard,\s*\d+\s+soft\.?$/i;
+const LEADING_VERDICT = /^\s*(pass(?:ed)?|needs[_ ]human|fail(?:ed)?)\b/i;
+
 export function inferVerdict(event: RetrievalEvent, issues: ParsedIssue[]): Verdict | null {
   if (event.tool !== "brand_police") return null;
   const summary = (event.resultSummary || "").toLowerCase();
@@ -322,10 +371,13 @@ export function inferVerdict(event: RetrievalEvent, issues: ParsedIssue[]): Verd
       // Ignore invalid JSON.
     }
   }
-  if (/\bneeds[_ ]human\b/.test(summary)) return "needs_human";
-  if (/\bfail(?:ed)?\b/.test(summary)) return "fail";
+  const leading = LEADING_VERDICT.exec(summary)?.[1];
+  if (leading) {
+    if (leading.startsWith("pass")) return "pass";
+    if (leading.startsWith("needs")) return "needs_human";
+    return "fail";
+  }
   if (issues.some((i) => i.severity === "hard")) return "fail";
-  if (/\bpass(?:ed)?\b/.test(summary)) return "pass";
   if (isValidScore(event.score)) {
     if (event.score >= 80) return "pass";
     if (event.score >= 60) return "needs_human";
@@ -364,7 +416,7 @@ export function computeConnectedClients(
   const byClient = new Map<string, Acc>();
 
   for (const ev of events) {
-    const client = (ev.client || "unknown").trim() || "unknown";
+    const client = normalizeClient(ev.client);
     const tsMs = toTimestampMs(ev.ts);
     const inWindow = tsMs >= cutoffMs;
 
@@ -568,6 +620,7 @@ export function groupRetrievalTimelines(
     events: RetrievalEvent[];
     lastTsMs: number;
     hasPassingPolice: boolean;
+    hasGetBrand: boolean;
   }
 
   const groups: Group[] = [];
@@ -575,6 +628,7 @@ export function groupRetrievalTimelines(
 
   for (const ev of chronological) {
     const tsMs = toTimestampMs(ev.ts);
+    const client = normalizeClient(ev.client);
     const args = isRecord(ev.args) ? ev.args : {};
     const explicitKey = getExplicitSessionKey(args);
 
@@ -589,9 +643,9 @@ export function groupRetrievalTimelines(
       continue;
     }
 
-    // Attach follow-up human/studio "keep → rule" events to the most recent group within 10 minutes
+    // Attach follow-up human/studio "keep → rule" events to the most recently active group within 10 minutes
     if (!explicitKey && isHumanFollowUpEvent(ev) && groups.length > 0) {
-      const latest = groups[groups.length - 1];
+      const latest = groups.reduce((a, b) => (b.lastTsMs >= a.lastTsMs ? b : a));
       if (tsMs - latest.lastTsMs <= Math.min(windowMs, 10 * 60 * 1000)) {
         latest.events.push(ev);
         latest.lastTsMs = tsMs;
@@ -603,16 +657,17 @@ export function groupRetrievalTimelines(
     let candidate: Group | undefined;
     for (let i = groups.length - 1; i >= 0; i--) {
       const g = groups[i];
-      if (g.client === ev.client && !g.explicitKey && tsMs - g.lastTsMs <= windowMs) {
+      if (g.client === client && !g.explicitKey && tsMs - g.lastTsMs <= windowMs) {
         candidate = g;
         break;
       }
     }
 
-    // Start a fresh output timeline if the client starts a new `get_brand` cycle after a passing check
-    if (candidate && !(ev.tool === "get_brand" && candidate.hasPassingPolice)) {
+    // `get_brand` is called first for every piece: a second one (or one after a passing check) starts a new timeline
+    if (candidate && !(ev.tool === "get_brand" && (candidate.hasPassingPolice || candidate.hasGetBrand))) {
       candidate.events.push(ev);
       candidate.lastTsMs = tsMs;
+      if (ev.tool === "get_brand") candidate.hasGetBrand = true;
       if (ev.tool === "brand_police") {
         const issues = parsePoliceIssues(ev);
         if (inferVerdict(ev, issues) === "pass") candidate.hasPassingPolice = true;
@@ -620,11 +675,12 @@ export function groupRetrievalTimelines(
     } else {
       const issues = parsePoliceIssues(ev);
       const group: Group = {
-        client: ev.client || "unknown",
+        client,
         explicitKey,
         events: [ev],
         lastTsMs: tsMs,
         hasPassingPolice: ev.tool === "brand_police" && inferVerdict(ev, issues) === "pass",
+        hasGetBrand: ev.tool === "get_brand",
       };
       groups.push(group);
       if (explicitKey) byExplicitKey.set(explicitKey, group);
@@ -639,7 +695,7 @@ export function groupRetrievalTimelines(
         const chip = formatStepChip(ev, verdict, issues);
         return {
           ts: ev.ts,
-          client: ev.client,
+          client: normalizeClient(ev.client),
           tool: ev.tool,
           args: isRecord(ev.args) ? ev.args : {},
           resultSummary: ev.resultSummary,
@@ -660,10 +716,12 @@ export function groupRetrievalTimelines(
       const finalVerdict = policeSteps.length > 0 ? policeSteps[policeSteps.length - 1].verdict : null;
       const primaryClient =
         steps.find((s) => !["studio", "human", "web"].includes(s.client.toLowerCase()))?.client ?? g.client;
+      const title = inferTimelineTitle(steps, channel);
+      for (const step of steps) step.args = scrubEventArgs(step.args);
 
       return {
         id: `${primaryClient}-${g.events[0].ts}-${idx}`,
-        title: inferTimelineTitle(steps, channel),
+        title,
         channel,
         client: primaryClient,
         clientDisplayName: formatClientName(primaryClient),
@@ -738,7 +796,7 @@ export function computeOffBrandStats(
         byRule.set(key, acc);
       }
       acc.count += 1;
-      acc.clients.add(ev.client || "unknown");
+      acc.clients.add(normalizeClient(ev.client));
       if (!acc.path && issue.path) acc.path = issue.path;
       if (!acc.source && issue.source) acc.source = issue.source;
       if (issue.severity === "hard" || (!acc.severity && issue.severity)) {
@@ -782,7 +840,7 @@ export function computeOffBrandStats(
 /** Builds the complete Clients dashboard payload from raw ClickHouse Retrieval log events. */
 export function buildClientsDashboardData(
   events: RetrievalEvent[],
-  opts: { now?: Date; windowDays?: number; timelineWindowMs?: number } = {},
+  opts: { now?: Date; windowDays?: number; timelineWindowMs?: number; truncated?: boolean } = {},
 ): ClientsDashboardData {
   const now = opts.now ?? new Date();
   const windowDays = opts.windowDays ?? 7;
@@ -791,7 +849,14 @@ export function buildClientsDashboardData(
   const timelines = groupRetrievalTimelines(events, { windowMs: opts.timelineWindowMs });
   const offBrandStats = computeOffBrandStats(events, { now, windowDays });
 
-  const allEvents = [...events].sort((a, b) => toTimestampMs(b.ts) - toTimestampMs(a.ts));
+  const allEvents: RetrievalLogRow[] = [...events]
+    .sort((a, b) => toTimestampMs(b.ts) - toTimestampMs(a.ts))
+    .map((ev) => ({
+      ...ev,
+      client: normalizeClient(ev.client),
+      args: scrubEventArgs(ev.args),
+      verdict: inferVerdict(ev, parsePoliceIssues(ev)),
+    }));
   const cutoffMs = now.getTime() - windowDays * 24 * 60 * 60 * 1000;
 
   const policeScores7d: number[] = [];
@@ -830,6 +895,7 @@ export function buildClientsDashboardData(
     allEvents,
     availableClients,
     availableTools,
+    eventsTruncated: opts.truncated ?? false,
   };
 }
 

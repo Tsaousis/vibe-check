@@ -140,12 +140,12 @@ export function robotsPolicy(fetcher: Fetcher) {
       cache.set(u.origin, groups);
     }
     const gs = await groups;
-    const group =
-      gs.find((g) => g.agents.some((a) => a !== "*" && ROBOTS_TOKEN.includes(a))) ?? gs.find((g) => g.agents.includes("*"));
-    if (!group) return true;
+    const ours = gs.filter((g) => g.agents.some((a) => a !== "*" && ROBOTS_TOKEN.includes(a)));
+    const matched = ours.length ? ours : gs.filter((g) => g.agents.includes("*"));
+    if (!matched.length) return true;
     const path = u.pathname + u.search;
     let best: { allow: boolean; path: string } | null = null;
-    for (const r of group.rules) {
+    for (const r of matched.flatMap((g) => g.rules)) {
       if (ruleMatches(r.path, path) && (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow)))
         best = r;
     }

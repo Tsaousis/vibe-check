@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { inject } from "vitest";
 import type { OnboardEvent } from "@/brand-service/types";
 import { parseRules } from "@/domain";
-import { assetPathFor } from "@/brand-service/import-brandbook";
+import { assetPathFor, cleanExtraction, renderBrandbookFiles, stripJsonFences } from "@/brand-service/import-brandbook";
 import { brandbookPdfConnector } from "@/connectors/brandbook-pdf";
 import { createBrandStore } from "@/brand-store";
 import { DEMO_BRANDS, resetDemo } from "@/lib/demo-reset";
@@ -122,5 +122,12 @@ describe("brand-book import helpers", () => {
     const light = assetPathFor("https://b.example/light/logo.svg", taken);
     expect(dark).toBe("assets/logo/logo.svg");
     expect(light).toMatch(/^assets\/logo\/logo-[0-9a-f]{8}\.svg$/);
+  });
+});
+
+describe("brand-book extraction parsing", () => {
+  it("strips a ```json fence around the model's JSON", () => {
+    expect(JSON.parse(stripJsonFences('```json\n{"name":"telli"}\n```'))).toEqual({ name: "telli" });
+    expect(JSON.parse(stripJsonFences('{"name":"telli"}'))).toEqual({ name: "telli" });
   });
 });

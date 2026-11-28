@@ -108,6 +108,11 @@ async function loadPdfInput(target: string, http: HttpGet): Promise<{ name: stri
   return { name, data: new Uint8Array(res.body) };
 }
 
+/** Models sometimes wrap JSON in a ```json fence even in JSON mode. */
+export function stripJsonFences(raw: string): string {
+  return raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+}
+
 function pageIdFor(source: RawSource): string {
   return source.kind === "pdf" ? source.url : brandbookPageId(source.url);
 }
@@ -190,7 +195,7 @@ export async function* importBrandbook(deps: ImportBrandbookDeps, brand: BrandId
   let extraction: BrandbookExtraction;
   try {
     const raw = await deps.llm.generate({ tier: "pro", system: SYSTEM, prompt, json: true, responseSchema: SCHEMA, temperature: 0.1 });
-    extraction = JSON.parse(raw) as BrandbookExtraction;
+    extraction = JSON.parse(stripJsonFences(raw)) as BrandbookExtraction;
   } catch (e) {
     yield { type: "error", message: `Brand-book extraction failed: ${(e as Error).message}`, source: "brandbook" };
     yield { type: "done", brand, files: [] };

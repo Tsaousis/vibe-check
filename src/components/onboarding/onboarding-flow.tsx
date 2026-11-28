@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   brandSlugFromFilename,
   brandSlugFromUrl,
   createInitialRunState,
+  failConflictInState,
+  failOnboardingRun,
   reduceOnboardEvent,
   resolveConflictInState,
+  sanitizeBrandSlug,
   summarizeFiles,
   type ConflictItem,
   type DiscoveredFont,
@@ -57,6 +60,9 @@ export function OnboardingFlow() {
   const [brandbookFile, setBrandbookFile] = useState<File | null>(null);
   const [runState, setRunState] = useState<OnboardingRunState>(() => createInitialRunState("brand"));
   const abortRef = useRef<AbortController | null>(null);
+  const lastRunRef = useRef<{ brand: string; init: RequestInit } | null>(null);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const enrichSummaryFromStore = useCallback(async (brand: string) => {
     try {
@@ -98,6 +104,7 @@ export function OnboardingFlow() {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
+      lastRunRef.current = { brand: brandSlug, init: fetchInit };
 
       setRunState(createInitialRunState(brandSlug));
       setStep("1c");
@@ -115,12 +122,8 @@ export function OnboardingFlow() {
             const errJson = (await response.json()) as { error?: string };
             if (errJson.error) message = errJson.error;
           } catch {}
-          setRunState((prev) =>
-            reduceOnboardEvent(
-              reduceOnboardEvent(prev, { type: "error", message, source: "system" }),
-              { type: "done", brand: brandSlug, files: prev.files },
-            ),
-          );
+          if (controller.signal.aborted) return;
+          setRunState((prev) => failOnboardingRun(prev, message));
           return;
         }
 
@@ -128,46 +131,53 @@ export function OnboardingFlow() {
         const decoder = new TextDecoder();
         let buffer = "";
         let finalBrand = brandSlug;
+        let sawDone = false;
+        let lastError = "";
+
+        const handleChunk = (rawChunk: string) => {
+          for (const line of rawChunk.split("\n")) {
+            if (!line.startsWith("data:")) continue;
+            const payload = line.slice(5).trim();
+            if (!payload) continue;
+            let ev: StreamOnboardEvent;
+            try {
+              ev = JSON.parse(payload) as StreamOnboardEvent;
+            } catch {
+              continue; // Ignore malformed SSE chunk
+            }
+            if (ev.type === "done") {
+              sawDone = true;
+              if (ev.brand) finalBrand = ev.brand;
+            }
+            if (ev.type === "error") lastError = ev.message;
+            setRunState((prev) => reduceOnboardEvent(prev, ev));
+          }
+        };
 
         while (true) {
           const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-
+          buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
           let boundary = buffer.indexOf("\n\n");
           while (boundary !== -1) {
-            const rawChunk = buffer.slice(0, boundary).trim();
+            handleChunk(buffer.slice(0, boundary).trim());
             buffer = buffer.slice(boundary + 2);
-
-            for (const line of rawChunk.split("\n")) {
-              if (!line.startsWith("data:")) continue;
-              const payload = line.slice(5).trim();
-              if (!payload) continue;
-              try {
-                const ev = JSON.parse(payload) as StreamOnboardEvent;
-                if (ev.type === "done" && ev.brand) finalBrand = ev.brand;
-                setRunState((prev) => reduceOnboardEvent(prev, ev));
-              } catch {
-                // Ignore malformed SSE chunk
-              }
-            }
             boundary = buffer.indexOf("\n\n");
           }
+          if (done) break;
         }
+        if (buffer.trim()) handleChunk(buffer.trim());
+        if (controller.signal.aborted) return;
 
+        if (!sawDone) {
+          setRunState((prev) =>
+            failOnboardingRun(prev, lastError || "Onboarding stopped before the Brand home was finished."),
+          );
+          return;
+        }
         await enrichSummaryFromStore(finalBrand);
       } catch (err) {
-        if ((err as Error).name === "AbortError") return;
-        setRunState((prev) =>
-          reduceOnboardEvent(
-            reduceOnboardEvent(prev, {
-              type: "error",
-              message: (err as Error).message || "Connection interrupted",
-              source: "system",
-            }),
-            { type: "done", brand: brandSlug, files: prev.files },
-          ),
-        );
+        if ((err as Error).name === "AbortError" || controller.signal.aborted) return;
+        setRunState((prev) => failOnboardingRun(prev, (err as Error).message || "Connection interrupted"));
       }
     },
     [enrichSummaryFromStore],
@@ -192,7 +202,7 @@ export function OnboardingFlow() {
     setBrandbookFile(input.file);
 
     const slug =
-      input.brandOverride?.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "") ||
+      sanitizeBrandSlug(input.brandOverride) ||
       (bbUrl ? brandSlugFromUrl(bbUrl) : brandSlugFromFilename(input.file?.name ?? "brand"));
 
     if (input.file) {
@@ -278,8 +288,9 @@ export function OnboardingFlow() {
       ),
     }));
 
+    let error = "";
     try {
-      await fetch("/api/onboard/conflict", {
+      const res = await fetch("/api/onboard/conflict", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -288,20 +299,32 @@ export function OnboardingFlow() {
           optionId: answer.optionId,
           text: answer.text,
           answerLabel: answer.answerLabel,
-          affectedPaths: item.question.affectedPaths,
-          question: item.question.question,
         }),
       });
-    } catch {
-      // Keep UI responsive even if storage is offline.
+      if (!res.ok) {
+        error = `Couldn't save this answer (${res.status})`;
+        try {
+          const data = (await res.json()) as { error?: string };
+          if (data.error) error = data.error;
+        } catch {}
+      }
+    } catch (err) {
+      error = (err as Error).message || "Couldn't reach the server";
     }
 
     setRunState((prev) =>
-      resolveConflictInState(prev, item.question.id, {
-        optionId: answer.optionId,
-        answerLabel: answer.answerLabel,
-      }),
+      error
+        ? failConflictInState(prev, item.question.id, error)
+        : resolveConflictInState(prev, item.question.id, {
+            optionId: answer.optionId,
+            answerLabel: answer.answerLabel,
+          }),
     );
+  };
+
+  const handleRetry = () => {
+    const last = lastRunRef.current;
+    if (last) void streamOnboarding(last.brand, last.init);
   };
 
   const handleStartOver = () => {
@@ -388,6 +411,8 @@ export function OnboardingFlow() {
           <ScreenBuilding
             state={runState}
             onAnswerConflict={handleAnswerConflict}
+            onRetry={handleRetry}
+            onBack={() => setStep(config.mode === "brandbook" ? "1a" : "1b")}
             onContinueToMeetBrand={() => {
               void enrichSummaryFromStore(runState.brand);
               setStep("1d");

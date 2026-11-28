@@ -177,8 +177,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-apple-enter,
+  .animate-apple-screen,
   .animate-swatch-pop,
+  .animate-apple-pop,
   .animate-log-in,
+  .animate-apple-log,
   .animate-shimmer {
     animation: none;
   }

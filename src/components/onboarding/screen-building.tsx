@@ -12,6 +12,8 @@ interface ScreenBuildingProps {
   state: OnboardingRunState;
   onAnswerConflict: (item: ConflictItem, answer: { optionId?: string; text?: string; answerLabel: string }) => Promise<void>;
   onContinueToMeetBrand: () => void;
+  onRetry: () => void;
+  onBack: () => void;
 }
 
 const SOURCE_PILL_COLORS: Record<string, string> = {
@@ -97,6 +99,11 @@ function ConflictCard({
       </div>
 
       <p className="mt-2 text-[13.5px] font-medium leading-snug text-[#1D1D1F]">{item.question.question}</p>
+      {item.error && (
+        <p role="alert" className="mt-1.5 text-[12px] font-medium text-[#D70015]">
+          {item.error}
+        </p>
+      )}
 
       <div className="mt-3 flex flex-col gap-2">
         {item.question.options.map((opt) => (
@@ -156,7 +163,7 @@ function ConflictCard({
 }
 
 /** Screen 1c: Getting to know you — 4-stage progress bar + 3-column Apple glass live studio. */
-export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand }: ScreenBuildingProps) {
+export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand, onRetry, onBack }: ScreenBuildingProps) {
   const logEndRef = useRef<HTMLDivElement>(null);
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
 
@@ -165,6 +172,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand 
   }, [state.logs.length]);
 
   const isDone = state.status === "done";
+  const isError = state.status === "error";
   const progress = stageProgressPercent(state.activeStage, state.completedStages, isDone);
   const openConflicts = state.conflicts.filter((c) => c.status !== "resolved").length;
 
@@ -182,13 +190,19 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand 
           <div className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[#6E6E73]">
             <span
               className={`h-2 w-2 rounded-full ${
-                isDone ? "bg-[#34C759]" : "animate-pulse bg-[#0071E3]"
+                isDone ? "bg-[#34C759]" : isError ? "bg-[#FF3B30]" : "animate-pulse bg-[#0071E3]"
               }`}
             />
-            <span>{isDone ? "Brand home ready" : `Building ${state.brandName}’s Brand home…`}</span>
+            <span>
+              {isDone ? "Brand home ready" : isError ? "Onboarding stopped" : `Building ${state.brandName}’s Brand home…`}
+            </span>
           </div>
           <h1 className="mt-1 text-3xl font-semibold tracking-[-0.035em] text-[#1D1D1F] sm:text-[38px]">
-            {isDone ? `We know ${state.brandName}.` : `Getting to know ${state.brandName}`}
+            {isDone
+              ? `We know ${state.brandName}.`
+              : isError
+                ? `We couldn’t finish ${state.brandName}`
+                : `Getting to know ${state.brandName}`}
           </h1>
         </div>
 
@@ -197,7 +211,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand 
           <div className="flex items-center justify-between gap-2">
             {ONBOARDING_STAGES.map((stage, idx) => {
               const completed = state.completedStages.includes(stage.id);
-              const active = !isDone && state.activeStage === stage.id;
+              const active = !isDone && !isError && state.activeStage === stage.id;
               return (
                 <div key={stage.id} className="flex items-center gap-1.5">
                   <span
@@ -238,7 +252,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand 
           <div className="flex items-center justify-between border-b border-black/[0.05] pb-3">
             <div className="flex items-center gap-2">
               <span
-                className={`h-2 w-2 rounded-full ${isDone ? "bg-[#34C759]" : "animate-pulse bg-[#0071E3]"}`}
+                className={`h-2 w-2 rounded-full ${isDone ? "bg-[#34C759]" : isError ? "bg-[#FF3B30]" : "animate-pulse bg-[#0071E3]"}`}
               />
               <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">Live log</h2>
             </div>
@@ -494,6 +508,24 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand 
               <span>Meet {state.brandName}</span>
               <span aria-hidden="true">→</span>
             </button>
+          </div>
+        ) : isError ? (
+          <div
+            role="alert"
+            className="animate-apple-pop apple-glass flex w-full flex-col items-start justify-between gap-3 rounded-[22px] border border-[#FF3B30]/25 px-6 py-3.5 sm:flex-row sm:items-center"
+          >
+            <div className="min-w-0">
+              <p className="text-[15px] font-semibold text-[#1D1D1F]">Onboarding didn’t finish.</p>
+              <p className="text-[13px] text-[#D70015]">{state.errorMessage ?? "Something went wrong."}</p>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <button type="button" onClick={onBack} className="apple-pill-secondary px-5 py-2.5 text-[15px]">
+                Change sources
+              </button>
+              <button type="button" onClick={onRetry} className="apple-pill-primary px-6 py-2.5 text-[15px]">
+                Try again
+              </button>
+            </div>
           </div>
         ) : (
           <div className="flex w-full items-center justify-between px-1 text-[13px] text-[#86868B]">

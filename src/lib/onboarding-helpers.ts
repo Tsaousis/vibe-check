@@ -68,6 +68,8 @@ export interface ConflictItem {
   status: "open" | "submitting" | "resolved";
   selectedOptionId?: string;
   answerLabel?: string;
+  /** Why the last answer could not be saved (the card stays open). */
+  error?: string;
 }
 
 export interface OnboardingSummaryCounts {
@@ -141,6 +143,26 @@ export function normalizeWebsiteUrl(raw: string): string {
     return `${parsed.protocol}//${parsed.host}`;
   }
   return parsed.toString();
+}
+
+const BRAND_ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
+
+/** Same rule as `assertBrandId` in the brand-store. */
+export function isValidBrandSlug(slug: string): boolean {
+  return BRAND_ID_RE.test(slug);
+}
+
+/** Turns user input ("  Acme Co. ") into a BrandId ("acme-co"), or "" when nothing usable is left. */
+export function sanitizeBrandSlug(raw: unknown): BrandId {
+  if (typeof raw !== "string") return "";
+  const slug = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+/, "")
+    .slice(0, 63)
+    .replace(/-+$/, "");
+  return isValidBrandSlug(slug) ? slug : "";
 }
 
 const IGNORED_SUBDOMAINS = new Set(["www", "brand", "brands", "design", "guidelines", "docs", "app", "hq", "my", "get", "try", "go"]);
@@ -387,7 +409,13 @@ export function extractFontsFromCss(css: string, html = "", max = 4): Discovered
   const combined = `${html}\n${css}`;
   for (const m of combined.matchAll(/fonts\.googleapis\.com\/css2?\?[^"')\s>]+/gi)) {
     for (const fam of m[0].matchAll(/family=([^&:"')]+)/gi)) {
-      push(decodeURIComponent(fam[1]));
+      let family = fam[1];
+      try {
+        family = decodeURIComponent(family);
+      } catch {
+        // Malformed %-escape in a scraped URL: keep the raw family name.
+      }
+      push(family);
     }
   }
 
@@ -486,6 +514,19 @@ export function extractOneLinerFromMarkdown(markdown: string): string | null {
 }
 
 // ---------- Stage & Summary helpers ----------
+
+/** First Rule bullet of `voice/tone.md`, without frontmatter or Source tags. */
+export function toneSummaryFromMarkdown(markdown: string): string {
+  const body = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
+  return (
+    body
+      .split("\n")
+      .find((l) => /^\s*-\s+/.test(l))
+      ?.replace(/^\s*-\s+/, "")
+      .replace(/\[src:[^\]]+\]/g, "")
+      .trim() ?? ""
+  );
+}
 
 export function stageForFilePath(filePath: string): OnboardingStage | null {
   const p = filePath.toLowerCase();
@@ -617,19 +658,9 @@ export function reduceOnboardEvent(state: OnboardingRunState, event: StreamOnboa
 
   switch (event.type) {
     case "log": {
-      const msgLower = event.message.toLowerCase();
-      let inferredStage: OnboardingStage | null = null;
-      if (/skill|tiktok|linkedin|instagram/.test(msgLower) && /generat|writing|skill/.test(msgLower)) {
-        inferredStage = "skills";
-      } else if (/reference|benchmark|inspiration/.test(msgLower)) {
-        inferredStage = "references";
-      } else if (/voice|tone|values|copy/.test(msgLower)) {
-        inferredStage = "voice";
-      }
-      const stages = advanceStage(state.activeStage, state.completedStages, inferredStage);
+      // Stages advance only when Files are written, never on log wording.
       return {
         ...state,
-        ...stages,
         logs: [...state.logs, { id: nextLogId, kind: "log", message: event.message, source: event.source, ts }],
       };
     }
@@ -701,13 +732,7 @@ export function reduceOnboardEvent(state: OnboardingRunState, event: StreamOnboa
         } else if (event.path === "README.md" && !tagline) {
           tagline = extractOneLinerFromMarkdown(event.content) ?? tagline;
         } else if (event.path === "voice/tone.md" && !toneSummary) {
-          const firstBullet = event.content
-            .split("\n")
-            .find((l) => /^\s*-\s+/.test(l))
-            ?.replace(/^\s*-\s+/, "")
-            .replace(/\[src:[^\]]+\]/g, "")
-            .trim();
-          if (firstBullet) toneSummary = firstBullet;
+          toneSummary = toneSummaryFromMarkdown(event.content) || toneSummary;
         }
       }
 
@@ -790,6 +815,28 @@ export function reduceOnboardEvent(state: OnboardingRunState, event: StreamOnboa
   }
 }
 
+/** Ends a run as failed (HTTP error, network error, or a stream that closed without `done`). */
+export function failOnboardingRun(state: OnboardingRunState, message: string): OnboardingRunState {
+  if (state.status === "done") return state;
+  return {
+    ...state,
+    status: "error",
+    errorMessage: message,
+    logs: [
+      ...state.logs,
+      { id: `log-${state.logs.length + 1}`, kind: "error", message, source: "warning", ts: new Date().toISOString() },
+    ],
+  };
+}
+
+/** Puts a Conflict card back to open with the reason its answer was not saved. */
+export function failConflictInState(state: OnboardingRunState, questionId: string, error: string): OnboardingRunState {
+  return {
+    ...state,
+    conflicts: state.conflicts.map((item) => (item.question.id === questionId ? { ...item, status: "open", error } : item)),
+  };
+}
+
 export function resolveConflictInState(
   state: OnboardingRunState,
   questionId: string,
@@ -802,6 +849,7 @@ export function resolveConflictInState(
         ? {
             ...item,
             status: "resolved",
+            error: undefined,
             selectedOptionId: resolution.optionId,
             answerLabel: resolution.answerLabel,
           }

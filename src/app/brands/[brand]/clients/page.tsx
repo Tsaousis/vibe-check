@@ -1,33 +1,40 @@
-import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getClientsDashboard } from "@/brand-service";
+import { getBrandStore } from "@/brand-store";
+import { ClientsDashboard } from "@/components/clients-dashboard";
+import { appBaseUrl } from "@/lib/env";
+import { tools } from "@/mcp/tools";
 
-export default async function ClientsPlaceholderPage({
-  params,
-}: {
+export const dynamic = "force-dynamic";
+
+type Props = {
   params: Promise<{ brand: string }>;
-}) {
+  searchParams: Promise<{ connect?: string }>;
+};
+
+export default async function BrandClientsPage({ params, searchParams }: Props) {
   const { brand } = await params;
+  const { connect } = await searchParams;
+
+  const store = getBrandStore();
+  const brands = await store.listBrands();
+  if (!brands.includes(brand)) notFound();
+
+  const { brandName, dashboard } = await getClientsDashboard(store, brand);
+  const mcpUrl = `${appBaseUrl()}/api/mcp/${brand}`;
+  const generatedAt = new Date().toISOString();
+
   return (
-    <main className="mx-auto w-full max-w-4xl px-6 py-12 lg:px-10">
-      <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
-        {brand} · Clients
-      </div>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-neutral-950">Clients</h1>
-      <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-600">
-        Connected Client agents (Claude Desktop, Cursor, n8n), their scopes, Retrieval logs, and
-        average brand-police scores.
-      </p>
-      <div className="mt-8 rounded-xl border border-dashed border-neutral-300 bg-neutral-50 px-6 py-10 text-center">
-        <p className="text-sm font-medium text-neutral-900">Client agent governance coming next</p>
-        <p className="mt-1 text-xs text-neutral-500">
-          Copy the Brand&apos;s MCP endpoint from the Context sidebar to connect a Client agent.
-        </p>
-        <Link
-          href={`/brands/${encodeURIComponent(brand)}`}
-          className="mt-5 inline-flex items-center rounded-lg bg-neutral-950 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-neutral-800"
-        >
-          ← Back to Context
-        </Link>
-      </div>
+    <main className="min-w-0 flex-1 bg-white text-neutral-900">
+      <ClientsDashboard
+        brand={brand}
+        brandName={brandName}
+        mcpUrl={mcpUrl}
+        mcpTools={tools.map((t) => t.name)}
+        initialData={dashboard}
+        initialGeneratedAt={generatedAt}
+        initialOpenConsent={connect === "claude"}
+      />
     </main>
   );
 }

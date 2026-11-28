@@ -8,6 +8,8 @@ import type { ReactNode } from "react";
 interface BrandShellProps {
   brand: string;
   brands: string[];
+  /** Pending Proposals, shown as a badge on the Change reviews tab. */
+  pendingCount?: number;
   children: ReactNode;
 }
 
@@ -20,7 +22,7 @@ const NAV_TABS = [
   { label: "Studio", suffix: "/studio" },
 ] as const;
 
-export function BrandShell({ brand, brands, children }: BrandShellProps) {
+export function BrandShell({ brand, brands, pendingCount = 0, children }: BrandShellProps) {
   const pathname = usePathname();
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const switcherRef = useRef<HTMLDivElement>(null);
@@ -173,6 +175,11 @@ export function BrandShell({ brand, brands, children }: BrandShellProps) {
                   }`}
                 >
                   {tab.label}
+                  {tab.suffix === "/reviews" && pendingCount > 0 && (
+                    <span className="ml-1.5 rounded-full bg-neutral-950 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white">
+                      {pendingCount}
+                    </span>
+                  )}
                   {isActive && (
                     <span
                       className="absolute inset-x-2 bottom-0 h-[2px] bg-neutral-950"

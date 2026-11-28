@@ -25,9 +25,7 @@ export async function POST(
     if (events.length === 0) {
       return NextResponse.json({ error: `No Studio demo loop for Brand "${brand}"` }, { status: 404 });
     }
-    for (const ev of events) {
-      await store.logEvent(ev);
-    }
+    await store.logEvents(events);
 
     return NextResponse.json({ ok: true, brand, seeded: events.length }, { status: 201 });
   } catch (err) {

@@ -6,6 +6,7 @@ import { getReferencesTool } from "./get-references";
 import { getSkillTool } from "./get-skill";
 import { grepTool } from "./grep";
 import { lsTool } from "./ls";
+import { proposeChangeTool } from "./propose-change";
 import { searchTool } from "./search";
 
 /** Every MCP tool exposed per Brand. One import + one entry per tool file. */
@@ -19,4 +20,5 @@ export const tools: McpTool<any>[] = [
   catTool,
   grepTool,
   searchTool,
+  proposeChangeTool,
 ];

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getBrandStore } from "@/brand-store";
 import { FileViewer } from "@/components/brand-home/file-viewer";
 import { FileTree, McpUrlFooter } from "@/components/file-tree";
+import { VersionHistory } from "@/components/version-history";
 import { appBaseUrl } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -71,7 +72,19 @@ export default async function ContextView({ params, searchParams }: Props) {
             brandAssets={brandAssets}
             initialView={initialView}
           />
-        ) : (
+        ) : null}
+        {file && history.length > 1 ? (
+          <div className="mx-auto max-w-3xl px-8 pb-16">
+            <VersionHistory
+              key={`${file.path}@${history[0].version}`}
+              brand={brand}
+              path={file.path}
+              currentVersion={file.version}
+              versions={history}
+            />
+          </div>
+        ) : null}
+        {file ? null : (
           <div className="mx-auto max-w-3xl px-8 py-16">
             <h1 className="text-xl font-semibold text-neutral-950">File not found</h1>
             <p className="mt-2 text-sm text-neutral-500">

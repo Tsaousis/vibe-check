@@ -4,7 +4,7 @@ import { ClickHouseBrandStore } from "./clickhouse-store";
 import type { BrandStore } from "./types";
 
 export type { BrandStore } from "./types";
-export { normalizePath } from "./paths";
+export { assertBrandId, normalizePath } from "./paths";
 
 export function createBrandStore(opts: { clickhouse?: Partial<ClickHouseConfig>; assetsDir?: string } = {}): BrandStore {
   return new ClickHouseBrandStore(createClickHouse(clickhouseConfig(opts.clickhouse)), opts.assetsDir ?? assetsDir());

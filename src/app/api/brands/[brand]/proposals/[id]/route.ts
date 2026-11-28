@@ -1,7 +1,8 @@
+import { NextResponse } from "next/server";
 import { z } from "zod";
 import { SOURCE_KINDS } from "@/domain";
 import { getBrandService } from "@/brand-service";
-import { getBrandStore } from "@/brand-store";
+import { assertBrandId, getBrandStore } from "@/brand-store";
 import { forbiddenWrite, isLocalWriteRequest, readJson } from "@/lib/local-only";
 
 export const runtime = "nodejs";
@@ -22,8 +23,8 @@ const FileChangeSchema = z.object({
 
 const Choice = z.enum(["accept", "reject", "yes", "no"]);
 
-/** Accepts both `{ action }` (Change reviews) and `{ decision }` (Studio); `edits` only apply on accept. */
-const DecisionBodySchema = z.object({
+/** Change reviews send `{ action }`, Studio sends `{ decision }`; `edits` only apply on accept. */
+const DecisionBody = z.object({
   action: Choice.optional(),
   decision: Choice.optional(),
   decidedBy: z.string().max(120).optional(),
@@ -38,67 +39,56 @@ const DecisionBodySchema = z.object({
 });
 
 function errorStatus(message: string): number {
-  if (/invalid brand/i.test(message)) return 400;
   if (/not found/i.test(message)) return 404;
   if (/already/i.test(message)) return 409;
+  if (/^Invalid (edit|path)/.test(message) || /has no path/.test(message)) return 400;
   return 500;
 }
 
-function errorResponse(err: unknown, fallback: string): Response {
-  const message = err instanceof Error ? err.message : fallback;
-  return Response.json({ error: message }, { status: errorStatus(message) });
-}
-
-export async function GET(
-  _req: Request,
-  { params }: { params: Promise<{ brand: string; id: string }> },
-) {
+function validBrand(brand: string): boolean {
   try {
-    const { brand, id } = await params;
-    const proposal = await getBrandStore().getProposal(brand, id);
-    if (!proposal) return Response.json({ error: "Proposal not found" }, { status: 404 });
-    return Response.json({ proposal });
-  } catch (err) {
-    return errorResponse(err, "Failed to load Proposal");
+    assertBrandId(brand);
+    return true;
+  } catch {
+    return false;
   }
 }
 
-/** Applies a Change review decision (Yes / Edit / No) to a pending Proposal via brand-service. */
-export async function POST(
-  req: Request,
-  { params }: { params: Promise<{ brand: string; id: string }> },
-) {
-  if (!isLocalWriteRequest(req)) return forbiddenWrite();
+export async function GET(_req: Request, ctx: { params: Promise<{ brand: string; id: string }> }) {
+  const { brand, id } = await ctx.params;
+  if (!validBrand(brand)) return NextResponse.json({ error: "Brand not found" }, { status: 404 });
   try {
-    const { brand, id } = await params;
-    const raw = await readJson(req);
-    if (raw === undefined) return Response.json({ error: "Malformed JSON body" }, { status: 400 });
-    const parsed = DecisionBodySchema.safeParse(raw);
-    if (!parsed.success) {
-      return Response.json({ error: "Invalid Change review payload" }, { status: 400 });
-    }
-
-    const choice = parsed.data.action ?? parsed.data.decision;
-    if (!choice) {
-      return Response.json({ error: 'Provide action: "accept" | "reject"' }, { status: 400 });
-    }
-
-    const pending = await getBrandStore().getProposal(brand, id);
-    if (!pending) return Response.json({ error: `Proposal ${id} not found` }, { status: 404 });
-    if (pending.status !== "pending") {
-      return Response.json({ error: `Proposal ${id} is already ${pending.status}` }, { status: 409 });
-    }
-
-    const service = getBrandService();
-    const decidedBy = parsed.data.decidedBy ?? "Head of Brand";
-    if (choice === "accept" || choice === "yes") {
-      const result = await service.accept(brand, id, { decidedBy, edits: parsed.data.edits });
-      return Response.json({ status: "accepted", ...result });
-    }
-
-    const proposal = await service.reject(brand, id, { decidedBy, reason: parsed.data.reason });
-    return Response.json({ status: "rejected", proposal });
+    const proposal = await getBrandStore().getProposal(brand, id);
+    if (!proposal) return NextResponse.json({ error: "Proposal not found" }, { status: 404 });
+    return NextResponse.json({ proposal });
   } catch (err) {
-    return errorResponse(err, "Failed to apply Change review");
+    const message = err instanceof Error ? err.message : "Failed to load Proposal";
+    return NextResponse.json({ error: message }, { status: errorStatus(message) });
+  }
+}
+
+export async function POST(req: Request, ctx: { params: Promise<{ brand: string; id: string }> }) {
+  if (!isLocalWriteRequest(req)) return forbiddenWrite();
+  const { brand, id } = await ctx.params;
+  if (!validBrand(brand)) return NextResponse.json({ error: "Brand not found" }, { status: 404 });
+
+  const body = DecisionBody.safeParse(await readJson(req));
+  if (!body.success) return NextResponse.json({ error: "Invalid decision payload" }, { status: 400 });
+  const choice = body.data.action ?? body.data.decision;
+  if (!choice) return NextResponse.json({ error: 'Provide action: "accept" | "reject"' }, { status: 400 });
+
+  try {
+    const service = getBrandService();
+    const decidedBy = body.data.decidedBy ?? "Head of Brand";
+    if (choice === "accept" || choice === "yes") {
+      const result = await service.accept(brand, id, { decidedBy, edits: body.data.edits });
+      return NextResponse.json({ status: "accepted", ...result });
+    }
+
+    const proposal = await service.reject(brand, id, { decidedBy, reason: body.data.reason });
+    return NextResponse.json({ status: "rejected", proposal });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to decide Proposal";
+    return NextResponse.json({ error: message }, { status: errorStatus(message) });
   }
 }

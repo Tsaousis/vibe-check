@@ -140,6 +140,9 @@ function createMemoryBrandStore(): BrandStore {
     async logEvent(event) {
       events.push({ ...event, ts: event.ts ?? new Date().toISOString() });
     },
+    async logEvents(batch) {
+      for (const e of batch) events.push({ ...e, ts: e.ts ?? new Date().toISOString() });
+    },
     async listEvents(brand, opts = {}) {
       return events
         .filter((e) => e.brand === brand && (!opts.tool || e.tool === opts.tool))

@@ -1,34 +1,52 @@
-import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getBrandStore } from "@/brand-store";
+import { brandName } from "@/brand-service/propose";
+import { StudioWorkspace } from "@/components/studio/studio-workspace";
+import { buildDemoStudioPieces, extractBrandColors, groupStudioPieces } from "@/lib/studio";
+import type { BrandFile } from "@/domain";
 
-export default async function StudioPlaceholderPage({
-  params,
-}: {
+export const dynamic = "force-dynamic";
+
+type Props = {
   params: Promise<{ brand: string }>;
-}) {
+};
+
+export default async function StudioPage({ params }: Props) {
   const { brand } = await params;
+  const store = getBrandStore();
+  const [entries, events, assets] = await Promise.all([
+    store.listFiles(brand),
+    store.listEvents(brand, { limit: 200 }),
+    store.listAssets(brand),
+  ]);
+
+  if (entries.length === 0) notFound();
+
+  const fullFiles = (await Promise.all(entries.map((e) => store.readFile(brand, e.path)))).filter(
+    (f): f is BrandFile => f !== null,
+  );
+
+  const realPieces = groupStudioPieces(brand, events, fullFiles);
+  const hasPersistedEvents = realPieces.length > 0;
+  const pieces = hasPersistedEvents ? realPieces : buildDemoStudioPieces(brand, fullFiles);
+
+  const logoAsset =
+    assets.find((a) => /logo/i.test(a.path) && /\.svg$/i.test(a.path)) ??
+    assets.find((a) => /logo/i.test(a.path));
+  const logoUrl = logoAsset
+    ? `/api/brands/${encodeURIComponent(brand)}/assets/${logoAsset.path.replace(/^assets\//, "")}`
+    : brand === "arbio"
+      ? `/api/brands/${encodeURIComponent(brand)}/assets/logo/arbio-wordmark.svg`
+      : undefined;
+
   return (
-    <main className="mx-auto w-full max-w-4xl px-6 py-12 lg:px-10">
-      <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
-        {brand} · Studio
-      </div>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-neutral-950">Studio</h1>
-      <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-600">
-        Compare Client agent outputs side by side with brand-police Verdicts, Rule attribution, and
-        Keep this / Never this feedback.
-      </p>
-      <div className="mt-8 rounded-xl border border-dashed border-neutral-300 bg-neutral-50 px-6 py-10 text-center">
-        <p className="text-sm font-medium text-neutral-900">Studio review room coming next</p>
-        <p className="mt-1 text-xs text-neutral-500">
-          Approved outputs saved as Exemplary work appear in Context under{" "}
-          <code className="font-mono">exemplary/</code>.
-        </p>
-        <Link
-          href={`/brands/${encodeURIComponent(brand)}`}
-          className="mt-5 inline-flex items-center rounded-lg bg-neutral-950 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-neutral-800"
-        >
-          ← Back to Context
-        </Link>
-      </div>
-    </main>
+    <StudioWorkspace
+      brand={brand}
+      brandDisplayName={brandName(brand, fullFiles)}
+      pieces={pieces}
+      hasPersistedEvents={hasPersistedEvents}
+      logoUrl={logoUrl}
+      brandColors={extractBrandColors(fullFiles)}
+    />
   );
 }

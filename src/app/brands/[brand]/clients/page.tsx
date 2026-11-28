@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getClientsDashboard } from "@/brand-service";
 import { getBrandStore } from "@/brand-store";
-import { BrandHeader } from "@/components/brand-header";
 import { ClientsDashboard } from "@/components/clients-dashboard";
 import { appBaseUrl } from "@/lib/env";
-import { buildClientsDashboardData, formatBrandDisplayName } from "@/lib/retrieval-stats";
+import { tools } from "@/mcp/tools";
 
 export const dynamic = "force-dynamic";
 
@@ -20,25 +21,24 @@ export default async function BrandClientsPage({ params, searchParams }: Props) 
   const brands = await store.listBrands();
   if (!brands.includes(brand)) notFound();
 
-  const [events, readme] = await Promise.all([
-    store.listEvents(brand, { limit: 500 }),
-    store.readFile(brand, "README.md"),
-  ]);
-
-  const brandName = formatBrandDisplayName(brand, readme?.content);
+  const { brandName, dashboard } = await getClientsDashboard(store, brand);
   const mcpUrl = `${appBaseUrl()}/api/mcp/${brand}`;
-  const initialData = buildClientsDashboardData(events);
   const generatedAt = new Date().toISOString();
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
-      <BrandHeader brand={brand} brandName={brandName} brands={brands} activeTab="clients" />
       <main>
+        <div className="mx-auto max-w-6xl px-6 pt-6">
+          <Link href={`/brands/${encodeURIComponent(brand)}`} className="text-xs font-medium text-neutral-500 hover:text-neutral-900">
+            ← {brandName} Context
+          </Link>
+        </div>
         <ClientsDashboard
           brand={brand}
           brandName={brandName}
           mcpUrl={mcpUrl}
-          initialData={initialData}
+          mcpTools={tools.map((t) => t.name)}
+          initialData={dashboard}
           initialGeneratedAt={generatedAt}
           initialOpenConsent={connect === "claude"}
         />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Verdict } from "@/domain";
 import type { ClientsDashboardData, RetrievalTimeline, TimelineChipTone } from "@/lib/retrieval-stats";
 import { ClaudeConsentModal } from "./claude-consent-modal";
@@ -9,6 +9,8 @@ interface ClientsDashboardProps {
   brand: string;
   brandName: string;
   mcpUrl: string;
+  /** Tools the MCP endpoint currently exposes, shown on the consent screen. */
+  mcpTools: string[];
   initialData: ClientsDashboardData;
   initialGeneratedAt: string;
   initialOpenConsent?: boolean;
@@ -22,36 +24,59 @@ interface ClientsApiResponse {
   dashboard: ClientsDashboardData;
 }
 
-function formatRelativeTime(iso: string): string {
-  const ms = Date.parse(iso);
-  if (!Number.isFinite(ms)) return "—";
-  const diffSec = Math.max(0, Math.round((Date.now() - ms) / 1000));
-  if (diffSec < 45) return "just now";
-  const diffMin = Math.round(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
-  const diffHr = Math.round(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
-  const diffDay = Math.round(diffHr / 24);
-  if (diffDay < 30) return `${diffDay}d ago`;
-  return new Date(ms).toLocaleDateString();
+interface TimeFormat {
+  relative(iso: string): string;
+  clock(iso: string): string;
+  dateTime(iso: string): string;
 }
 
-function formatClockTime(iso: string): string {
-  const ms = Date.parse(iso);
-  if (!Number.isFinite(ms)) return "—";
-  return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const noopSubscribe = () => () => {};
+
+/** False during SSR and hydration, true afterwards; locale/timezone formatting waits for it. */
+function useHydrated(): boolean {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
 }
 
-function formatDateTime(iso: string): string {
-  const ms = Date.parse(iso);
-  if (!Number.isFinite(ms)) return "—";
-  return new Date(ms).toLocaleString([], {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
+function makeTimeFormat(nowMs: number, hydrated: boolean): TimeFormat {
+  const parse = (iso: string) => {
+    const ms = Date.parse(iso);
+    return Number.isFinite(ms) ? ms : null;
+  };
+  // Before hydration render a fixed UTC string so server and browser markup match.
+  const utc = (ms: number, from: number, to: number) => new Date(ms).toISOString().slice(from, to).replace("T", " ");
+  return {
+    relative(iso) {
+      const ms = parse(iso);
+      if (ms === null) return "—";
+      const diffSec = Math.max(0, Math.round((nowMs - ms) / 1000));
+      if (diffSec < 45) return "just now";
+      const diffMin = Math.round(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.round(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      const diffDay = Math.round(diffHr / 24);
+      if (diffDay < 30) return `${diffDay}d ago`;
+      return hydrated ? new Date(ms).toLocaleDateString() : utc(ms, 0, 10);
+    },
+    clock(iso) {
+      const ms = parse(iso);
+      if (ms === null) return "—";
+      if (!hydrated) return `${utc(ms, 11, 19)} UTC`;
+      return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    },
+    dateTime(iso) {
+      const ms = parse(iso);
+      if (ms === null) return "—";
+      if (!hydrated) return `${utc(ms, 0, 19)} UTC`;
+      return new Date(ms).toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+    },
+  };
 }
 
 function scoreBadgeClass(score: number | null, verdict?: Verdict | null): string {
@@ -95,6 +120,7 @@ export function ClientsDashboard({
   brand,
   brandName,
   mcpUrl: initialMcpUrl,
+  mcpTools,
   initialData,
   initialGeneratedAt,
   initialOpenConsent = false,
@@ -102,6 +128,35 @@ export function ClientsDashboard({
   const [data, setData] = useState<ClientsDashboardData>(initialData);
   const [mcpUrl, setMcpUrl] = useState<string>(initialMcpUrl);
   const [lastUpdated, setLastUpdated] = useState<string>(initialGeneratedAt);
+  // Re-sync when the server sends a newer payload (e.g. after router.refresh()).
+  const [serverProps, setServerProps] = useState({ initialData, initialMcpUrl, initialGeneratedAt });
+  if (
+    serverProps.initialData !== initialData ||
+    serverProps.initialMcpUrl !== initialMcpUrl ||
+    serverProps.initialGeneratedAt !== initialGeneratedAt
+  ) {
+    setServerProps({ initialData, initialMcpUrl, initialGeneratedAt });
+    setData(initialData);
+    setMcpUrl(initialMcpUrl);
+    setLastUpdated(initialGeneratedAt);
+  }
+  const hydrated = useHydrated();
+  const [clockMs, setClockMs] = useState<number | null>(null);
+  useEffect(() => {
+    const id = window.setInterval(() => setClockMs(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const nowMs = Math.max(clockMs ?? 0, Date.parse(lastUpdated) || 0);
+  const fmt = useMemo(() => makeTimeFormat(nowMs, hydrated), [nowMs, hydrated]);
+  // Only the newest request may write dashboard state; older in-flight polls are aborted.
+  const requestRef = useRef<AbortController | null>(null);
+  const startRequest = useCallback(() => {
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+    return controller;
+  }, []);
+  useEffect(() => () => requestRef.current?.abort(), []);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [autoRefresh, setAutoRefresh] = useState<boolean>(false);
   const [seeding, setSeeding] = useState<boolean>(false);
@@ -118,21 +173,27 @@ export function ClientsDashboard({
   const [toolFilter, setToolFilter] = useState<string>("all");
 
   const refresh = useCallback(async () => {
+    const controller = startRequest();
     setRefreshing(true);
     setError(null);
     try {
-      const res = await fetch(`/api/brands/${encodeURIComponent(brand)}/clients`, { cache: "no-store" });
+      const res = await fetch(`/api/brands/${encodeURIComponent(brand)}/clients`, {
+        cache: "no-store",
+        signal: controller.signal,
+      });
       if (!res.ok) throw new Error(`Refresh failed (HTTP ${res.status})`);
       const json = (await res.json()) as ClientsApiResponse;
+      if (controller.signal.aborted) return;
       setData(json.dashboard);
       setMcpUrl(json.mcpUrl);
       setLastUpdated(json.generatedAt);
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError((err as Error).message || "Could not refresh Retrieval log");
     } finally {
-      setRefreshing(false);
+      if (requestRef.current === controller) setRefreshing(false);
     }
-  }, [brand]);
+  }, [brand, startRequest]);
 
   useEffect(() => {
     if (!autoRefresh) return;
@@ -143,18 +204,28 @@ export function ClientsDashboard({
   }, [autoRefresh, refresh]);
 
   const handleSeedDemo = async () => {
+    const controller = startRequest();
+    setRefreshing(false);
     setSeeding(true);
     setError(null);
     try {
-      const res = await fetch(`/api/brands/${encodeURIComponent(brand)}/clients/seed-demo`, { method: "POST" });
-      if (!res.ok) throw new Error(`Sample seed failed (HTTP ${res.status})`);
+      const res = await fetch(`/api/brands/${encodeURIComponent(brand)}/clients/seed-demo`, {
+        method: "POST",
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? `Sample seed failed (HTTP ${res.status})`);
+      }
       const json = (await res.json()) as ClientsApiResponse;
+      if (controller.signal.aborted) return;
       setData(json.dashboard);
       setLastUpdated(json.generatedAt);
       if (json.dashboard.timelines[0]) {
         setExpandedTimelineIds(new Set([json.dashboard.timelines[0].id]));
       }
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError((err as Error).message || "Could not log sample session");
     } finally {
       setSeeding(false);
@@ -269,7 +340,7 @@ export function ClientsDashboard({
           </div>
           <div className="flex shrink-0 items-center gap-3">
             <span className="hidden text-[11px] text-neutral-400 md:inline">
-              Synced {formatClockTime(lastUpdated)}
+              Synced {fmt.clock(lastUpdated)}
             </span>
             <button
               type="button"
@@ -313,13 +384,18 @@ export function ClientsDashboard({
         <div className="rounded-xl border border-neutral-200 bg-white px-4 py-3.5">
           <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Avg brand-police</div>
           <div className="mt-1.5 flex items-baseline gap-2">
-            {summary.avgScore7d !== null || summary.avgScore !== null ? (
+            {summary.avgScore7d !== null ? (
               <>
-                <span className="text-2xl font-semibold tracking-tight text-neutral-950">
-                  {summary.avgScore7d ?? summary.avgScore}
-                </span>
+                <span className="text-2xl font-semibold tracking-tight text-neutral-950">{summary.avgScore7d}</span>
                 <span className="text-xs text-neutral-500">
                   / 100 · {summary.checks7d} {summary.checks7d === 1 ? "check" : "checks"}
+                </span>
+              </>
+            ) : summary.avgScore !== null ? (
+              <>
+                <span className="text-2xl font-semibold tracking-tight text-neutral-950">{summary.avgScore}</span>
+                <span className="text-xs text-neutral-500">
+                  / 100 · {summary.checksTotal} {summary.checksTotal === 1 ? "check" : "checks"} all-time
                 </span>
               </>
             ) : (
@@ -350,7 +426,9 @@ export function ClientsDashboard({
           </div>
           {hasEvents && (
             <span className="font-mono text-[11px] text-neutral-400">
-              {summary.totalEvents} total {summary.totalEvents === 1 ? "event" : "events"}
+              {data.eventsTruncated
+                ? `latest ${summary.totalEvents} events · older ones not counted`
+                : `${summary.totalEvents} total ${summary.totalEvents === 1 ? "event" : "events"}`}
             </span>
           )}
         </div>
@@ -362,7 +440,7 @@ export function ClientsDashboard({
               <p className="mt-1.5 text-xs leading-relaxed text-neutral-500">
                 Connect Claude Desktop or Claude Code via <span className="font-medium text-neutral-800">Add to Claude</span>, or verify your MCP endpoint locally with{" "}
                 <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[11px] text-neutral-800">
-                  npm run mcp:smoke
+                  npm run mcp:smoke -- {mcpUrl}
                 </code>
                 .
               </p>
@@ -442,8 +520,8 @@ export function ClientsDashboard({
                           )}
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 text-right text-xs text-neutral-500" title={formatDateTime(agent.lastActive)}>
-                        {formatRelativeTime(agent.lastActive)}
+                      <td className="px-5 py-3.5 text-right text-xs text-neutral-500" title={fmt.dateTime(agent.lastActive)}>
+                        {fmt.relative(agent.lastActive)}
                       </td>
                     </tr>
                   );
@@ -499,6 +577,7 @@ export function ClientsDashboard({
                     timeline={timeline}
                     expanded={expandedTimelineIds.has(timeline.id)}
                     onToggle={() => toggleTimeline(timeline.id)}
+                    fmt={fmt}
                   />
                 ))}
               </div>
@@ -577,7 +656,7 @@ export function ClientsDashboard({
                       {filteredEvents.map((ev, idx) => (
                         <tr key={`${ev.ts}-${ev.client}-${ev.tool}-${idx}`} className="align-top hover:bg-neutral-50/70">
                           <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] text-neutral-400" title={ev.ts}>
-                            {formatDateTime(ev.ts)}
+                            {fmt.dateTime(ev.ts)}
                           </td>
                           <td className="whitespace-nowrap px-3 py-2.5 font-mono text-neutral-700">{ev.client}</td>
                           <td className="whitespace-nowrap px-3 py-2.5">
@@ -596,7 +675,7 @@ export function ClientsDashboard({
                           <td className="whitespace-nowrap px-4 py-2.5 text-right">
                             {typeof ev.score === "number" ? (
                               <span
-                                className={`inline-flex rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold ${scoreBadgeClass(ev.score)}`}
+                                className={`inline-flex rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold ${scoreBadgeClass(ev.score, ev.verdict)}`}
                               >
                                 {ev.score}
                               </span>
@@ -643,7 +722,7 @@ export function ClientsDashboard({
             ) : (
               <div className="space-y-4">
                 {/* Compact weekly verdict summary */}
-                <div className="grid grid-cols-3 gap-2 rounded-lg bg-neutral-50 p-2.5 text-center">
+                <div className="grid grid-cols-4 gap-2 rounded-lg bg-neutral-50 p-2.5 text-center">
                   <div>
                     <div className="font-mono text-sm font-semibold text-neutral-950">
                       {data.offBrandStats.totalIssues}
@@ -655,6 +734,12 @@ export function ClientsDashboard({
                       {data.offBrandStats.failedChecks}
                     </div>
                     <div className="text-[11px] text-neutral-500">Fail Verdicts</div>
+                  </div>
+                  <div>
+                    <div className="font-mono text-sm font-semibold text-amber-700">
+                      {data.offBrandStats.needsHumanChecks}
+                    </div>
+                    <div className="text-[11px] text-neutral-500">Needs human</div>
                   </div>
                   <div>
                     <div className="font-mono text-sm font-semibold text-emerald-700">
@@ -729,6 +814,7 @@ export function ClientsDashboard({
         brand={brand}
         brandName={brandName}
         mcpUrl={mcpUrl}
+        mcpTools={mcpTools}
       />
     </div>
   );
@@ -738,10 +824,12 @@ function TimelineCard({
   timeline,
   expanded,
   onToggle,
+  fmt,
 }: {
   timeline: RetrievalTimeline;
   expanded: boolean;
   onToggle: () => void;
+  fmt: TimeFormat;
 }) {
   const showScoreDelta =
     timeline.initialScore !== null &&
@@ -773,7 +861,7 @@ function TimelineCard({
                 {timeline.steps.length} {timeline.steps.length === 1 ? "step" : "steps"}
               </span>
               <span aria-hidden="true">·</span>
-              <span title={formatDateTime(timeline.endedAt)}>{formatRelativeTime(timeline.endedAt)}</span>
+              <span title={fmt.dateTime(timeline.endedAt)}>{fmt.relative(timeline.endedAt)}</span>
             </div>
           </div>
 
@@ -849,7 +937,7 @@ function TimelineCard({
                       </span>
                     )}
                   </div>
-                  <span className="font-mono text-[11px] text-neutral-400">{formatClockTime(step.ts)}</span>
+                  <span className="font-mono text-[11px] text-neutral-400">{fmt.clock(step.ts)}</span>
                 </div>
 
                 {step.resultSummary && <p className="mt-1 text-neutral-700">{step.resultSummary}</p>}

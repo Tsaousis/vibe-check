@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface ClaudeConsentModalProps {
   open: boolean;
@@ -8,47 +8,105 @@ interface ClaudeConsentModalProps {
   brand: string;
   brandName: string;
   mcpUrl: string;
+  /** Tools the MCP endpoint exposes; scopes for tools that are not available are not offered. */
+  mcpTools: string[];
 }
 
-const ALLOWED_SCOPES = [
+const ALLOWED_SCOPES: { title: string; detail: string; tools: string[] }[] = [
   {
     title: "Read brand (identity, voice, direction)",
     detail: "Fetch colour tokens, typography, tone, vocabulary and current focus via get_brand, get_direction and File tools.",
+    tools: ["get_brand", "get_direction"],
   },
   {
     title: "Read references and exemplary work",
     detail: "Query weighted References and approved outputs via get_references, ls, cat, grep and search.",
+    tools: ["get_references", "ls", "cat", "grep", "search"],
   },
   {
     title: "Use skills",
     detail: "Load Brand-specific Skills (TikTok, LinkedIn, Instagram) via get_skill.",
+    tools: ["get_skill"],
   },
   {
     title: "Check outputs against brand rules (brand_police)",
     detail: "Submit drafts, scenes or media to brand_police for a Verdict and concrete fixes.",
+    tools: ["brand_police"],
   },
   {
     title: "Propose rule changes (a human approves)",
     detail: "Submit Proposals via propose_change; nothing goes live until a human accepts the Change review.",
+    tools: ["propose_change"],
   },
 ];
 
-export function ClaudeConsentModal({ open, onClose, brand, brandName, mcpUrl }: ClaudeConsentModalProps) {
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export function ClaudeConsentModal({ open, onClose, brand, brandName, mcpUrl, mcpTools }: ClaudeConsentModalProps) {
   const [step, setStep] = useState<"consent" | "connected">("consent");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [probeState, setProbeState] = useState<"idle" | "checking" | "live" | "error">("idle");
   const [probeMessage, setProbeMessage] = useState<string>("");
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  const handleClose = () => {
+    setStep("consent");
+    setProbeState("idle");
+    setProbeMessage("");
+    onClose();
+  };
+  const handleCloseRef = useRef(handleClose);
+  useEffect(() => {
+    handleCloseRef.current = handleClose;
+  });
+
   useEffect(() => {
     if (!open) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const dialog = dialogRef.current;
+    (dialog?.querySelector<HTMLElement>(FOCUSABLE) ?? dialog)?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        handleCloseRef.current();
+        return;
+      }
+      if (e.key !== "Tab" || !dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (focusable.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !dialog.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !dialog.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [open]);
 
   if (!open) return null;
+
+  const allowedScopes = ALLOWED_SCOPES.filter((scope) => scope.tools.some((t) => mcpTools.includes(t)));
+  const grantedSummary = [
+    "read",
+    mcpTools.includes("get_skill") && "skills",
+    mcpTools.includes("brand_police") && "brand-police",
+    mcpTools.includes("propose_change") && "propose",
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   const desktopUrl = `${mcpUrl}?client=claude-desktop`;
   const codeUrl = `${mcpUrl}?client=claude-code`;
@@ -69,21 +127,15 @@ export function ClaudeConsentModal({ open, onClose, brand, brandName, mcpUrl }: 
     setProbeState("checking");
     setProbeMessage("");
     try {
-      const res = await fetch(`/api/brands/${encodeURIComponent(brand)}/clients`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const res = await fetch(`/api/brands/${encodeURIComponent(brand)}/clients/probe`, { cache: "no-store" });
+      const body = (await res.json().catch(() => null)) as { ok?: boolean; tools?: string[]; error?: string } | null;
+      if (!res.ok || !body?.ok) throw new Error(body?.error ? `MCP endpoint error: ${body.error}` : `HTTP ${res.status}`);
       setProbeState("live");
-      setProbeMessage("Endpoint reachable · ready for MCP tool calls");
+      setProbeMessage(`MCP endpoint live · ${body.tools?.length ?? 0} tools`);
     } catch (err) {
       setProbeState("error");
       setProbeMessage((err as Error).message || "Could not reach endpoint");
     }
-  };
-
-  const handleClose = () => {
-    setStep("consent");
-    setProbeState("idle");
-    setProbeMessage("");
-    onClose();
   };
 
   return (
@@ -96,7 +148,11 @@ export function ClaudeConsentModal({ open, onClose, brand, brandName, mcpUrl }: 
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-2xl">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-2xl outline-none"
+      >
         {/* Top bar */}
         <div className="flex items-start justify-between gap-4 border-b border-neutral-100 px-6 py-5">
           <div>
@@ -138,7 +194,7 @@ export function ClaudeConsentModal({ open, onClose, brand, brandName, mcpUrl }: 
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Allowed</div>
               <ul className="mt-3 divide-y divide-neutral-100 rounded-xl border border-neutral-200 bg-white">
-                {ALLOWED_SCOPES.map((scope) => (
+                {allowedScopes.map((scope) => (
                   <li key={scope.title} className="flex items-start gap-3 px-4 py-3">
                     <span
                       className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-white"
@@ -214,7 +270,7 @@ export function ClaudeConsentModal({ open, onClose, brand, brandName, mcpUrl }: 
                   }`}
                 />
                 <span className="font-medium">
-                  {probeMessage || "Access granted · read, skills, brand-police & propose only"}
+                  {probeMessage || `Access granted · ${grantedSummary} only`}
                 </span>
               </div>
               <button

@@ -1,0 +1,42 @@
+import matter from "gray-matter";
+import type { Frontmatter, SourceKind, SourceTag } from "@/lib/types";
+
+const SOURCE_KINDS: SourceKind[] = ["web", "css", "instagram", "linkedin", "tiktok", "brandbook", "slack", "ref", "human", "studio"];
+const SRC_RE = /\[src:\s*([a-z]+):([^\]]*)\]/g;
+
+export function parseFile(content: string): { frontmatter: Frontmatter; body: string } {
+  const { data, content: body } = matter(content);
+  return { frontmatter: data as Frontmatter, body };
+}
+
+export function serializeFile(frontmatter: Frontmatter, body: string): string {
+  return matter.stringify(body.startsWith("\n") ? body : `\n${body}`, frontmatter);
+}
+
+export function formatSourceTag(tag: SourceTag): string {
+  return `[src: ${tag.kind}:${tag.detail}]`;
+}
+
+export function parseSourceTags(text: string): SourceTag[] {
+  return [...text.matchAll(SRC_RE)]
+    .filter((m) => SOURCE_KINDS.includes(m[1] as SourceKind))
+    .map((m) => ({ kind: m[1] as SourceKind, detail: m[2].trim() }));
+}
+
+export interface ParsedRule {
+  text: string; // rule text without the source tag
+  sources: SourceTag[];
+  raw: string; // the full line
+  line: number;
+}
+
+/** Rules are Markdown list items that end with one or more `[src: ...]` tags. */
+export function extractRules(body: string): ParsedRule[] {
+  return body.split("\n").flatMap((raw, i) => {
+    const m = raw.match(/^\s*[-*]\s+(.*)$/);
+    if (!m) return [];
+    const sources = parseSourceTags(m[1]);
+    if (!sources.length) return [];
+    return [{ text: m[1].replace(SRC_RE, "").trim(), sources, raw, line: i + 1 }];
+  });
+}

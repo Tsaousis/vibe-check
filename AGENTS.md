@@ -1,10 +1,18 @@
-# AGENTS.md
+<!-- BEGIN:nextjs-agent-rules -->
 
-- Spec is Linear issue VIB-5 (team "Vibe Check Berlin"); tickets are VIB-6..VIB-23. Use `GLOSSARY.md` terms in code, UI and docs.
-- Storage follows ADR-0001: append-only. Never update or delete a File in place; write a new Version.
-- Everything that touches data goes through the `BrandStore` interface (`src/lib/brand-store/types.ts`); never import a concrete store inside agents or brand-police — take it as a parameter.
-- Every LLM call goes through the `Llm` interface (`src/lib/llm/types.ts`) with a stable `task` name, so tests use `FakeLlm` fixtures and run offline.
-- Tests exercise seams (brand-service, MCP) and external behaviour only, never prompt wording or internals.
-- Run `npm test`, `npm run typecheck` and `npm run lint` before pushing.
-- Don't add `Co-authored-by:` trailers or "Generated with" lines for AI tools to commits or PRs.
-- Before an architectural or product decision not settled in the spec, ADR or glossary, ask Constantinos (Costo, @Costopoulos) and Costas (Tsaou, @Tsaousis).
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+## Vibe Check rules for agents
+
+- Use the vocabulary in `GLOSSARY.md` (Brand, Brand home, File, Version, Rule, Source, Proposal, Verdict...). Read `docs/spec.md` and `docs/adr/` before coding.
+- Storage is ClickHouse, append-only (ADR-0001): never UPDATE/DELETE; go through `src/brand-store`, never import `src/lib/clickhouse.ts` elsewhere.
+- UI, Slack bot, MCP tools and onboarding call `src/brand-service`; extend it one file per operation.
+- One file per MCP tool (`src/mcp/tools/`) and per connector (`src/connectors/`), registered in the folder's `index.ts`.
+- `npm test` must pass (needs a running ClickHouse; tests create and drop a throwaway database).
+- Commits: English, prefixed with the Linear ticket id (`VIB-N: ...`), no `Co-authored-by` trailers. Branches: `feat/<what>`.

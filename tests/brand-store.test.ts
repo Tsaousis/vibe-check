@@ -1,0 +1,58 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { testStore, uniqueBrand } from "./helpers";
+
+const store = testStore();
+afterAll(() => store.close());
+
+describe("brand-store", () => {
+  it("keeps every Version, reads the latest, lists history", async () => {
+    const brand = uniqueBrand();
+    await store.writeFile({ brand, path: "voice/tone.md", content: "---\nconfidence: low\n---\nv1", source: "test", author: "a" });
+    await store.writeFile({ brand, path: "voice/tone.md", content: "---\nconfidence: high\n---\nv2", source: "test", author: "b" });
+
+    const latest = await store.readFile(brand, "voice/tone.md");
+    expect(latest?.version).toBe(2);
+    expect(latest?.content).toContain("v2");
+    expect(latest?.frontmatter.confidence).toBe("high");
+
+    const first = await store.readFile(brand, "voice/tone.md", 1);
+    expect(first?.content).toContain("v1");
+
+    const history = await store.fileHistory(brand, "voice/tone.md");
+    expect(history.map((v) => v.version)).toEqual([2, 1]);
+    expect(history.map((v) => v.author)).toEqual(["b", "a"]);
+  });
+
+  it("lists current Files and treats a deletion as a Version", async () => {
+    const brand = uniqueBrand();
+    await store.writeFile({ brand, path: "README.md", content: "hi", source: "test", author: "a" });
+    await store.writeFile({ brand, path: "identity/colors.md", content: "#1F3D36", source: "test", author: "a" });
+    expect((await store.listFiles(brand)).map((f) => f.path)).toEqual(["README.md", "identity/colors.md"]);
+    expect((await store.listFiles(brand, { prefix: "identity" })).map((f) => f.path)).toEqual(["identity/colors.md"]);
+    expect(await store.listBrands()).toContain(brand);
+
+    await store.deleteFile(brand, "identity/colors.md", { source: "test", author: "a" });
+    expect((await store.listFiles(brand)).map((f) => f.path)).toEqual(["README.md"]);
+    expect(await store.readFile(brand, "identity/colors.md")).toBeNull();
+    expect((await store.fileHistory(brand, "identity/colors.md")).map((v) => v.deleted)).toEqual([true, false]);
+  });
+
+  it("greps and searches current Files", async () => {
+    const brand = uniqueBrand();
+    await store.writeFile({ brand, path: "voice/tone.md", content: "Plain words.\nNo hype words. [src: human:Head of Brand]", source: "t", author: "a" });
+    await store.writeFile({ brand, path: "identity/colors.md", content: "Forest #1F3D36", source: "t", author: "a" });
+    expect(await store.grep(brand, "hype")).toEqual([{ path: "voice/tone.md", line: 2, text: "No hype words. [src: human:Head of Brand]" }]);
+    const hits = await store.search(brand, "forest colors");
+    expect(hits[0].path).toBe("identity/colors.md");
+  });
+
+  it("writes and reads Assets", async () => {
+    const brand = uniqueBrand();
+    const meta = await store.writeAsset(brand, "assets/logo/x.svg", Buffer.from("<svg/>"), { originalUrl: "https://example.com/x.svg" });
+    expect(meta.sha256).toHaveLength(64);
+    const asset = await store.readAsset(brand, "assets/logo/x.svg");
+    expect(asset?.data.toString()).toBe("<svg/>");
+    expect(asset?.meta.originalUrl).toBe("https://example.com/x.svg");
+    expect((await store.listAssets(brand)).map((a) => a.path)).toEqual(["assets/logo/x.svg"]);
+  });
+});

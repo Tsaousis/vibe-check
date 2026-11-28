@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBrandStore } from "@/brand-store";
+import { assertBrandId, getBrandStore, normalizePath } from "@/brand-store";
 import { FileTree } from "@/components/file-tree";
 import { appBaseUrl } from "@/lib/env";
 
@@ -15,12 +15,15 @@ type Props = {
 export default async function ContextView({ params, searchParams }: Props) {
   const { brand } = await params;
   const { path, version } = await searchParams;
+  if (!isValid(() => assertBrandId(brand))) notFound();
   const store = getBrandStore();
   const files = await store.listFiles(brand);
   if (files.length === 0) notFound();
 
   const selected = path ?? (files.find((f) => f.path === "README.md") ?? files[0]).path;
-  const file = await store.readFile(brand, selected, version ? Number(version) : undefined);
+  const versionNo = version === undefined ? undefined : Number(version);
+  const readable = isValid(() => normalizePath(selected)) && (versionNo === undefined || (Number.isInteger(versionNo) && versionNo > 0));
+  const file = readable ? await store.readFile(brand, selected, versionNo) : null;
   const history = file ? await store.fileHistory(brand, selected) : [];
   const mcpUrl = `${appBaseUrl()}/api/mcp/${brand}`;
 
@@ -79,4 +82,13 @@ export default async function ContextView({ params, searchParams }: Props) {
       </main>
     </div>
   );
+}
+
+function isValid(check: () => unknown): boolean {
+  try {
+    check();
+    return true;
+  } catch {
+    return false;
+  }
 }

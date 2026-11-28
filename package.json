@@ -11,7 +11,10 @@
     "db:up": "docker compose up -d clickhouse",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "tunnel": "bash scripts/tunnel.sh",
+    "mcp:smoke": "tsx scripts/mcp-smoke.ts",
+    "events": "tsx scripts/events.ts"
   },
   "dependencies": {
     "@clickhouse/client": "^1.25.0",

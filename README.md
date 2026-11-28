@@ -1,127 +1,232 @@
 # Vibe Check
 
-The Brand home every AI agent reads before making anything public. Built for the Big Berlin Hack (Qontext track "Brand as Software"). Product spec: [`docs/spec.md`](docs/spec.md). Vocabulary: [`GLOSSARY.md`](GLOSSARY.md). Storage decision: [`docs/adr/0001-clickhouse-append-only-brand-store.md`](docs/adr/0001-clickhouse-append-only-brand-store.md).
+**The Brand home every AI agent reads before making anything public.**
 
-## Setup
+Built for the Big Berlin Hack (Qontext track — *Brand as Software*). Vibe Check builds a structured, versioned **Brand home** from a company's website, brand book, Figma library and Slack, learns taste from what the team says in one tap, serves Brand context and **Skills** to any **Client agent** over MCP, and checks every output with **brand-police** before it goes public.
 
-Requirements: Node 20+ (tested on 24), npm, Docker (for local ClickHouse).
+- Product spec: [`docs/spec.md`](docs/spec.md)
+- Domain vocabulary: [`GLOSSARY.md`](GLOSSARY.md)
+- Storage ADR: [`docs/adr/0001-clickhouse-append-only-brand-store.md`](docs/adr/0001-clickhouse-append-only-brand-store.md)
+- Technical reference for the jury (MCP tools, brand-police contract, Brand home layout): [`docs/technical-reference.md`](docs/technical-reference.md)
+- Partner APIs, frameworks & tools: [`docs/tech-stack.md`](docs/tech-stack.md)
+- Connecting Claude Desktop / Claude Code & Creation skills: [`docs/client-agents.md`](docs/client-agents.md)
+- Security & Aikido scan: [`docs/security.md`](docs/security.md)
+- 2-minute demo video script & submission checklist: [`docs/demo-script.md`](docs/demo-script.md)
 
-```bash
-npm install
-cp .env.example .env          # fill in keys you have; ClickHouse defaults match docker-compose
-npm run db:up                 # local ClickHouse on :8123 (user default / password vibe)
-npm run migrate               # creates the database and tables
-npm run seed                  # loads fixture Brand homes (telli, Arbio) from fixtures/brands/
-npm run dev                   # http://localhost:3000
+---
+
+## Architecture overview
+
+Vibe Check is a **single Next.js (App Router) TypeScript application** with a companion **Slack Curator bot** running in Socket Mode, backed exclusively by **ClickHouse** in an append-only model ([ADR-0001](docs/adr/0001-clickhouse-append-only-brand-store.md)).
+
+```text
+  Client agents (Claude Desktop, Claude Code, Cursor, n8n)
+        │  Streamable HTTP MCP (/api/mcp/<brand>)
+        ▼
+┌───────────────────────────────────────────────────────────────────┐
+│  Next.js App (Web UI · Internal API · MCP Server · Asset Routes)  │
+│                                                                   │
+│  src/mcp/            Per-Brand MCP tools + Retrieval log hook     │
+│  src/brand-service/  Operations: onboard, propose, accept/reject, │
+│                      police, scoutReferences, figma, brandbook    │
+│  src/agents/         Gemini agents (Curator on main; Onboarding,  │
+│                      Skill writer, brand-police, Ref. scout: #2)  │
+│  src/connectors/     RawSource[] fetchers (web, PDF, Figma, ...)  │
+│  src/brand-store/    Core storage seam (hides ClickHouse & disk)  │
+└───────────────┬───────────────────────────────────┬───────────────┘
+                │                                   │
+                ▼                                   ▼
+   ┌─────────────────────────┐          ┌───────────────────────┐
+   │  ClickHouse (ADR-0001)  │          │  Local disk Assets    │
+   │  • file_versions        │          │  data/assets/<brand>/ │
+   │  • proposal_events      │          │  + .meta/*.json       │
+   │  • events (Retrieval)   │          └───────────────────────┘
+   └────────────▲────────────┘
+                │  Socket Mode (@slack/bolt)
+   ┌────────────┴────────────┐
+   │  Slack Curator Bot      │  ("no faces, no alcohol" → Yes/Edit/No)
+   │  npm run slack          │
+   └─────────────────────────┘
 ```
 
-- Context view: http://localhost:3000/brands/arbio
-- MCP endpoint (streamable HTTP, one per Brand): `http://localhost:3000/api/mcp/<brand>`
+### Core seams & storage rules
 
-Connect Claude Code:
+- **`src/brand-store`**: The only module allowed to import `src/lib/clickhouse.ts`. Never runs `UPDATE` or `DELETE` (ADR-0001):
+  - `file_versions`: every write inserts a new immutable **Version**; the current **File** is the latest Version per `(brand, path)`; deletion writes a Version with `deleted = 1`.
+  - `proposal_events`: **Proposal** status transitions (`pending` → `accepted` | `rejected`); the latest event wins.
+  - `events`: **Retrieval log** recording every MCP tool call and `brand-police` score.
+  - **Assets**: stored on local disk at `ASSETS_DIR/<brand>/<path>` with sidecar metadata (original URL, fetch date, SHA-256) in `.meta/<path>.json`.
+- **`src/brand-service`**: Second seam called by the UI, Slack bot, MCP tools, and CLI scripts. Accepting a **Proposal** writes new File Versions and regenerates affected **Skills** in one step.
+- **Client agents create; Vibe Check never renders content itself**: Client agents bring their own **Creation skills** (e.g. Remotion for TikTok MP4s, `creation-skills/linkedin-post` for LinkedIn) and read this Brand's **Skills**, **Rules**, and **References** over MCP before calling `brand_police`.
+
+---
+
+## Setup from a fresh clone
+
+### Requirements
+
+- **Node.js 20+** (tested on Node 24) and **npm**
+- **Docker** (for local ClickHouse) — or a **ClickHouse Cloud** instance
+- Optional for live AI / integrations: `GEMINI_API_KEY`, `TAVILY_API_KEY`, Slack tokens (`SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`), `FIGMA_TOKEN`, and `cloudflared` (for Claude Desktop)
+
+### 1. Install and configure environment
+
+```bash
+git clone https://github.com/Costopoulos/vibe-check.git
+cd vibe-check
+npm install
+cp .env.example .env
+```
+
+Default ClickHouse values in `.env.example` match `docker-compose.yml` (`http://localhost:8123`, user `default`, password `vibe`, database `vibe_check`). Add `GEMINI_API_KEY` (and optionally `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`) to `.env` or `.env.local`.
+
+> **Using ClickHouse Cloud instead of Docker**: set `CLICKHOUSE_URL` (e.g. `https://<host>.clickhouse.cloud:8443`), `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`, and `CLICKHOUSE_DATABASE` in `.env`, skip `npm run db:up`, and run `npm run migrate && npm run seed`.
+
+### 2. Start ClickHouse, migrate, seed, and run
+
+```bash
+npm run db:up          # starts local ClickHouse on :8123
+npm run migrate        # creates database and append-only tables
+npm run seed           # loads pre-built Brand homes (telli, Arbio) from fixtures/brands/
+npm run dev            # starts Next.js app on http://localhost:3000
+```
+
+Open:
+- Brands index: http://localhost:3000
+- Context view (Arbio): http://localhost:3000/brands/arbio
+- Context view (telli): http://localhost:3000/brands/telli
+- Per-Brand MCP endpoint: `http://localhost:3000/api/mcp/<brand>`
+
+### 3. Demo reset (one command, offline)
+
+Before any demo run or recording, restore the exact clean demo state — drops the ClickHouse database and local Assets, then re-seeds **telli** and **Arbio** only (leaving **Qontext** absent so it can be onboarded live):
+
+```bash
+npm run demo:reset
+```
+
+---
+
+## Connecting Client agents (Claude Code & Claude Desktop)
+
+Full instructions, Creation skills setup (Remotion for TikTok + `creation-skills/linkedin-post`), and example prompts live in [`docs/client-agents.md`](docs/client-agents.md).
+
+### Claude Code (local, no tunnel needed)
 
 ```bash
 claude mcp add --transport http arbio "http://localhost:3000/api/mcp/arbio?client=claude-code"
 claude mcp list   # arbio: ... ✔ Connected
 ```
 
-For Claude Desktop, run `npm run tunnel` (cloudflared quick tunnel) and add the printed URL as a custom connector. Tools, tunnel, connector setup and the demo Creation skills (Remotion for TikTok, a LinkedIn skill): [`docs/client-agents.md`](docs/client-agents.md).
+### Claude Desktop (via cloudflared quick tunnel)
 
-To use ClickHouse Cloud instead of Docker, set `CLICKHOUSE_URL` (e.g. `https://<host>.clickhouse.cloud:8443`), `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`, `CLICKHOUSE_DATABASE` and run `npm run migrate && npm run seed`.
+Claude Desktop calls custom connectors from Anthropic's cloud, so `localhost` is exposed via a zero-config `cloudflared` quick tunnel:
+
+```bash
+npm run dev            # terminal 1
+npm run tunnel         # terminal 2 (prints per-Brand HTTPS MCP URLs)
+```
+
+In Claude Desktop (or claude.ai): **Settings → Connectors → Add custom connector** → paste the printed `https://<random>.trycloudflare.com/api/mcp/arbio?client=claude-desktop` URL (leave OAuth blank).
+
+Verify the endpoint and Retrieval log from the CLI:
+
+```bash
+npm run mcp:smoke -- "http://localhost:3000/api/mcp/arbio"
+npm run events -- arbio 10
+```
+
+---
 
 ## Slack Curator bot
 
-Someone states taste in Slack ("@vibecheck bro, we don't do it this way. No faces of guests, and no alcohol. Ever."); the Curator (Gemini) replies in-thread with a Proposal ("Add these 2 rules?") and Yes / Edit / No buttons. Yes writes new File Versions, regenerates the affected Skills and replies "Live. Skills regenerated (...)". Untagged messages in watched channels are read too; small talk is ignored. The same Proposal shows up in Change reviews (`proposal_events`); a decision made there updates the Slack message within ~5 s.
+When someone states taste in Slack (e.g. `"@vibecheck bro, we don't do it this way. No faces of guests, and no alcohol. Ever."`), the **Curator** (Gemini) replies in-thread with a **Proposal** (*"Add these 2 rules?"*) and **Yes / Edit / No** buttons. Tapping **Yes** writes new File Versions, regenerates affected Skills, and replies *"Live. Skills regenerated (...)"*. Untagged messages in watched channels are monitored too; small talk is ignored. Decisions made in the web Change reviews UI sync back to Slack within ~5 seconds.
 
-The bot runs next to the app in Socket Mode (no public URL):
+The bot runs in **Socket Mode** (no public webhook needed):
 
-1. https://api.slack.com/apps → Create New App → From a manifest → paste [`slack/manifest.yml`](slack/manifest.yml) → install to the demo workspace.
-2. Basic Information → App-Level Tokens → generate one with `connections:write` → `SLACK_APP_TOKEN` (`xapp-...`). OAuth & Permissions → Bot User OAuth Token → `SLACK_BOT_TOKEN` (`xoxb-...`). Put both in `.env.local`, plus `GEMINI_API_KEY`.
-3. Optional: `SLACK_BRAND` (default `arbio`) and `SLACK_WATCH_CHANNELS` (default `marketing`; comma-separated, `*` = every channel the bot is in).
-4. In Slack: create #marketing and `/invite @vibecheck`.
-5. `npm run dev` in one terminal, `npm run slack` in another.
+1. Go to https://api.slack.com/apps → **Create New App → From a manifest** → paste [`slack/manifest.yml`](slack/manifest.yml) → install to your workspace.
+2. **Basic Information → App-Level Tokens** → generate a token with `connections:write` → set `SLACK_APP_TOKEN` (`xapp-...`).
+3. **OAuth & Permissions → Bot User OAuth Token** → set `SLACK_BOT_TOKEN` (`xoxb-...`). Add both plus `GEMINI_API_KEY` to `.env.local`.
+4. Optional: `SLACK_BRAND` (default `arbio`) and `SLACK_WATCH_CHANNELS` (default `marketing`; comma-separated or `*`).
+5. Create `#marketing` in Slack and run `/invite @vibecheck`.
+6. Run `npm run dev` in terminal 1 and `npm run slack` in terminal 2.
 
-Code: `src/agents/curator.ts` (Gemini prompt + validation), `src/brand-service/propose.ts` (Curator → Proposal with File changes), `src/brand-service/skills.ts` (default Skill writer used by `accept`; VIB-17 can replace it via `skillWriter`), `src/slack/flow.ts` (Slack-free message → Proposal → decision flow, tested in `tests/curator.test.ts`), `src/slack/blocks.ts` (Block Kit + Edit modal), `src/slack/bot.ts` (`@slack/bolt` wiring).
+---
 
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Next.js dev server (UI, API, MCP) |
-| `npm run migrate` | Applies `db/migrations/*.sql` not yet applied |
-| `npm run slack` | Slack Curator bot (Socket Mode); needs `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`, `GEMINI_API_KEY` |
-| `npm run seed [brand...]` | Seeds fixture Brand homes; idempotent (new Version only on change) |
-| `npm run figma -- <brand> <figma-file-url>` | Imports a Figma library (colour/text styles, variables, logo frames) into the Brand's identity Files and Assets. `--record <name>` saves the API responses as a fixture, `--replay <name>` uses one instead of the API |
-| `npm run demo:reset` | Restores the exact demo state offline: drops the database and Assets, re-seeds telli + Arbio only (Qontext absent, to onboard live) |
-| `npm run import:brandbook -- <brand> <url\|file.pdf>... [--snapshot]` | Imports a brand book (guidelines site and/or PDF) into high-Confidence Files tagged `[src: brandbook:<page>]`; `--snapshot` writes the Brand home to `fixtures/brands/<brand>/` |
-| `npm test` | Seam tests against a throwaway ClickHouse database (created and dropped per run) |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run tunnel [-- port]` | cloudflared quick tunnel to the app; prints per-Brand MCP URLs for Claude Desktop / Claude Code |
-| `npm run mcp:smoke -- [url]` | Real MCP client against an endpoint (default `$APP_BASE_URL/api/mcp/arbio`): lists tools, calls the brand tools |
-| `npm run events -- [brand] [limit]` | Latest Retrieval log Events from ClickHouse |
+| `npm run build` | Production build |
+| `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
+| `npm test` | Seam tests against a throwaway ClickHouse database (created & dropped per run; offline via recorded fixtures) |
+| `npm run db:up` | Starts local ClickHouse via `docker-compose.yml` |
+| `npm run migrate` | Applies pending SQL files in `db/migrations/` |
+| `npm run seed [brand...]` | Seeds fixture Brand homes idempotently (new Version only on change) |
+| `npm run demo:reset` | Drops DB + Assets and re-seeds `telli` + `arbio` only (`qontext` absent for live onboarding) |
+| `npm run slack` | Starts the Slack Curator bot in Socket Mode |
+| `npm run tunnel [-- port]` | Opens a `cloudflared` quick tunnel and prints per-Brand MCP URLs |
+| `npm run mcp:smoke -- [url]` | Runs a real MCP client against an endpoint and verifies Brand tools |
+| `npm run events -- [brand] [limit]` | Prints latest Retrieval log events from ClickHouse |
+| `npm run figma -- <brand> <url>` | Imports Figma colour/text styles, variables, and SVG logo frames (`--replay arbio-library` for offline demo) |
+| `npm run import:brandbook -- <brand> <url\|file.pdf>` | Imports a brand book (web or PDF) into high-Confidence Files tagged `[src: brandbook:<page>]` |
 
-Tests need ClickHouse running (`npm run db:up`). Gemini and Tavily are replaced by recorded fixtures (`fixtures/recordings/`); record new ones with real keys and `VIBE_RECORD_FIXTURES=1`.
+> Tests require a running ClickHouse (`npm run db:up`). Gemini, Tavily, and HTTP fetches replay from `fixtures/recordings/`; record missing fixtures with real keys and `VIBE_RECORDED_FIXTURES=1 VIBE_RECORD_FIXTURES=1` (replay mode must stay on; `VIBE_RECORD_FIXTURES=1` alone calls the live services without saving).
 
-## Architecture / where to add things
+---
 
-```
+## Repository structure
+
+```text
 src/
-  domain/          Shared types: BrandFile, FileVersion, Rule + source tags [src: kind:detail], Proposal,
+  domain/          Shared types: BrandFile, FileVersion, Rule, [src: kind:detail], Proposal,
                    PoliceResult/Verdict, RetrievalEvent, RawSource. Import from "@/domain".
-  brand-store/     Core seam. BrandStore interface (types.ts) + ClickHouse implementation. Files, Versions,
-                   grep/search, Assets (local disk), proposal_events, Retrieval log. Nothing else touches ClickHouse.
-  brand-service/   Second seam. onboard, answerConflict, propose, accept, reject, police, scoutReferences.
-                   UI, Slack bot, MCP tools and onboarding call this. propose/accept/reject work; the rest are typed stubs.
-  agents/          Gemini agents, one file each (curator.ts). Called only from brand-service.
-  slack/           Curator Slack bot: flow.ts (Slack-free logic), blocks.ts (Block Kit), bot.ts (@slack/bolt).
-  mcp/             MCP server per Brand. tools/<tool>.ts = one tool each (defineTool), registered in tools/index.ts.
-                   Every tool call is written to the Retrieval log automatically.
-  connectors/      One file per connector producing RawSource[]; register in connectors/index.ts.
+  brand-store/     Core seam (BrandStore + ClickHouseBrandStore + DiskAssets). Only module touching ClickHouse.
+  brand-service/   Second seam: onboard, answerConflict, propose, accept, reject, police, scoutReferences, figma, brandbook.
+  agents/          Gemini agents: Curator (src/agents/curator.ts); Onboarding, Skill writer, brand-police, Reference scout land with PR #2.
+  slack/           Slack Curator bot: flow.ts (Slack-free logic), blocks.ts (Block Kit), bot.ts (@slack/bolt).
+  mcp/             Per-Brand MCP server. One file per tool in tools/<tool>.ts, registered in tools/index.ts.
+  connectors/      RawSource[] connectors (brandbook-web, brandbook-pdf, figma, ...), registered in connectors/index.ts.
   ai/              Llm (Gemini) and Research (Tavily) interfaces, live clients, recorded-fixture replay.
-  app/             Next.js App Router: / (Brands), /brands/[brand] (Context view), /api/mcp/[brand] (MCP),
-                   /api/brands/[brand]/assets/... (Assets).
-  lib/             env, ClickHouse client, migrate, seed.
-db/migrations/     ClickHouse SQL, applied in order by `npm run migrate`.
-fixtures/brands/   Demo Brand homes: <brand>/files/**.md, <brand>/assets/** and assets.json (original Asset URLs).
-                   telli is imported from brand.telli.com; Arbio is curated from arbio.com.
-fixtures/brandbooks/ Public brand-book PDFs used as fixtures (Make's brand guidelines).
-tests/             Seam tests (brand-store, brand-service, MCP over HTTP).
+  app/             Next.js App Router: / (Brands), /brands/[brand] (Context), /api/mcp/[brand] (MCP), /api/brands/[brand]/assets/...
+  lib/             env, ClickHouse client, migrate, seed, demo-reset, snapshot.
+creation-skills/   Client-side Creation skills (linkedin-post/SKILL.md).
+db/migrations/     Append-only ClickHouse SQL migrations.
+docs/              Spec, ADRs, jury technical reference, tech stack, Client agent guide, security, demo script.
+fixtures/          Demo Brand homes (arbio, telli), brand-book PDFs, and recorded AI/HTTP fixtures.
+slack/             Slack App manifest (manifest.yml).
+tests/             Seam tests (brand-store, brand-service, MCP over HTTP, Curator, Figma, brand-book).
 ```
 
-- **New MCP tool**: add `src/mcp/tools/<name>.ts` exporting `defineTool({...})`, add it to `src/mcp/tools/index.ts`, add a case to `tests/mcp.test.ts`.
-- **New brand-service operation**: implement it in `src/brand-service/<op>.ts` and replace the stub in `src/brand-service/index.ts`.
-- **New connector**: add `src/connectors/<id>.ts` implementing `Connector`, register it in `src/connectors/index.ts`.
-- **Schema change**: add `db/migrations/00N_<name>.sql` (append-only: never UPDATE/DELETE Files).
+### Figma connector quick try (offline)
 
-### Storage model (ADR-0001)
+`src/connectors/figma.ts` reads colour/text styles, local variables (Enterprise; skipped gracefully otherwise), and logo frames (exported as SVG) into `identity/colors.md`, `identity/typography.md`, `identity/tokens.md`, and `identity/logo.md` inside `<!-- figma:start -->...<!-- figma:end -->` markers with `[src: figma:<fileKey>/<style>]` tags:
 
-- `file_versions`: every write inserts a new Version; the current File is the latest Version per `(brand, path)`; a deletion is a Version with `deleted = 1`.
-- `proposal_events`: Proposal status transitions (`pending` → `accepted` | `rejected`); the latest event wins.
-- `events`: Retrieval log (what each Client agent read, brand-police scores).
-- Assets: `ASSETS_DIR/<brand>/<path>` on disk, metadata (original URL, date, sha256) in a sidecar.
+```bash
+npm run figma -- arbio aRb1oBrandL1brary --replay arbio-library
+```
 
-### Figma connector
+---
 
-`src/connectors/figma.ts` reads a Figma file with `FIGMA_TOKEN`: colour and text styles (file + published styles), local variables (Enterprise plan only; skipped and logged otherwise) and logo frames (frames/components named like `logo`, `wordmark`, `logomark`, exported as SVG). `src/brand-service/figma.ts` writes them into `identity/colors.md`, `identity/typography.md`, `identity/tokens.md` and `identity/logo.md` inside a `<!-- figma:start -->...<!-- figma:end -->` section (replaced on re-import, new Version only on change), with every Rule tagged `[src: figma:<fileKey>/<style>]`, and stores logo exports as Assets under `logo/figma-*.svg`. Onboarding runs it with `onboard(brand, url, { connectors: ["figma"], targets: { figma: "<figma-file-url>" } })`. Try it offline: `npm run figma -- arbio aRb1oBrandL1brary --replay arbio-library`.
+## Environment variables
 
-## Environment
+See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `VIBE_RECORDED_FIXTURES`). `.env` and `.env.local` are gitignored; never commit secrets.
 
-See [`.env.example`](.env.example) for every variable (ClickHouse, Gemini, Tavily, Slack, Figma). `.env` and `.env.local` are gitignored; never commit secrets.
+---
 
 ## Claude Desktop dry run (pending human run)
 
-Status: **pending human run**. Already verified from the dev VM (not Claude Desktop): through a cloudflared quick tunnel, a real MCP client (`npm run mcp:smoke`) and Claude Code (`claude mcp list` ✔ Connected) reach the Arbio endpoint; `get_brand`, `get_skill("tiktok")`, `get_direction`, `search` and `get_references` return Arbio content, and each call writes one Event to ClickHouse.
+Status: **pending human run**. Already verified from the dev VM (not Claude Desktop): through a `cloudflared` quick tunnel, `npm run mcp:smoke` and Claude Code (`claude mcp list` ✔ Connected) reach the Arbio endpoint; `get_brand`, `get_skill("tiktok")`, `get_direction`, `search`, and `get_references` return Arbio content and log one Event per call in ClickHouse.
 
-Run on a laptop with Claude Desktop (steps in [`docs/client-agents.md`](docs/client-agents.md)) and fill in the results:
+Run on the demo laptop with Claude Desktop (steps in [`docs/client-agents.md`](docs/client-agents.md)) and fill in the results:
 
-- [ ] `npm run dev` + `npm run tunnel`; custom connector added with the printed URL (`...?client=claude-desktop`). Connector shows the tools: yes / no
-- [ ] In a chat, `get_brand`, `get_skill("tiktok")`, `get_direction` and `search` ("winter") return Arbio content: yes / no
-- [ ] `npm run events -- arbio 10` shows one Event per call with client `claude-desktop`: yes / no
-- [ ] Claude mentions or follows the brand_police instruction (server instructions / end of `get_skill`): yes / no
-- [ ] Remotion skills uploaded (Settings > Capabilities > Skills, code execution on); Claude can create a Remotion project in the sandbox (`npm install` works): yes / no
-- [ ] `npx remotion render` produces an MP4 in the sandbox (Chrome Headless Shell download + render): **render works / doesn't** (error: ...)
-- [ ] The rendered MP4 (or frames / scene spec) can be sent to `brand_police` from Desktop (once VIB-10 lands): **brand_police reachable / not**
-- [ ] LinkedIn post via `creation-skills/linkedin-post` + `get_skill("linkedin")`: yes / no
+- [ ] `npm run dev` + `npm run tunnel`; custom connector added (`...?client=claude-desktop`) and tools visible
+- [ ] `get_brand`, `get_skill("tiktok")`, `get_direction`, and `search` return Arbio content
+- [ ] `npm run events -- arbio 10` shows one Event per call with client `claude-desktop`
+- [ ] Claude follows the `brand_police` instruction from server instructions / `get_skill`
+- [ ] Remotion skills uploaded (Code execution enabled); `npx remotion render` produces MP4 in sandbox (fallback: Claude Code local render)
+- [ ] Rendered MP4 / frames / scene spec sent to `brand_police`
+- [ ] LinkedIn post generated via `creation-skills/linkedin-post` + `get_skill("linkedin")`
 
-Decision: **Desktop / Code** for the on-stage Client agent (go/no-go). Fallback per spec: Claude Code (local render, local MCP) if Desktop can't render or reach brand_police.
-
+Decision: **Desktop / Code** for the on-stage Client agent (go/no-go). Fallback per spec: Claude Code (local render, local MCP) if Desktop can't render or reach `brand_police`.

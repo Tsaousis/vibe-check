@@ -58,7 +58,6 @@ export function StudioWorkspace({
   const [selectedPieceId, setSelectedPieceId] = useState<string>(pieces[0]?.id ?? "");
   const [seeding, setSeeding] = useState(false);
   const [seedError, setSeedError] = useState<string | null>(null);
-  const [pendingCount, setPendingCount] = useState(pendingProposals);
 
   const selectedPiece = useMemo(
     () => pieces.find((p) => p.id === selectedPieceId) ?? pieces[0],
@@ -132,6 +131,14 @@ export function StudioWorkspace({
     : undefined;
   const activeFeedbackVersion = v2 ?? v1;
   const scoreDelta = v1 && v2 ? v2.score - v1.score : 0;
+  const v2HardIssues = v2 ? v2.issues.filter((i) => i.severity === "hard").length : 0;
+  const v2SoftIssues = v2 ? v2.issues.length - v2HardIssues : 0;
+  const v2Clean = v2 ? v2.verdict === "pass" && v2HardIssues === 0 : false;
+  const fixedFrameIndexes = v1
+    ? v1.annotations
+        .filter((a) => a.resolvedInNext && a.frameIndex !== undefined)
+        .map((a) => a.frameIndex as number)
+    : [];
 
   return (
     <div className="min-h-screen bg-white text-neutral-950">
@@ -140,7 +147,7 @@ export function StudioWorkspace({
         brandDisplayName={brandDisplayName}
         brands={brands}
         hasPersistedEvents={hasPersistedEvents}
-        pendingProposals={pendingCount}
+        pendingProposals={pendingProposals}
       />
 
       <div className="mx-auto flex max-w-[1600px] flex-col md:flex-row">
@@ -352,7 +359,7 @@ export function StudioWorkspace({
                         {v1.label}
                       </span>
                       <span className="text-xs text-neutral-500">
-                        {v2 ? "Before Slack rule fix" : "Latest check"}
+                        {v2 ? "Before brand-police fixes" : "Latest check"}
                       </span>
                     </div>
                     <span
@@ -454,7 +461,7 @@ export function StudioWorkspace({
                           {v2.label}
                         </span>
                         <span className="text-xs text-neutral-500">
-                          After brand-police fixes
+                          {v2Clean ? "After brand-police fixes" : "Latest check"}
                         </span>
                       </div>
                       <span
@@ -475,13 +482,17 @@ export function StudioWorkspace({
                       onSelectFrame={handleV2Frame}
                       highlightedAnnotationId={null}
                       isAfterVersion
+                      fixedFrameIndexes={fixedFrameIndexes}
                     />
 
                     {/* Passing verification summary */}
                     <div className="mt-4 border-t border-neutral-200 pt-3.5">
                       <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                         <span>brand-police check</span>
-                        <span className="font-mono text-neutral-900">0 hard issues</span>
+                        <span className={`font-mono ${v2HardIssues > 0 ? "text-red-700" : "text-neutral-900"}`}>
+                          {v2HardIssues} hard issue{v2HardIssues === 1 ? "" : "s"}
+                          {v2SoftIssues > 0 && ` · ${v2SoftIssues} soft`}
+                        </span>
                       </div>
                       <p className="mt-1.5 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs leading-relaxed text-neutral-700">
                         {v2.summary}
@@ -538,6 +549,7 @@ export function StudioWorkspace({
               {/* "Why it looks like this" chips */}
               {activeFeedbackVersion && (
                 <WhyChips
+                  key={`${selectedPiece.id}-${activeFeedbackVersion.label}`}
                   chips={activeFeedbackVersion.whyChips}
                   onHighlightAnnotation={focusAnnotationById}
                 />
@@ -550,10 +562,7 @@ export function StudioWorkspace({
                   brand={brand}
                   piece={selectedPiece}
                   targetVersion={activeFeedbackVersion}
-                  onProposalApplied={() => {
-                    setPendingCount((c) => Math.max(0, c));
-                    router.refresh();
-                  }}
+                  onProposalApplied={() => router.refresh()}
                 />
               )}
             </div>

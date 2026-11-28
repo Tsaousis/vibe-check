@@ -50,9 +50,17 @@ export function FeedbackBar({ brand, piece, targetVersion, onProposalApplied }: 
           pieceId: piece.id,
           pieceTitle: piece.title,
           channel: piece.channel,
+          format: targetVersion.format,
           versionLabel: targetVersion.label,
           note: note.trim() || undefined,
           summaryContext: buildSummarySnapshot(),
+          frames: targetVersion.frames?.map((f) => ({
+            index: f.index,
+            timestamp: f.timecode,
+            caption: f.caption || undefined,
+            visual: f.scene,
+          })),
+          postCopy: targetVersion.copy,
         }),
       });
       const data = await res.json();
@@ -77,7 +85,7 @@ export function FeedbackBar({ brand, piece, targetVersion, onProposalApplied }: 
         {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ decision, decidedBy: "Head of Brand" }),
+          body: JSON.stringify({ action: decision, decidedBy: "Head of Brand" }),
         },
       );
       const data = await res.json();
@@ -220,13 +228,23 @@ export function FeedbackBar({ brand, piece, targetVersion, onProposalApplied }: 
                 onClick={() => setShowPreview((v) => !v)}
                 className="cursor-pointer text-[11px] font-medium text-neutral-500 hover:text-neutral-900"
               >
-                {showPreview ? "Hide File preview ▲" : "Preview File change ▼"}
+                {showPreview
+                  ? "Hide File preview ▲"
+                  : proposal.changes.length > 1
+                    ? `Preview ${proposal.changes.length} File changes ▼`
+                    : "Preview File change ▼"}
               </button>
-              {showPreview && (
-                <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg border border-neutral-200 bg-white p-3 font-mono text-[11px] leading-relaxed text-neutral-800">
-                  {proposal.changes[0].content}
-                </pre>
-              )}
+              {showPreview &&
+                proposal.changes.map((change) => (
+                  <div key={change.path} className="mt-2">
+                    {proposal.changes.length > 1 && (
+                      <div className="mb-1 font-mono text-[11px] text-neutral-500">{change.path}</div>
+                    )}
+                    <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-lg border border-neutral-200 bg-white p-3 font-mono text-[11px] leading-relaxed text-neutral-800">
+                      {change.content}
+                    </pre>
+                  </div>
+                ))}
             </div>
           )}
 

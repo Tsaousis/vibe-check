@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { RedPenAnnotation, StudioFrame, StudioVersion } from "@/lib/studio";
+import { useEffect, useRef, useState } from "react";
+import { highlightSegments, type RedPenAnnotation, type StudioFrame, type StudioVersion } from "@/lib/studio";
 
 interface MediaPreviewProps {
   brand: string;
@@ -13,6 +13,8 @@ interface MediaPreviewProps {
   highlightedAnnotationId: string | null;
   onSelectAnnotation?: (annotation: RedPenAnnotation) => void;
   isAfterVersion?: boolean;
+  /** Frames whose previous-version red-pen issues are resolved in this version. */
+  fixedFrameIndexes?: number[];
 }
 
 /** Crisp stylized scene artwork for the 9:16 storyboard player using the Brand's real palette. */
@@ -196,22 +198,64 @@ function StoryboardSceneVisual({
         </div>
       );
 
+    case "telli-landscape":
+      return (
+        <div
+          className="relative flex h-full w-full items-center justify-center overflow-hidden"
+          style={{ background: `linear-gradient(180deg, #f6d9a8 0%, #e9b77d 38%, #8aa37b 70%, ${bg} 100%)` }}
+        >
+          <svg viewBox="0 0 270 360" className="h-full w-full" aria-hidden="true">
+            <circle cx="190" cy="104" r="26" fill="#fff4dc" opacity="0.85" />
+            <path d="M0 236 Q70 176 140 214 T270 196 L270 360 L0 360 Z" fill="#6f8f6a" />
+            <path d="M0 270 Q90 226 170 258 T270 248 L270 360 L0 360 Z" fill="#4f6d50" />
+            <path d="M118 214 L118 196 M128 216 L128 198" stroke="#252525" strokeWidth="3" strokeLinecap="round" />
+            <circle cx="118" cy="190" r="5" fill="#252525" />
+            <circle cx="128" cy="192" r="5" fill="#252525" />
+          </svg>
+        </div>
+      );
+
+    case "telli-ui":
+      return (
+        <div
+          className="relative flex h-full w-full items-center justify-center overflow-hidden px-6"
+          style={{ backgroundColor: bg }}
+        >
+          <div className="w-full space-y-2 rounded-2xl border border-black/10 bg-white p-3 shadow-sm">
+            <div className="h-2 w-16 rounded-full" style={{ backgroundColor: accent }} />
+            <div className="ml-auto w-3/4 rounded-xl px-2.5 py-1.5 text-[10px]" style={{ backgroundColor: accent, color: "#FFFFFF" }}>
+              Hi, how can we help?
+            </div>
+            <div className="w-3/4 rounded-xl bg-neutral-100 px-2.5 py-1.5 text-[10px]" style={{ color: fg }}>
+              I&apos;d like to move my appointment.
+            </div>
+            <div className="ml-auto w-2/3 rounded-xl px-2.5 py-1.5 text-[10px]" style={{ backgroundColor: accent, color: "#FFFFFF" }}>
+              Of course. Thursday at 10?
+            </div>
+          </div>
+        </div>
+      );
+
     case "endcard":
-    default:
+    case "telli-endcard":
       return (
         <div
           className="relative flex h-full w-full flex-col items-center justify-center px-6 text-center"
           style={{ backgroundColor: bg, color: fg }}
         >
-          <div className="mb-4 text-[10px] font-mono uppercase tracking-[0.2em] opacity-55">
-            Kreuzberg · Winter 2026
-          </div>
-          <div
-            className="rounded-full px-4 py-1.5 text-sm font-medium tracking-tight"
-            style={{ backgroundColor: accent, color: "#121212" }}
-          >
-            {frame.caption || "You're welcome."}
-          </div>
+          {frame.kicker && (
+            <div className="mb-4 text-[10px] font-mono uppercase tracking-[0.2em] opacity-55">
+              {frame.kicker}
+            </div>
+          )}
+          {frame.caption && (
+            <div
+              className="rounded-full px-4 py-1.5 text-sm font-medium tracking-tight"
+              style={{ backgroundColor: accent, color: frame.visualMood === "endcard" ? "#121212" : "#FFFFFF" }}
+            >
+              {frame.caption}
+            </div>
+          )}
           <div className="mt-10 flex items-center justify-center">
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -224,6 +268,16 @@ function StoryboardSceneVisual({
               <span className="text-xl font-semibold tracking-tight">{brandDisplayName.toLowerCase()}</span>
             )}
           </div>
+        </div>
+      );
+
+    default:
+      return (
+        <div
+          className="relative flex h-full w-full items-center justify-center px-6 text-center"
+          style={{ backgroundColor: bg, color: fg }}
+        >
+          <p className="text-sm leading-snug opacity-80">{frame.scene}</p>
         </div>
       );
   }
@@ -246,37 +300,29 @@ function HighlightedCopy({
     <div className="space-y-2.5 text-[13.5px] leading-relaxed text-neutral-800">
       {lines.map((line, i) => {
         if (!line.trim()) return null;
-        const matchingAnn = annotations.find(
-          (a) => a.lineText && line.toLowerCase().includes(a.lineText.toLowerCase()),
-        );
-        if (!matchingAnn || !matchingAnn.lineText) {
-          return (
-            <p key={i} className="whitespace-pre-wrap">
-              {line}
-            </p>
-          );
-        }
-        const idx = line.toLowerCase().indexOf(matchingAnn.lineText.toLowerCase());
-        const before = line.slice(0, idx);
-        const match = line.slice(idx, idx + matchingAnn.lineText.length);
-        const after = line.slice(idx + matchingAnn.lineText.length);
-        const isHighlighted = highlightedAnnotationId === matchingAnn.id;
+        const segments = highlightSegments(line, annotations);
         return (
           <p key={i} className="whitespace-pre-wrap">
-            {before}
-            <button
-              type="button"
-              onClick={() => onSelectAnnotation?.(matchingAnn)}
-              className={`inline cursor-pointer rounded px-1 py-0.5 text-left font-medium transition ${
-                isHighlighted
-                  ? "bg-red-600 text-white ring-2 ring-red-400"
-                  : "bg-red-50 text-red-800 underline decoration-red-500 decoration-wavy underline-offset-4 hover:bg-red-100"
-              }`}
-              title={`${matchingAnn.label} — ${matchingAnn.fix}`}
-            >
-              {match}
-            </button>
-            {after}
+            {segments.map((seg, j) => {
+              if (!seg.ann) return <span key={j}>{seg.text}</span>;
+              const ann = seg.ann;
+              const isHighlighted = highlightedAnnotationId === ann.id;
+              return (
+                <button
+                  key={j}
+                  type="button"
+                  onClick={() => onSelectAnnotation?.(ann)}
+                  className={`inline cursor-pointer rounded px-1 py-0.5 text-left font-medium transition ${
+                    isHighlighted
+                      ? "bg-red-600 text-white ring-2 ring-red-400"
+                      : "bg-red-50 text-red-800 underline decoration-red-500 decoration-wavy underline-offset-4 hover:bg-red-100"
+                  }`}
+                  title={`${ann.label} — ${ann.fix}`}
+                >
+                  {seg.text}
+                </button>
+              );
+            })}
           </p>
         );
       })}
@@ -293,21 +339,39 @@ export function MediaPreview({
   highlightedAnnotationId,
   onSelectAnnotation,
   isAfterVersion = false,
+  fixedFrameIndexes = [],
 }: MediaPreviewProps) {
   const [playing, setPlaying] = useState(false);
 
   const frames = version.frames ?? [];
   const currentFrame = frames.find((f) => f.index === activeFrameIndex) ?? frames[0];
 
+  // Parent callbacks are recreated every render; keep the latest in a ref so the timer isn't reset.
+  const onSelectFrameRef = useRef(onSelectFrame);
   useEffect(() => {
-    if (!playing || frames.length <= 1) return;
+    onSelectFrameRef.current = onSelectFrame;
+  }, [onSelectFrame]);
+
+  const framesRef = useRef(frames);
+  useEffect(() => {
+    framesRef.current = frames;
+  }, [frames]);
+  const activeFrameRef = useRef(activeFrameIndex);
+  useEffect(() => {
+    activeFrameRef.current = activeFrameIndex;
+  }, [activeFrameIndex]);
+
+  const frameCount = frames.length;
+  useEffect(() => {
+    if (!playing || frameCount <= 1) return;
     const timer = setInterval(() => {
-      const idx = frames.findIndex((f) => f.index === activeFrameIndex);
-      const next = frames[(idx + 1) % frames.length];
-      if (next) onSelectFrame(next.index);
+      const list = framesRef.current;
+      const idx = list.findIndex((f) => f.index === activeFrameRef.current);
+      const next = list[(idx + 1) % list.length];
+      if (next) onSelectFrameRef.current(next.index);
     }, 2400);
     return () => clearInterval(timer);
-  }, [playing, frames, activeFrameIndex, onSelectFrame]);
+  }, [playing, frameCount]);
 
   // 1. Video format (real MP4 OR interactive 9:16 storyboard player)
   if (version.format === "video") {
@@ -400,7 +464,7 @@ export function MediaPreview({
               <span className="rounded bg-black/55 px-1.5 py-0.5 font-mono text-[10px] text-white/90 backdrop-blur-sm">
                 F{currentFrame.index} · {currentFrame.timecode}
               </span>
-              {isAfterVersion && (currentFrame.index === 2 || currentFrame.index === 4) && (
+              {isAfterVersion && fixedFrameIndexes.includes(currentFrame.index) && (
                 <span className="rounded bg-[#DDF299] px-1.5 py-0.5 text-[10px] font-medium text-[#121212]">
                   Fixed
                 </span>

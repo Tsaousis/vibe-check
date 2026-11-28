@@ -33,6 +33,8 @@ export interface StudioFrame {
   visualMood: FrameVisualMood;
   palette: { bg: string; fg: string; accent: string };
   showWordmark?: boolean;
+  /** Small line above the end-card caption (e.g. "Kreuzberg · Winter 2026"). */
+  kicker?: string;
   hasFace?: boolean;
   hasAlcohol?: boolean;
 }
@@ -131,12 +133,25 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
+const VIDEO_EXT = /\.(mp4|mov|m4v|webm)(?:[?#].*)?$/i;
+const IMAGE_EXT = /\.(png|jpe?g|webp|gif|avif|svg)(?:[?#].*)?$/i;
+
+/** Real `brand_police` calls log flat args: one of text / images / path / url / scene (plus `type`). */
+function mediaLocation(args: Record<string, unknown>): string | undefined {
+  return asString(args.url) ?? asString(args.path);
+}
+
 function channelToFormat(channel: StudioChannel, args: Record<string, unknown>): StudioFormat {
   if (asString(args.mediaUrl) || Array.isArray(args.frames)) return "video";
   const content = asRecord(args.content);
   if (content?.type === "scene_spec" || content?.type === "file") return "video";
   if (content?.type === "image_base64" || asString(args.imageUrl)) return "image";
   if (content?.type === "text" || asString(args.copy) || asString(args.text)) return "text";
+  if (args.scene !== undefined || args.type === "scene") return "video";
+  if (args.images !== undefined || args.type === "images") return "image";
+  const location = mediaLocation(args);
+  if (location && VIDEO_EXT.test(location)) return "video";
+  if (location && IMAGE_EXT.test(location)) return "image";
   if (channel === "tiktok" || channel === "video") return "video";
   if (channel === "image" || channel === "instagram") return "image";
   return "text";
@@ -197,17 +212,29 @@ function parseIssuesFromEvent(event: RetrievalEvent): PoliceIssue[] {
   return parsed;
 }
 
+/** Reads the Verdict and hard-issue count from a real brand-police summary ("fail 42: 2 hard, 1 soft"). */
+function parseSummaryVerdict(summary: string): { verdict?: Verdict; hard?: number } {
+  const verdictMatch = summary.match(/^\s*(pass|needs[_ ]human|fail)\b/i);
+  const verdict = verdictMatch
+    ? (verdictMatch[1].toLowerCase().replace(" ", "_") as Verdict)
+    : undefined;
+  const hardMatch = summary.match(/(\d+)\s+hard\b/i);
+  return { verdict, hard: hardMatch ? Number(hardMatch[1]) : undefined };
+}
+
 function parseFramesFromEvent(event: RetrievalEvent, brand: BrandId): StudioFrame[] | undefined {
   const args = event.args ?? {};
   const content = asRecord(args.content);
-  const spec = asRecord(content?.spec) ?? asRecord(args.scene_spec);
+  const spec = asRecord(content?.spec) ?? asRecord(args.scene_spec) ?? asRecord(args.scene);
   const rawFrames = Array.isArray(args.frames)
     ? args.frames
     : Array.isArray(spec?.frames)
       ? spec.frames
       : Array.isArray(spec?.shots)
         ? spec.shots
-        : undefined;
+        : Array.isArray(spec?.scenes)
+          ? spec.scenes
+          : undefined;
 
   if (!rawFrames || rawFrames.length === 0) return undefined;
 
@@ -223,8 +250,8 @@ function parseFramesFromEvent(event: RetrievalEvent, brand: BrandId): StudioFram
       index: typeof rec.index === "number" ? rec.index : idx + 1,
       timecode: asString(rec.timecode) ?? `0:${String(idx * 4).padStart(2, "0")}`,
       durationSec: typeof rec.durationSec === "number" ? rec.durationSec : 4,
-      scene: asString(rec.scene) ?? asString(rec.description) ?? `Shot ${idx + 1}`,
-      caption: asString(rec.caption) ?? "",
+      scene: asString(rec.scene) ?? asString(rec.description) ?? asString(rec.text) ?? `Shot ${idx + 1}`,
+      caption: asString(rec.caption) ?? asString(rec.text) ?? "",
       visualMood: (asString(rec.visualMood) as FrameVisualMood | undefined) ?? "living",
       palette: {
         bg: asString(paletteRec?.bg) ?? defaultPalette.bg,
@@ -232,10 +259,28 @@ function parseFramesFromEvent(event: RetrievalEvent, brand: BrandId): StudioFram
         accent: asString(paletteRec?.accent) ?? defaultPalette.accent,
       },
       showWordmark: Boolean(rec.showWordmark),
+      kicker: asString(rec.kicker),
       hasFace: Boolean(rec.hasFace),
       hasAlcohol: Boolean(rec.hasAlcohol),
     };
   });
+}
+
+function parseMediaFromEvent(
+  args: Record<string, unknown>,
+  format: StudioFormat,
+): { mediaUrl?: string; imageUrl?: string } {
+  const location = mediaLocation(args);
+  const browsable = location && /^(https:\/\/|\/api\/)/.test(location) ? location : undefined;
+  const firstImage = Array.isArray(args.images) ? asRecord(args.images[0]) : undefined;
+  const base64 = asString(firstImage?.base64);
+  const mime = asString(firstImage?.mime);
+  const inlineImage =
+    base64 && mime && /^image\/[a-z0-9.+-]+$/i.test(mime) ? `data:${mime};base64,${base64}` : undefined;
+  return {
+    mediaUrl: asString(args.mediaUrl) ?? (format === "video" ? browsable : undefined),
+    imageUrl: asString(args.imageUrl) ?? (format === "image" ? (browsable ?? inlineImage) : undefined),
+  };
 }
 
 function parseCopyFromEvent(event: RetrievalEvent): { copy?: string; hashtags?: string[] } {
@@ -372,6 +417,37 @@ export function extractRedPenAnnotations(
       position: idx === 0 ? { x: 30, y: 34 } : { x: 66, y: 58 },
     };
   });
+}
+
+/** Splits a line into plain and annotated segments; every annotation phrase is marked (first match wins on overlap). */
+export function highlightSegments(
+  line: string,
+  annotations: RedPenAnnotation[],
+): { text: string; ann?: RedPenAnnotation }[] {
+  const lower = line.toLowerCase();
+  const ranges: { start: number; end: number; ann: RedPenAnnotation }[] = [];
+  for (const ann of annotations) {
+    if (!ann.lineText) continue;
+    const needle = ann.lineText.toLowerCase();
+    let from = 0;
+    while (needle && from <= lower.length) {
+      const idx = lower.indexOf(needle, from);
+      if (idx < 0) break;
+      const end = idx + needle.length;
+      if (!ranges.some((r) => idx < r.end && end > r.start)) ranges.push({ start: idx, end, ann });
+      from = end;
+    }
+  }
+  ranges.sort((a, b) => a.start - b.start);
+  const out: { text: string; ann?: RedPenAnnotation }[] = [];
+  let pos = 0;
+  for (const r of ranges) {
+    if (r.start > pos) out.push({ text: line.slice(pos, r.start) });
+    out.push({ text: line.slice(r.start, r.end), ann: r.ann });
+    pos = r.end;
+  }
+  if (pos < line.length) out.push({ text: line.slice(pos) });
+  return out;
 }
 
 function fileHref(brand: BrandId, path: FilePath): string {
@@ -683,13 +759,16 @@ export function groupStudioPieces(
               ? 60
               : 90;
       const explicitVerdict = asString(args.verdict);
+      const fromSummary = parseSummaryVerdict(ev.resultSummary ?? "");
       const verdict: Verdict =
         explicitVerdict === "pass" || explicitVerdict === "needs_human" || explicitVerdict === "fail"
           ? explicitVerdict
-          : verdictFor(score, issues);
+          : fromSummary.verdict ??
+            ((fromSummary.hard ?? 0) > 0 ? "fail" : verdictFor(score, issues));
 
       const frames = parseFramesFromEvent(ev, brand);
       const { copy, hashtags } = parseCopyFromEvent(ev);
+      const { mediaUrl, imageUrl } = parseMediaFromEvent(args, format);
       const annotations = extractRedPenAnnotations(issues, format, frames, copy);
       const prev = idx > 0 ? versions[idx - 1] : undefined;
 
@@ -714,11 +793,11 @@ export function groupStudioPieces(
         issues,
         annotations,
         format,
-        mediaUrl: asString(args.mediaUrl),
+        mediaUrl,
         frames,
         copy,
         hashtags,
-        imageUrl: asString(args.imageUrl),
+        imageUrl,
         imageCaption: asString(args.imageCaption),
         summary: ev.resultSummary,
         whyChips: [],
@@ -771,11 +850,19 @@ export function groupStudioPieces(
  * Generates realistic ClickHouse Retrieval log events for the Studio demo loop
  * (used by POST /api/brands/[brand]/studio/seed-demo and the instant Demo preview fallback).
  */
-export function buildDemoSeedEvents(brand: BrandId, nowMs = Date.now()): RetrievalEvent[] {
+export function buildDemoSeedEvents(brand: BrandId, nowMs = Date.now(), runId?: string): RetrievalEvent[] {
   const iso = (offsetSec: number) => new Date(nowMs - offsetSec * 1000).toISOString();
+  const withRun = (events: RetrievalEvent[]): RetrievalEvent[] =>
+    runId
+      ? events.map((ev) =>
+          typeof ev.args?.pieceId === "string"
+            ? { ...ev, args: { ...ev.args, pieceId: `${ev.args.pieceId}-${runId}` } }
+            : ev,
+        )
+      : events;
 
   if (brand === "telli") {
-    return [
+    return withRun([
       {
         ts: iso(420),
         brand,
@@ -887,16 +974,14 @@ export function buildDemoSeedEvents(brand: BrandId, nowMs = Date.now()): Retriev
         resultSummary: "pass (93): offwhite neutral canvas + golden hour landscape",
         score: 93,
       },
-    ];
+    ]);
   }
 
-  const isArbio = brand === "arbio";
-  const pieceTitle = isArbio
-    ? "Arbio TikTok — Kreuzberg winter stays"
-    : `${brand.charAt(0).toUpperCase() + brand.slice(1)} TikTok — Winter launch`;
-  const linkedInTitle = isArbio
-    ? "LinkedIn post — Kreuzberg apartments"
-    : `LinkedIn post — ${brand.charAt(0).toUpperCase() + brand.slice(1)} update`;
+  // Only telli and Arbio ship a demo loop (demo:reset); other Brands show their real Retrieval log only.
+  if (brand !== "arbio") return [];
+
+  const pieceTitle = "Arbio TikTok — Kreuzberg winter stays";
+  const linkedInTitle = "LinkedIn post — Kreuzberg apartments";
 
   const arbioV1Frames: StudioFrame[] = [
     {
@@ -946,6 +1031,7 @@ export function buildDemoSeedEvents(brand: BrandId, nowMs = Date.now()): Retriev
       visualMood: "endcard",
       palette: { bg: "#121212", fg: "#FFFFFF", accent: "#DDF299" },
       showWordmark: true,
+      kicker: "Kreuzberg · Winter 2026",
     },
   ];
 
@@ -995,10 +1081,11 @@ export function buildDemoSeedEvents(brand: BrandId, nowMs = Date.now()): Retriev
       visualMood: "endcard",
       palette: { bg: "#121212", fg: "#FFFFFF", accent: "#DDF299" },
       showWordmark: true,
+      kicker: "Kreuzberg · Winter 2026",
     },
   ];
 
-  return [
+  return withRun([
     {
       ts: iso(540),
       brand,
@@ -1140,7 +1227,7 @@ export function buildDemoSeedEvents(brand: BrandId, nowMs = Date.now()): Retriev
       resultSummary: "pass (92): concrete opening, real numbers, plain CTA, 3 hashtags",
       score: 92,
     },
-  ];
+  ]);
 }
 
 /** Built-in Demo preview pieces rendered immediately when ClickHouse has no `brand_police` events yet. */

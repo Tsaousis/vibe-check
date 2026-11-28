@@ -32,19 +32,22 @@ done
 [ -z "$URL" ] && { echo "Tunnel URL not found; cloudflared log:" >&2; cat "$LOG" >&2; exit 1; }
 
 # Wait until the tunnel's DNS name resolves and the MCP endpoint answers (can take ~1-2 min).
+# 404 also proves the tunnel is up (the Brand just isn't seeded yet).
 FIRST="$(echo "$BRANDS" | awk '{print $1}')"
 code=000
 for _ in $(seq 1 60); do
   code="$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/api/mcp/$FIRST" \
     -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
     -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' || true)"
-  [ "$code" = "200" ] && break
+  [ "$code" = "200" ] || [ "$code" = "404" ] && break
   sleep 2
 done
 
 echo
 if [ "$code" = "200" ]; then
   echo "Tunnel: $URL  (MCP endpoint reachable)"
+elif [ "$code" = "404" ]; then
+  echo "Tunnel: $URL  (reachable, but Brand $FIRST isn't seeded: npm run seed)"
 else
   echo "Tunnel: $URL  (MCP check got HTTP $code; DNS may still be propagating, retry with npm run mcp:smoke)"
 fi

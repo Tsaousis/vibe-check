@@ -28,7 +28,11 @@ export interface HttpFetcherOptions {
 
 /** True for addresses on the public internet; false for loopback, private, link-local and similar ranges. */
 export function isPublicAddress(ip: string): boolean {
-  const v4 = ip.startsWith("::ffff:") ? ip.slice(7) : ip;
+  const lower = ip.toLowerCase();
+  const hex = lower.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  const v4 = hex
+    ? [parseInt(hex[1], 16) >> 8, parseInt(hex[1], 16) & 255, parseInt(hex[2], 16) >> 8, parseInt(hex[2], 16) & 255].join(".")
+    : lower.startsWith("::ffff:") ? lower.slice(7) : ip;
   if (isIP(v4) === 4) {
     const [a, b] = v4.split(".").map(Number);
     return !(
@@ -37,7 +41,7 @@ export function isPublicAddress(ip: string): boolean {
       (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 198 && (b === 18 || b === 19))
     );
   }
-  const x = ip.toLowerCase();
+  const x = lower;
   return !(x === "::" || x === "::1" || /^f[cd]/.test(x) || /^fe[89ab]/.test(x) || x.startsWith("ff"));
 }
 

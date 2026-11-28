@@ -82,11 +82,12 @@ describe("Figma import into the Brand home", () => {
     expect(parseRules(typo.content).some((r) => r.text.includes("**Fraunces**") && r.sources[0].kind === "figma")).toBe(true);
 
     const assets = await store.listAssets(brand);
-    expect(assets.map((a) => a.path)).toEqual(["logo/figma-logo-wordmark.svg", "logo/figma-logomark.svg"]);
+    expect(assets.map((a) => a.path)).toEqual(["assets/logo/figma-logo-wordmark.svg", "assets/logo/figma-logomark.svg"]);
     expect(assets[0].originalUrl).toBe(`https://www.figma.com/design/${rec.fileKey}?node-id=2-2`);
-    expect((await store.readAsset(brand, "logo/figma-logomark.svg"))!.data.toString()).toContain("<svg");
+    expect((await store.readAsset(brand, "assets/logo/figma-logomark.svg"))!.data.toString()).toContain("<svg");
     const logo = (await store.readFile(brand, "identity/logo.md"))!;
-    expect(logo.content).toContain("assets/logo/figma-logo-wordmark.svg");
+    expect(logo.content).toContain("](assets/logo/figma-logo-wordmark.svg)");
+    expect(logo.content).not.toContain("assets/assets/");
     expect(parseRules(logo.content).every((r) => r.sources[0].kind === "figma")).toBe(true);
     expect(events.filter((e) => e.type === "asset")).toHaveLength(2);
   });

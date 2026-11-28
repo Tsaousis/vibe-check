@@ -98,8 +98,8 @@ function tokensSection(lib: FigmaLibrary): string | null {
 function logoSection(lib: FigmaLibrary, assets: { name: string; meta: AssetMeta }[]): string | null {
   if (!assets.length) return null;
   const body: string[] = [];
-  for (const a of assets) body.push(`![${a.name}](assets/${a.meta.path})`, "");
-  for (const a of assets) body.push(`- Logo "${a.name}" is \`assets/${a.meta.path}\`, exported from Figma. ${tag(lib, a.name)}`);
+  for (const a of assets) body.push(`![${a.name}](${a.meta.path})`, "");
+  for (const a of assets) body.push(`- Logo "${a.name}" is \`${a.meta.path}\`, exported from Figma. ${tag(lib, a.name)}`);
   return section(lib, body);
 }
 
@@ -125,7 +125,7 @@ export async function* importFigmaLibrary(deps: FigmaImportDeps, brand: BrandId,
   const assets: { name: string; meta: AssetMeta }[] = [];
   const used = new Set<string>();
   for (const logo of lib.logos) {
-    let name = `logo/figma-${slug(logo.name)}`;
+    let name = `assets/logo/figma-${slug(logo.name)}`;
     while (used.has(name)) name += `-${slug(logo.nodeId)}`;
     used.add(name);
     const res = await fetchImpl(logo.url);

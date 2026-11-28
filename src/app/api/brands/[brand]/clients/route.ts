@@ -1,6 +1,6 @@
+import { getClientsDashboard } from "@/brand-service";
 import { getBrandStore } from "@/brand-store";
 import { appBaseUrl } from "@/lib/env";
-import { buildClientsDashboardData, formatBrandDisplayName } from "@/lib/retrieval-stats";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,16 +16,11 @@ export async function GET(_req: Request, { params }: Ctx) {
     return Response.json({ error: `Unknown Brand: ${brand}` }, { status: 404 });
   }
 
-  const [events, readme] = await Promise.all([
-    store.listEvents(brand, { limit: 500 }),
-    store.readFile(brand, "README.md"),
-  ]);
-
-  const dashboard = buildClientsDashboardData(events);
+  const { brandName, dashboard } = await getClientsDashboard(store, brand);
 
   return Response.json({
     brand,
-    brandName: formatBrandDisplayName(brand, readme?.content),
+    brandName,
     brands,
     mcpUrl: `${appBaseUrl()}/api/mcp/${brand}`,
     generatedAt: new Date().toISOString(),

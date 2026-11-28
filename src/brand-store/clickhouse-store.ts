@@ -263,20 +263,23 @@ export class ClickHouseBrandStore implements BrandStore {
   }
 
   async logEvent(event: Omit<RetrievalEvent, "ts"> & { ts?: string }): Promise<void> {
+    await this.logEvents([event]);
+  }
+
+  async logEvents(events: (Omit<RetrievalEvent, "ts"> & { ts?: string })[]): Promise<void> {
+    if (events.length === 0) return;
     await this.ch.insert({
       table: "events",
       format: "JSONEachRow",
-      values: [
-        {
-          ts: event.ts ?? new Date().toISOString(),
-          brand: assertBrandId(event.brand),
-          client: event.client,
-          tool: event.tool,
-          args: JSON.stringify(event.args ?? {}),
-          result_summary: event.resultSummary,
-          score: event.score ?? null,
-        },
-      ],
+      values: events.map((event) => ({
+        ts: event.ts ?? new Date().toISOString(),
+        brand: assertBrandId(event.brand),
+        client: event.client,
+        tool: event.tool,
+        args: JSON.stringify(event.args ?? {}),
+        result_summary: event.resultSummary,
+        score: event.score ?? null,
+      })),
     });
   }
 

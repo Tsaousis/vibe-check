@@ -54,6 +54,8 @@ export interface BrandStore {
 
   /** Retrieval log. */
   logEvent(event: Omit<RetrievalEvent, "ts"> & { ts?: string }): Promise<void>;
+  /** Appends several Retrieval log events in one insert. */
+  logEvents(events: (Omit<RetrievalEvent, "ts"> & { ts?: string })[]): Promise<void>;
   listEvents(brand: BrandId, opts?: { limit?: number; tool?: string }): Promise<RetrievalEvent[]>;
 
   close(): Promise<void>;

@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -24,18 +26,55 @@ export interface HttpFetcherOptions {
   userAgent?: string;
 }
 
+/** True for addresses on the public internet; false for loopback, private, link-local and similar ranges. */
+export function isPublicAddress(ip: string): boolean {
+  const v4 = ip.startsWith("::ffff:") ? ip.slice(7) : ip;
+  if (isIP(v4) === 4) {
+    const [a, b] = v4.split(".").map(Number);
+    return !(
+      a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 198 && (b === 18 || b === 19))
+    );
+  }
+  const x = ip.toLowerCase();
+  return !(x === "::" || x === "::1" || /^f[cd]/.test(x) || /^fe[89ab]/.test(x) || x.startsWith("ff"));
+}
+
+async function assertPublic(url: string): Promise<void> {
+  const u = new URL(url);
+  if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error(`blocked protocol ${u.protocol}`);
+  const host = u.hostname.replace(/^\[|\]$/g, "");
+  const addrs = isIP(host) ? [host] : (await lookup(host, { all: true })).map((a) => a.address);
+  if (!addrs.length || !addrs.every(isPublicAddress)) throw new Error(`blocked non-public address for ${u.hostname}`);
+}
+
+const MAX_REDIRECTS = 5;
+
+/** Fetches public URLs only: every hop, including redirects, must resolve to a public address. */
 export function httpFetcher({ timeoutMs = 10_000, maxBytes = 5_000_000, userAgent = USER_AGENT }: HttpFetcherOptions = {}): Fetcher {
   return async (url) => {
     try {
-      const res = await fetch(url, {
-        redirect: "follow",
-        signal: AbortSignal.timeout(timeoutMs),
-        headers: { "user-agent": userAgent, accept: "text/html,text/css,image/*,*/*;q=0.8" },
-      });
+      const signal = AbortSignal.timeout(timeoutMs);
+      let current = url;
+      let res: Response;
+      for (let hop = 0; ; hop++) {
+        await assertPublic(current);
+        res = await fetch(current, {
+          redirect: "manual",
+          signal,
+          headers: { "user-agent": userAgent, accept: "text/html,text/css,image/*,*/*;q=0.8" },
+        });
+        const next = res.headers.get("location");
+        if (res.status < 300 || res.status >= 400 || !next) break;
+        if (hop >= MAX_REDIRECTS) throw new Error("too many redirects");
+        await res.body?.cancel();
+        current = new URL(next, current).toString();
+      }
       const buf = new Uint8Array(await res.arrayBuffer());
       return {
         url,
-        finalUrl: res.url || url,
+        finalUrl: current,
         status: res.status,
         contentType: res.headers.get("content-type") ?? "",
         body: buf.byteLength > maxBytes ? new Uint8Array() : buf,

@@ -48,14 +48,32 @@ export async function dropDatabase(cfg: ClickHouseConfig): Promise<void> {
   }
 }
 
-function splitStatements(sql: string): string[] {
-  return sql
-    .split("\n")
-    .filter((l) => !l.trim().startsWith("--"))
-    .join("\n")
-    .split(";")
-    .map((s) => s.trim())
-    .filter(Boolean);
+/** Splits a migration on `;`, ignoring `--` comments and anything inside '...' strings. */
+export function splitStatements(sql: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let inString = false;
+  for (let i = 0; i < sql.length; i++) {
+    const c = sql[i];
+    if (inString) {
+      cur += c;
+      if (c === "\\") cur += sql[++i] ?? "";
+      else if (c === "'") inString = false;
+    } else if (c === "'") {
+      inString = true;
+      cur += c;
+    } else if (c === "-" && sql[i + 1] === "-") {
+      while (i < sql.length && sql[i] !== "\n") i++;
+      cur += "\n";
+    } else if (c === ";") {
+      out.push(cur);
+      cur = "";
+    } else {
+      cur += c;
+    }
+  }
+  out.push(cur);
+  return out.map((s) => s.trim()).filter(Boolean);
 }
 
 function quoteIdent(name: string): string {

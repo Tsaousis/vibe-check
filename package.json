@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "db:up": "docker compose up -d clickhouse",
+    "db:up": "docker compose up -d --wait clickhouse",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
     "figma": "tsx scripts/figma.ts",

@@ -5,8 +5,8 @@ export class GeminiLlm implements Llm {
   constructor(
     private readonly apiKey = process.env.GEMINI_API_KEY ?? "",
     private readonly models = {
-      pro: process.env.GEMINI_MODEL_PRO || "gemini-2.5-pro",
-      flash: process.env.GEMINI_MODEL_FLASH || "gemini-2.5-flash",
+      pro: process.env.GEMINI_MODEL_PRO || "gemini-3.1-pro-preview",
+      flash: process.env.GEMINI_MODEL_FLASH || "gemini-3.8-flash",
     },
   ) {}
 

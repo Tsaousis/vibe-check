@@ -75,6 +75,7 @@ const LOGO_RE = /\b(logo|logos|wordmark|logomark|logotype|brandmark|lockup)\b/i;
 /** Definitions only: instances are uses of a logo inside layouts, not the logo itself. */
 const LOGO_TYPES = new Set(["FRAME", "COMPONENT", "COMPONENT_SET", "GROUP", "VECTOR", "BOOLEAN_OPERATION"]);
 /** How deep below a page to look for logo frames (page > section > frame > logo). */
+/** Levels below a page searched for logos; the file is fetched with depth = this + 1 (document > page > ...). */
 const LOGO_MAX_DEPTH = 3;
 
 /** Accepts a file key or any figma.com file/design URL (including branch URLs). */
@@ -172,7 +173,7 @@ export async function fetchFigmaLibrary(target: string, opts: FigmaOptions = {},
     lastModified?: string;
     document: FigmaNode;
     styles?: Record<string, { name: string; styleType: string; description?: string }>;
-  }>(`/v1/files/${fileKey}`);
+  }>(`/v1/files/${fileKey}?depth=${LOGO_MAX_DEPTH + 1}`);
 
   // Styles defined in or used by the file, plus published library styles.
   const styles = new Map<string, { name: string; styleType: string; description?: string }>();

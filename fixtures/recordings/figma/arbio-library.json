@@ -2,7 +2,7 @@
   "_note": "Recorded-shape Figma REST responses for a demo Arbio library (shapes from https://www.figma.com/developers/api). Replace with a live recording via `npm run figma -- <brand> <file-url> --record <name>`.",
   "fileKey": "aRb1oBrandL1brary",
   "responses": {
-    "/v1/files/aRb1oBrandL1brary": {
+    "/v1/files/aRb1oBrandL1brary?depth=4": {
       "json": {
         "name": "Arbio Brand Library",
         "lastModified": "2026-11-20T10:00:00Z",

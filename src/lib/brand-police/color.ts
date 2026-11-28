@@ -14,9 +14,17 @@ export function rgbToHex([r, g, b]: Rgb): string {
   return `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
-/** Parses `#hex`, `rgb()/rgba()` strings. Returns null for anything else. */
+const NAMED: Record<string, string> = {
+  black: "#000000", white: "#FFFFFF", red: "#FF0000", green: "#008000", lime: "#00FF00", blue: "#0000FF",
+  yellow: "#FFFF00", cyan: "#00FFFF", aqua: "#00FFFF", magenta: "#FF00FF", fuchsia: "#FF00FF", silver: "#C0C0C0",
+  gray: "#808080", grey: "#808080", maroon: "#800000", olive: "#808000", purple: "#800080", teal: "#008080",
+  navy: "#000080", orange: "#FFA500", pink: "#FFC0CB", brown: "#A52A2A", gold: "#FFD700", indigo: "#4B0082",
+  violet: "#EE82EE", beige: "#F5F5DC", coral: "#FF7F50", crimson: "#DC143C", salmon: "#FA8072", tan: "#D2B48C",
+};
+
+/** Parses `#hex`, `rgb()/rgba()` strings and common CSS colour names. Returns null for anything else. */
 export function parseCssColor(s: string): Rgb | null {
-  const hex = hexToRgb(s);
+  const hex = hexToRgb(NAMED[s.trim().toLowerCase()] ?? s);
   if (hex) return hex;
   const m = s.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;

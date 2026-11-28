@@ -47,7 +47,7 @@ export function readScene(spec: unknown): SceneFacts {
 
   const walk = (node: unknown, where: string, key = "") => {
     if (typeof node === "string") {
-      if (COLOR_KEY.test(key) || /^#[0-9a-f]{3,6}$/i.test(node)) {
+      if (COLOR_KEY.test(key) || /^#[0-9a-f]{3,8}$/i.test(node)) {
         const rgb = parseCssColor(node);
         if (rgb) facts.colors.push({ value: node, rgb, where });
       }

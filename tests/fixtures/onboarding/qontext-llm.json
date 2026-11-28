@@ -1,0 +1,140 @@
+{
+  "onboarding.identity": {
+    "logo": {
+      "how_to_use": "Use the Qontext wordmark Asset as is; never redraw or recolour it.",
+      "confidence": 0.7,
+      "summary": "A black wordmark on light backgrounds.",
+      "rules": [
+        { "text": "Use the wordmark in black on white or very light grey backgrounds.", "sources": ["web:qontext.ai"] },
+        { "text": "Always add a drop shadow to the logo.", "sources": ["web:qontext.ai/made-up"] }
+      ]
+    },
+    "colors": {
+      "how_to_use": "Use only these colours in any visual.",
+      "confidence": 0.85,
+      "summary": "Monochrome base with one bright blue accent.",
+      "rules": [
+        { "text": "Black is the primary text and brand colour.", "sources": ["css:qontext.ai"], "value": "#000000" },
+        { "text": "Use `#0099FF` blue as the single accent for links and highlights.", "sources": ["css:qontext.ai"], "value": "#0099FF" },
+        { "text": "Backgrounds are white or `#FAFAFA`.", "sources": ["css:qontext.ai"] },
+        { "text": "Use hot pink `#FF00AA` for campaigns.", "sources": ["css:qontext.ai"], "value": "#FF00AA" }
+      ]
+    },
+    "typography": {
+      "how_to_use": "Use only these font families.",
+      "confidence": 0.85,
+      "summary": "Inter for everything, Fragment Mono for technical labels.",
+      "rules": [
+        { "text": "Set headlines and body copy in Inter.", "sources": ["css:qontext.ai"], "value": "Inter" },
+        { "text": "Use Fragment Mono for small technical labels and code.", "sources": ["css:qontext.ai"], "value": "Fragment Mono" },
+        { "text": "Use Helvetica Neue for headlines.", "sources": ["css:qontext.ai"], "value": "Helvetica Neue" }
+      ]
+    },
+    "imagery": {
+      "how_to_use": "Follow these Rules when choosing or generating images.",
+      "confidence": 0.5,
+      "summary": "Clean product UI shots, no stock photography.",
+      "rules": [{ "text": "Show the real product interface rather than stock photos.", "sources": ["web:qontext.ai", "web:qontext.ai/use-cases"] }]
+    },
+    "motion": {
+      "how_to_use": "Follow these Rules for any animation or video timing.",
+      "confidence": 0.3,
+      "summary": "",
+      "rules": []
+    }
+  },
+  "onboarding.voice": {
+    "tone": {
+      "how_to_use": "Write every caption, post and script in this tone.",
+      "confidence": 0.7,
+      "summary": "Confident, plain and technical without jargon.",
+      "rules": [
+        { "text": "Write short declarative sentences in the first person plural.", "sources": ["web:qontext.ai/about"] },
+        { "text": "Explain what the product does before naming features.", "sources": ["web:qontext.ai"] }
+      ]
+    },
+    "values": {
+      "how_to_use": "Never contradict these values in any content.",
+      "confidence": 0.6,
+      "summary": "Trustworthy, permission-aware company knowledge.",
+      "rules": [{ "text": "Treat permissions and data access as a promise; never imply agents see everything.", "sources": ["web:qontext.ai/about"] }]
+    },
+    "vocabulary": {
+      "how_to_use": "Use these words and spellings; avoid the banned ones.",
+      "confidence": 0.7,
+      "summary": "",
+      "rules": [
+        { "text": "Call the product a \"context repository\", not a database or wiki.", "sources": ["web:qontext.ai", "web:qontext.ai/about"] },
+        { "text": "Write \"AI-native company\" with a hyphen.", "sources": ["web:qontext.ai"] }
+      ]
+    }
+  },
+  "onboarding.direction": {
+    "name": "Qontext",
+    "tagline": "The self-maintaining context repository for the AI-native company.",
+    "readme": {
+      "how_to_use": "Start here. Five-minute overview of the Brand for new joiners and agents.",
+      "confidence": 0.75,
+      "summary": "Qontext is a Berlin-based company building the context layer that keeps company knowledge structured and up to date for AI agents.",
+      "rules": [{ "text": "Lead with the problem: agents fail without structured, current company context.", "sources": ["web:qontext.ai"] }]
+    },
+    "now": {
+      "how_to_use": "Use this to make content timely: what the company is pushing right now.",
+      "confidence": 0.5,
+      "summary": "Hiring in Berlin and pushing customer stories.",
+      "rules": [
+        { "text": "Mention that the team is hiring in Berlin when relevant.", "sources": ["web:qontext.ai/careers"] },
+        { "text": "Use customer stories as proof points.", "sources": ["web:qontext.ai/customers"] }
+      ]
+    }
+  },
+  "onboarding.conflicts": {
+    "conflicts": [
+      {
+        "topic": "Primary call to action",
+        "path": "voice/vocabulary.md",
+        "question": "The homepage says \"Book a demo\" while pricing says \"Get started\". Which call to action should content use?",
+        "options": [
+          { "label": "Book a demo", "rule": "End posts with \"Book a demo\".", "sources": ["web:qontext.ai"] },
+          { "label": "Get started", "rule": "End posts with \"Get started\".", "sources": ["web:qontext.ai/pricing"] }
+        ]
+      },
+      {
+        "topic": "Accent colour",
+        "path": "identity/colors.md",
+        "question": "Blue #0099FF is the accent on the site but purple #412BCF also appears. Is purple intentional?",
+        "options": [
+          { "label": "Blue only", "rule": "Use `#0099FF` as the only accent.", "sources": ["css:qontext.ai"] },
+          { "label": "Blue and purple", "rule": "Use `#412BCF` purple as a secondary accent.", "sources": ["css:qontext.ai"] }
+        ]
+      },
+      {
+        "topic": "Invented",
+        "path": "voice/tone.md",
+        "question": "Should posts use emoji?",
+        "options": [
+          { "label": "Yes", "rule": "Use emoji.", "sources": ["instagram:qontext"] },
+          { "label": "No", "rule": "No emoji.", "sources": ["tiktok:qontext"] }
+        ]
+      },
+      {
+        "topic": "Formality",
+        "path": "voice/tone.md",
+        "question": "About is formal; use cases are casual. Which register?",
+        "options": [
+          { "label": "Formal", "rule": "Keep a formal register.", "sources": ["web:qontext.ai/about"] },
+          { "label": "Casual", "rule": "Keep a casual register.", "sources": ["web:qontext.ai/use-cases"] }
+        ]
+      },
+      {
+        "topic": "Pricing mentions",
+        "path": "direction/now.md",
+        "question": "Should content mention the free tier?",
+        "options": [
+          { "label": "Yes", "rule": "Mention the free tier.", "sources": ["web:qontext.ai/pricing"] },
+          { "label": "No", "rule": "Do not mention pricing.", "sources": ["web:qontext.ai"] }
+        ]
+      }
+    ]
+  }
+}

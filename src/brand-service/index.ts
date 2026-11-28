@@ -1,21 +1,31 @@
-import type { Proposal } from "@/domain";
+import type { FileChange, Proposal } from "@/domain";
 import { getLlm, getResearch, type Llm, type Research } from "@/ai";
 import { getBrandStore, type BrandStore } from "@/brand-store";
 import { onboardFigma } from "./figma";
 import { buildChanges, propose } from "./propose";
-import { createRuleSectionSkillWriter, type SkillWriter } from "./skills";
+import type { SkillWriter } from "./skills";
+import { createAgentSkillWriter } from "./agent-skills";
+import { onboardWebsite } from "./onboard";
+import { answerConflict } from "./answer-conflict";
+import { police } from "./police";
+import { scoutReferences } from "./scout-references";
+import { createStudioFeedbackProposal } from "./studio-feedback";
 import { importBrandbook } from "./import-brandbook";
 import type { BrandService } from "./types";
 
 export type * from "./types";
 export type { SkillWriter } from "./skills";
+export type { StudioFeedbackInput } from "./studio-feedback";
+export { createStudioFeedbackProposal } from "./studio-feedback";
 export { recordProposal } from "./record";
+export { getClientsDashboard, CLIENTS_EVENT_LIMIT } from "./clients-dashboard";
+export { seedClientsDemo, RetrievalLogNotEmptyError } from "./seed-clients-demo";
 
 export interface BrandServiceDeps {
   store: BrandStore;
   llm: Llm;
   research: Research;
-  /** Regenerates Skills on accept; defaults to the minimal rule-section writer. */
+  /** Regenerates Skills on accept; defaults to the agent Skill writer (rule-section writer as fallback). */
   skillWriter?: SkillWriter;
 }
 
@@ -28,34 +38,32 @@ export class NotImplementedError extends Error {
 
 /**
  * Wires the brand-service operations. Each operation lives in its own file under
- * src/brand-service/ once implemented (onboard.ts, propose.ts, police.ts, ...);
- * replace the stub here with an import so parallel work doesn't conflict.
+ * src/brand-service/ (onboard.ts, propose.ts, police.ts, ...).
  */
 export function createBrandService(deps: BrandServiceDeps): BrandService {
   const { store, llm } = deps;
-  const skillWriter = deps.skillWriter ?? createRuleSectionSkillWriter(store);
+  const skillWriter = deps.skillWriter ?? createAgentSkillWriter(deps);
 
   return {
     async *onboard(brand, url, options = {}) {
       // Figma-only onboarding ("Connect my sources" with just the Figma toggle) runs the real connector.
-      // TODO(onboarding agent ticket): run Figma via onboardFigma() alongside the other sources.
       const connectors = options.connectors ?? [];
       if (!options.research && connectors.length === 1 && connectors[0] === "figma") {
         yield* onboardFigma({ store }, brand, options.targets?.figma ?? url);
         return;
       }
-      throw new NotImplementedError("onboard", "onboarding agent ticket");
+      yield* onboardWebsite(deps, brand, url, options);
     },
 
     importBrandbook(brand, input) {
       return importBrandbook({ store, llm }, brand, input);
     },
 
-    async answerConflict() {
-      throw new NotImplementedError("answerConflict", "onboarding agent ticket");
-    },
+    answerConflict: (brand, answer) => answerConflict(deps, brand, answer),
 
     propose: (brand, trigger, input) => propose(deps, brand, trigger, input),
+
+    studioFeedback: (brand, input) => createStudioFeedbackProposal(store, brand, input),
 
     /**
      * Applies a pending Proposal: writes one Version per change, regenerates the affected
@@ -68,11 +76,12 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       const { replaces: editedReplaces, ...rest } = opts.edits ?? {};
       const replaces = editedReplaces ?? (pending.context?.replaces as Record<string, string> | undefined) ?? {};
       const context = editedReplaces ? { context: { ...pending.context, replaces } } : {};
-      const edits = !opts.edits
+      const rebuilt = !opts.edits
         ? undefined
         : rest.rules && !rest.changes
           ? { ...rest, ...context, changes: await buildChanges(store, brand, rest.rules.map((r) => ({ ...r, path: r.path ?? pending.changes[0]?.path })), replaces) }
           : { ...rest, ...context };
+      const edits = rebuilt?.changes ? { ...rebuilt, changes: onlyProposedFiles(pending, rebuilt.changes) } : rebuilt;
       const proposal: Proposal = { ...pending, ...edits };
       const written = [];
       for (const change of proposal.changes) {
@@ -114,14 +123,20 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       return { ...pending, status: "rejected" };
     },
 
-    async police() {
-      throw new NotImplementedError("police", "brand-police ticket");
-    },
+    police: (brand, kind, content, opts) => police(deps, brand, kind, content, opts),
 
-    async scoutReferences() {
-      throw new NotImplementedError("scoutReferences", "Reference scout ticket");
-    },
+    scoutReferences: (brand, opts) => scoutReferences(deps, brand, opts),
   };
+}
+
+/** Edits may change the content of the Files a Proposal touches, never add other Files. */
+function onlyProposedFiles(pending: Proposal, changes: FileChange[]): FileChange[] {
+  const proposed = new Map(pending.changes.map((c) => [c.path, c]));
+  return changes.map((c) => {
+    const original = proposed.get(c.path);
+    if (!original) throw new Error(`Invalid edit: ${c.path} is not part of Proposal ${pending.id}`);
+    return { ...c, baseVersion: original.baseVersion };
+  });
 }
 
 const globalForService = globalThis as unknown as { __vibeBrandService?: BrandService };

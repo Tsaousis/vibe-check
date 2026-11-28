@@ -7,7 +7,7 @@ import { Readable } from "node:stream";
 import { inject } from "vitest";
 import { createBrandService } from "@/brand-service";
 import { createBrandStore, type BrandStore } from "@/brand-store";
-import { getLlm, getResearch } from "@/ai";
+import { getLlm, getResearch, type Llm } from "@/ai";
 import { handleMcpRequest } from "@/mcp/http";
 
 process.env.VIBE_RECORDED_FIXTURES = "1";
@@ -20,9 +20,25 @@ export function testStore(): BrandStore {
   });
 }
 
-/** brand-service wired to the test store with recorded Gemini/Tavily fixtures. */
-export function testService(store: BrandStore) {
-  return createBrandService({ store, llm: getLlm(), research: getResearch() });
+/** brand-service wired to the test store with recorded Gemini/Tavily fixtures (or the given Llm). */
+export function testService(store: BrandStore, llm: Llm = getLlm()) {
+  return createBrandService({ store, llm, research: getResearch() });
+}
+
+/** An Llm that answers every Curator call with this decision; no Rules means "not taste". */
+export function curatorLlm(decision: { rules: { text: string; path: string }[]; affectedSkills?: string[]; summary?: string }): Llm {
+  return {
+    async generate() {
+      return JSON.stringify({
+        isTaste: decision.rules.length > 0,
+        reply: "Nothing to add.",
+        summary: decision.summary ?? `Add ${decision.rules.length} rule(s)`,
+        rules: decision.rules,
+        affectedSkills: decision.affectedSkills ?? [],
+        conflictingExemplary: [],
+      });
+    },
+  };
 }
 
 /** Unique Brand id per test so tests never see each other's Files. */
@@ -31,8 +47,10 @@ export function uniqueBrand(prefix = "t"): string {
 }
 
 /** Serves the real MCP request handler over HTTP on a random port. */
-export async function startMcpHttpServer(store: BrandStore): Promise<{ url: (brand: string) => URL; close: () => Promise<void> }> {
-  const service = testService(store);
+export async function startMcpHttpServer(
+  store: BrandStore,
+  service = testService(store),
+): Promise<{ url: (brand: string) => URL; close: () => Promise<void> }> {
   const server: Server = createServer(async (req, res) => {
     const brand = req.url!.split("?")[0].split("/").filter(Boolean).pop()!;
     const hasBody = req.method !== "GET" && req.method !== "HEAD";

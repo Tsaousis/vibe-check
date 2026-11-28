@@ -1,4 +1,5 @@
 import type { McpTool } from "../types";
+import { brandPoliceTool } from "./brand-police";
 import { catTool } from "./cat";
 import { getBrandTool } from "./get-brand";
 import { getDirectionTool } from "./get-direction";
@@ -6,6 +7,7 @@ import { getReferencesTool } from "./get-references";
 import { getSkillTool } from "./get-skill";
 import { grepTool } from "./grep";
 import { lsTool } from "./ls";
+import { proposeChangeTool } from "./propose-change";
 import { searchTool } from "./search";
 
 /** Every MCP tool exposed per Brand. One import + one entry per tool file. */
@@ -15,8 +17,10 @@ export const tools: McpTool<any>[] = [
   getSkillTool,
   getDirectionTool,
   getReferencesTool,
+  brandPoliceTool,
   lsTool,
   catTool,
   grepTool,
   searchTool,
+  proposeChangeTool,
 ];

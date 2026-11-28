@@ -13,6 +13,7 @@ import {
   type WriteFileInput,
 } from "@/domain";
 import { DiskAssets } from "./assets";
+import { compileGrepPattern } from "./grep-pattern";
 import { assertBrandId, normalizePath, normalizePrefix } from "./paths";
 import type { BrandStore } from "./types";
 
@@ -177,7 +178,7 @@ export class ClickHouseBrandStore implements BrandStore {
   }
 
   async grep(brand: string, pattern: string, opts: { ignoreCase?: boolean; prefix?: string; limit?: number } = {}): Promise<GrepMatch[]> {
-    const re = grepRegExp(pattern, opts.ignoreCase ? "i" : "");
+    const re = compileGrepPattern(pattern, opts.ignoreCase);
     const limit = opts.limit ?? 200;
     const out: GrepMatch[] = [];
     for (const f of await this.currentFiles(brand, opts.prefix)) {
@@ -266,20 +267,23 @@ export class ClickHouseBrandStore implements BrandStore {
   }
 
   async logEvent(event: Omit<RetrievalEvent, "ts"> & { ts?: string }): Promise<void> {
+    await this.logEvents([event]);
+  }
+
+  async logEvents(events: (Omit<RetrievalEvent, "ts"> & { ts?: string })[]): Promise<void> {
+    if (events.length === 0) return;
     await this.ch.insert({
       table: "events",
       format: "JSONEachRow",
-      values: [
-        {
-          ts: event.ts ?? new Date().toISOString(),
-          brand: assertBrandId(event.brand),
-          client: event.client,
-          tool: event.tool,
-          args: JSON.stringify(event.args ?? {}),
-          result_summary: event.resultSummary,
-          score: event.score ?? null,
-        },
-      ],
+      values: events.map((event) => ({
+        ts: event.ts ?? new Date().toISOString(),
+        brand: assertBrandId(event.brand),
+        client: event.client,
+        tool: event.tool,
+        args: JSON.stringify(event.args ?? {}),
+        result_summary: event.resultSummary,
+        score: event.score ?? null,
+      })),
     });
   }
 

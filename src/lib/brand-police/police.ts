@@ -4,7 +4,7 @@ import type { BrandId, PoliceContent, PoliceIssue, PoliceKind, Verdict, VerdictK
 import { nearest, rgbToHex, type Rgb } from "./color";
 import { judge, vision } from "./judge";
 import { dominantColors, loadFrames, type Frame, type MediaOptions } from "./media";
-import { cite, compileRules, loadBrandRules, type CompiledRules } from "./rules";
+import { appliesTo, cite, compileRules, loadBrandRules, type CompiledRules } from "./rules";
 import { readScene } from "./scene";
 import { runTextChecks, type TextUnit } from "./text-checks";
 
@@ -112,7 +112,8 @@ export async function police(
 ): Promise<Verdict> {
   const content = normalize(input.content);
   const { kind } = input;
-  const rules = await loadBrandRules(store, brand);
+  const all = await loadBrandRules(store, brand);
+  const rules = { ...all, rules: all.rules.filter((r) => appliesTo(r, kind)) };
   const compiled = compileRules(rules.rules, kind);
   const hard: PoliceIssue[] = [];
   let judged: { score: number; issues: PoliceIssue[] };

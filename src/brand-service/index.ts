@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Proposal } from "@/domain";
 import { getLlm, getResearch, type Llm, type Research } from "@/ai";
 import { getBrandStore, type BrandStore } from "@/brand-store";
+import { onboardFigma } from "./figma";
 import type { BrandService } from "./types";
 
 export type * from "./types";
@@ -28,8 +29,14 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
   const { store } = deps;
 
   return {
-    // eslint-disable-next-line require-yield
-    async *onboard() {
+    async *onboard(brand, url, options = {}) {
+      // Figma-only onboarding ("Connect my sources" with just the Figma toggle) runs the real connector.
+      // TODO(onboarding agent ticket): run Figma via onboardFigma() alongside the other sources.
+      const connectors = options.connectors ?? [];
+      if (!options.research && connectors.length === 1 && connectors[0] === "figma") {
+        yield* onboardFigma({ store }, brand, options.targets?.figma ?? url);
+        return;
+      }
       throw new NotImplementedError("onboard", "onboarding agent ticket");
     },
 

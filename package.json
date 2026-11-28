@@ -11,6 +11,7 @@
     "db:up": "docker compose up -d clickhouse",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
+    "figma": "tsx scripts/figma.ts",
     "test": "vitest run",
     "tunnel": "bash scripts/tunnel.sh",
     "mcp:smoke": "tsx scripts/mcp-smoke.ts",

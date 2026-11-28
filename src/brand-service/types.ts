@@ -76,8 +76,8 @@ export interface BrandbookImportInput {
 }
 
 /**
- * brand-service: the second seam. The UI, Slack bot, MCP tools and onboarding call this,
- * never brand-store or the agents directly.
+ * brand-service: the second seam. The UI, Slack bot, MCP tools and onboarding call this for
+ * workflows and mutations, never the agents directly; plain reads may use brand-store.
  */
 export interface BrandService {
   onboard(brand: BrandId, url: string, options?: OnboardOptions): AsyncIterable<OnboardEvent>;

@@ -155,6 +155,11 @@ export async function* importBrandbook(deps: ImportBrandbookDeps, brand: BrandId
       } else {
         const res = await http(asset.url, { maxBytes: MAX_ASSET_BYTES });
         if (res.status >= 400) continue;
+        const served = res.contentType.split(";")[0].trim().toLowerCase();
+        if (served !== asset.contentType) {
+          yield { type: "error", message: `Asset ${asset.url} skipped: served as ${served || "unknown"}, expected ${asset.contentType}`, source: "brandbook" };
+          continue;
+        }
         data = res.body;
       }
       if (data.byteLength > MAX_ASSET_BYTES && asset.contentType !== "application/pdf") continue;

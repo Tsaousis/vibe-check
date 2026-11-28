@@ -99,6 +99,7 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
     async reject(brand, proposalId, opts = {}) {
       const pending = await store.getProposal(brand, proposalId);
       if (!pending) throw new Error(`Proposal ${proposalId} not found`);
+      if (pending.status !== "pending") throw new Error(`Proposal ${proposalId} is already ${pending.status}`);
       await store.appendProposalEvent({
         proposalId,
         brand,

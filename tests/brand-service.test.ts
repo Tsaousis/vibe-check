@@ -27,6 +27,8 @@ describe("brand-service", () => {
     expect((await store.readFile(brand, "voice/tone.md"))?.content).toContain("Never show guests' faces");
     expect((await store.getProposal(brand, proposal.id))?.status).toBe("accepted");
     await expect(service.accept(brand, proposal.id)).rejects.toThrow(/already accepted/);
+    await expect(service.reject(brand, proposal.id)).rejects.toThrow(/already accepted/);
+    expect((await store.getProposal(brand, proposal.id))?.status).toBe("accepted");
   });
 
   it("rejecting a Proposal changes no File", async () => {
@@ -44,6 +46,7 @@ describe("brand-service", () => {
     });
     await service.reject(brand, proposal.id, { reason: "not us" });
     expect((await store.getProposal(brand, proposal.id))?.status).toBe("rejected");
+    await expect(service.reject(brand, proposal.id)).rejects.toThrow(/already rejected/);
     expect((await store.readFile(brand, "voice/tone.md"))?.version).toBe(1);
   });
 });

@@ -139,7 +139,7 @@ export function createSlackBot(cfg: SlackBotConfig) {
     const { id } = JSON.parse(view.private_metadata) as { id: string };
     const original = await cfg.store.getProposal(cfg.brand, id);
     if (!original || original.status !== "pending") return;
-    const texts = editedTexts(view.state.values as never, original.rules.length);
+    const texts = editedTexts(view.state.values as never, original.rules.map((r) => r.text));
     await onDecision({ user: body.user }, id, (by) => decideEdit(cfg.service, cfg.brand, original, texts, by), logger);
   });
 

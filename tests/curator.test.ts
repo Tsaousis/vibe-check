@@ -110,7 +110,7 @@ describe("Slack Curator", () => {
     // Edit: rewrite rule 1, drop rule 2.
     const modal = editModal(first.proposal, JSON.stringify({ id: first.proposal.id })) as { blocks: { block_id: string }[] };
     expect(modal.blocks.map((b) => b.block_id)).toEqual(["rule_0", "rule_1", "rule_new"]);
-    const texts = editedTexts({ rule_0: { text: { value: "Never show guests' faces, not even blurred." } }, rule_1: { text: { value: "" } } }, 2);
+    const texts = editedTexts({ rule_0: { text: { value: "Never show guests' faces, not even blurred." } }, rule_1: { text: { value: "" } } }, first.proposal.rules.map((r) => r.text));
     const edited = await decideEdit(service, brand, first.proposal, texts, "costo");
     expect(edited.text).toMatch(/^Live\. .*follows this rule\.$/);
     const accepted = await store.getProposal(brand, first.proposal.id);
@@ -126,6 +126,14 @@ describe("Slack Curator", () => {
   });
 
   it.todo("a TikTok that passed brand-police before the Slack rule fails after it, citing slack:@costo (needs brand-police)");
+});
+
+describe("Slack Edit modal", () => {
+  it("keeps Rules past MAX_EDIT_RULES instead of dropping them", () => {
+    const originals = Array.from({ length: 10 }, (_, i) => `Rule ${i}`);
+    const texts = editedTexts({ rule_0: { text: { value: "Edited" } }, rule_new: { text: { value: "Extra" } } }, originals);
+    expect(texts).toEqual(["Edited", "", "", "", "", "", "", "", "Rule 8", "Rule 9", "Extra"]);
+  });
 });
 
 describe("Curator sanitize", () => {

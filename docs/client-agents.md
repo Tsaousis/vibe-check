@@ -4,6 +4,7 @@ A Client agent reads a Brand from its MCP endpoint and makes the content itself 
 
 - Endpoint (streamable HTTP, stateless, no auth for the hackathon): `<APP_BASE_URL>/api/mcp/<brand>`
 - Optional `?client=<name>` (or header `x-vibe-client`) sets the Client agent name in the Retrieval log; otherwise the User-Agent is used.
+- Production deployment: protect the endpoint with OAuth and company SSO, then authorize each Brand, Source, File, and tool from the authenticated user's roles and scopes.
 
 ## MCP tools
 

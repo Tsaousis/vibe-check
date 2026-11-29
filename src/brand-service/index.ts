@@ -17,6 +17,10 @@ import { scoutReferences } from "./scout-references";
 import { createStudioFeedbackProposal } from "./studio-feedback";
 import { importBrandbook } from "./import-brandbook";
 import { slackSyncStatus, syncSlackSource } from "./sync-slack";
+import { connectedSourceSyncStatus } from "./sync-connected-source";
+import { syncNotionSource } from "./sync-notion";
+import { syncFigmaSource } from "./sync-figma";
+import { syncCanvaSource } from "./sync-canva";
 import { createSlackClient, type SlackClient } from "@/connectors/slack";
 import { slackConfig, slackSourceConfig } from "@/lib/env";
 import { retrieveBrandContext } from "./brand-context";
@@ -164,6 +168,10 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       }),
 
     slackSyncStatus: (brand) => slackSyncStatus(deps, brand),
+    syncNotion: (brand, targets, options) => syncNotionSource({ store, llm }, brand, targets, options),
+    syncFigma: (brand, target, options) => syncFigmaSource({ store, llm }, brand, target, options),
+    syncCanva: (brand, options) => syncCanvaSource({ store, llm }, brand, options),
+    sourceSyncStatus: (brand, kind) => connectedSourceSyncStatus(store, brand, kind),
 
     approve: (brand, opts) => approveBrand({ store, skillWriter }, brand, opts),
 

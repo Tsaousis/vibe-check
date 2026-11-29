@@ -53,6 +53,11 @@ export function notionToken(): string {
   return (process.env.NOTION_TOKEN || "").trim();
 }
 
+/** Bearer secret accepted by the remote Source-sync endpoint; local requests need no secret. */
+export function sourceSyncSecret(): string {
+  return (process.env.SOURCE_SYNC_SECRET || "").trim();
+}
+
 export function slackConfig() {
   return {
     botToken: process.env.SLACK_BOT_TOKEN ?? "",

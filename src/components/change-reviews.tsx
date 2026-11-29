@@ -24,6 +24,8 @@ function formatTriggerChip(proposal: Proposal): string {
   switch (proposal.trigger) {
     case "slack":
       return detail ? `Slack · ${detail}` : "Slack";
+    case "source_sync":
+      return detail ? `Source sync · ${detail}` : "Source sync";
     case "reference":
       return detail ? `Reference · ${detail}` : "Reference";
     case "studio": {

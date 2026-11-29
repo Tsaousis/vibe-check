@@ -169,6 +169,17 @@ export interface BrandService {
   syncSlack(brand: BrandId, opts?: { scope?: import("@/connectors/slack").SlackScope; propose?: boolean }): Promise<SlackSyncSummary>;
   /** Sync health: last run, last successful sync, checkpoint, actionable error and next retry. */
   slackSyncStatus(brand: BrandId): Promise<SourceSyncStatus>;
+  /** Polls Notion and opens Change Reviews for new or changed pages without mutating approved Rules. */
+  syncNotion(brand: BrandId, targets: string | string[], options?: import("@/connectors/notion").NotionOptions): Promise<SourceSyncRun>;
+  /** Polls one Figma file and opens Change Reviews for changed design-system material. */
+  syncFigma(brand: BrandId, target: string, options?: import("@/connectors/figma").FigmaOptions): Promise<SourceSyncRun>;
+  /** Polls Canva and opens Change Reviews for changed designs, templates, or uploaded images. */
+  syncCanva(brand: BrandId, options?: import("@/connectors/canva").CanvaOptions): Promise<SourceSyncRun>;
+  /** Sync health for a continuously polled connected Source. */
+  sourceSyncStatus(
+    brand: BrandId,
+    kind: "notion" | "figma" | "canva",
+  ): Promise<SourceSyncStatus>;
   /** Approves the Brand graph (blocked while Conflicts are open) and regenerates every Skill. */
   approve(brand: BrandId, opts?: { approvedBy?: string }): Promise<ApproveResult>;
   /** Task-relevant Rules and facts from the approved Brand graph only; logged to the Retrieval log. */

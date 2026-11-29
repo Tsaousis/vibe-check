@@ -119,7 +119,7 @@ export interface AssetMeta {
 
 // ---------- Taste changes ----------
 
-export type ProposalTrigger = "slack" | "studio" | "reference" | "client_agent" | "onboarding" | "human";
+export type ProposalTrigger = "slack" | "source_sync" | "studio" | "reference" | "client_agent" | "onboarding" | "human";
 
 export type ProposalStatus = "pending" | "accepted" | "rejected";
 

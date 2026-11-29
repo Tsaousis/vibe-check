@@ -80,6 +80,7 @@ export interface CompileBrandInput {
 
 export interface CompileBrandResult {
   files: Map<string, string>;
+  written: Map<string, string>;
   conflicts: Conflict[];
   graph: BrandGraph;
   deleted: string[];
@@ -499,5 +500,5 @@ export async function compileBrand(input: CompileBrandInput): Promise<CompileBra
     await input.store.writeFile({ brand: input.brand, path, content: null, source: COMPILER_SOURCE, author: COMPILER_AUTHOR });
   }
 
-  return { files, conflicts: resolved.conflicts, graph, deleted: obsolete };
+  return { files, written, conflicts: resolved.conflicts, graph, deleted: obsolete };
 }

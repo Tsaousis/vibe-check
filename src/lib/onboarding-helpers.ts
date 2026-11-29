@@ -122,6 +122,9 @@ export interface SourceSelectionConfig {
   connectors: {
     figma: boolean;
     figmaUrl: string;
+    canva: boolean;
+    /** Canva design URLs/ids or a search query; empty imports the most recent designs. */
+    canvaTarget: string;
     slack: boolean;
     slackChannel: string;
     brandbook: boolean;
@@ -935,6 +938,9 @@ export function buildReadSummary(config: SourceSelectionConfig): string {
   }
   if (config.connectors.notion) {
     parts.push(config.connectors.notionUrls.trim() ? "your Notion pages" : "Notion (add a page URL)");
+  }
+  if (config.connectors.canva) {
+    parts.push(config.connectors.canvaTarget.trim() ? `Canva designs matching "${config.connectors.canvaTarget.trim()}"` : "your recent Canva designs");
   }
   if (config.connectors.slack) {
     const ch = config.connectors.slackChannel.trim();

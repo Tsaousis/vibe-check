@@ -11,6 +11,7 @@ export type SourceKind =
   | "brandbook"
   | "slack"
   | "notion"
+  | "canva"
   | "ref"
   | "human"
   | "studio";

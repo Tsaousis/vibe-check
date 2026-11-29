@@ -1,6 +1,8 @@
 import type { FileChange, Proposal } from "@/domain";
 import { getLlm, getResearch, type Llm, type Research } from "@/ai";
 import { getBrandStore, type BrandStore } from "@/brand-store";
+import { canvaTargetOptions } from "@/connectors/canva";
+import { onboardCanva } from "./canva";
 import { onboardFigma } from "./figma";
 import { onboardNotion } from "./notion";
 import { buildChanges, propose } from "./propose";
@@ -57,14 +59,18 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
 
   return {
     async *onboard(brand, url, options = {}) {
-      // Figma-only onboarding ("Connect my sources" with just the Figma toggle) runs the real connector.
+      // Figma- or Canva-only onboarding ("Connect my sources" with just that toggle) runs the real connector.
       const connectors = options.connectors ?? [];
-      if (!options.research && connectors.length === 1 && connectors[0] === "figma") {
+      if (connectors.length === 1 && connectors[0] === "figma") {
         yield* onboardFigma({ store }, brand, options.targets?.figma ?? url);
         return;
       }
-      if (!options.research && connectors.length === 1 && connectors[0] === "notion" && options.targets?.notion) {
+      if (connectors.length === 1 && connectors[0] === "notion" && options.targets?.notion) {
         yield* onboardNotion({ store, llm }, brand, options.targets.notion);
+        return;
+      }
+      if (connectors.length === 1 && connectors[0] === "canva") {
+        yield* onboardCanva({ store, llm }, brand, canvaTargetOptions(options.targets?.canva));
         return;
       }
       yield* onboardWebsite(deps, brand, url, options);

@@ -20,13 +20,14 @@ const CONNECTORS: { id: ConnectorId; name: string; detail: string; mark: string;
   { id: "slack", name: "Slack", detail: "Brand decisions from your team", mark: "S", available: true },
   { id: "notion", name: "Notion", detail: "Brand wiki and guidelines", mark: "N", available: true },
   { id: "drive", name: "Google Drive", detail: "Asset folders and documents", mark: "D", available: false },
-  { id: "canva", name: "Canva", detail: "Brand kit and templates", mark: "C", available: false },
+  { id: "canva", name: "Canva", detail: "Designs and brand templates", mark: "C", available: true },
 ];
 
 function connectorConnected(id: ConnectorId, config: SourceSelectionConfig, previewConnections: Set<ConnectorId>) {
   if (id === "figma") return config.connectors.figma;
   if (id === "slack") return config.connectors.slack;
   if (id === "notion") return config.connectors.notion;
+  if (id === "canva") return config.connectors.canva;
   return previewConnections.has(id);
 }
 
@@ -51,7 +52,14 @@ export function ScreenSources({
   ];
 
   const active = CONNECTORS.find((connector) => connector.id === activeConnector);
-  const hasReadableSource = Boolean(brandbookFile || config.websiteUrl.trim() || config.brandbookUrl?.trim());
+  const hasReadableSource = Boolean(
+    brandbookFile ||
+      config.websiteUrl.trim() ||
+      config.brandbookUrl?.trim() ||
+      config.connectors.figma ||
+      config.connectors.notion ||
+      config.connectors.canva,
+  );
   const packageName =
     brandFiles.length === 1 ? brandFiles[0].name : `${brandFiles.length} files from your brand folder`;
   const summaryConfig: SourceSelectionConfig = {
@@ -74,6 +82,11 @@ export function ScreenSources({
       onConfigChange((previous) => ({
         ...previous,
         connectors: { ...previous.connectors, notion: true },
+      }));
+    } else if (id === "canva") {
+      onConfigChange((previous) => ({
+        ...previous,
+        connectors: { ...previous.connectors, canva: true },
       }));
     } else {
       setPreviewConnections((previous) => new Set(previous).add(id));
@@ -360,6 +373,21 @@ export function ScreenSources({
                   }))
                 }
                 placeholder="Notion page or database URLs, space-separated"
+                className="mt-4 w-full rounded-[15px] border border-black/[0.08] px-4 py-3 text-[13px] focus:border-[#0071E3]/50 focus:outline-none"
+              />
+            )}
+
+            {active.id === "canva" && (
+              <input
+                autoFocus
+                value={config.connectors.canvaTarget}
+                onChange={(event) =>
+                  onConfigChange((previous) => ({
+                    ...previous,
+                    connectors: { ...previous.connectors, canvaTarget: event.target.value },
+                  }))
+                }
+                placeholder="Optional design URLs or a search (empty: recent designs)"
                 className="mt-4 w-full rounded-[15px] border border-black/[0.08] px-4 py-3 text-[13px] focus:border-[#0071E3]/50 focus:outline-none"
               />
             )}

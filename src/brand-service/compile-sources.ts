@@ -83,7 +83,7 @@ export async function* compileConnectedSources(
     });
   }
 
-  const paths = [...compiled.files.keys(), ...(compiled.conflicts.length ? [CONFLICTS_PATH] : [])];
+  const paths = [...compiled.written.keys(), ...(compiled.conflicts.length ? [CONFLICTS_PATH] : [])];
   for (const path of paths) {
     const file = await deps.store.readFile(brand, path);
     yield { type: "file", path, version: file?.version ?? 1 };
@@ -103,5 +103,5 @@ export async function* compileConnectedSources(
       },
     };
   }
-  yield { type: "done", brand, files: paths };
+  yield { type: "done", brand, files: [...compiled.files.keys(), ...(compiled.conflicts.length ? [CONFLICTS_PATH] : [])] };
 }

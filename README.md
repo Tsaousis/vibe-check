@@ -242,7 +242,7 @@ npm run canva -- halden --query halden --replay halden      # offline, synthetic
 npm run canva -- halden --query halden --record my-brand    # save live responses as a fixture (no tokens)
 ```
 
-Onboarding's "Connect my sources" has a Canva toggle (local app only) taking optional design URLs or a search. `fixtures/recordings/canva/halden.json` is synthetic: a fictional Copenhagen ceramics studio with an Instagram post, a two-page poster, a brand template and tiny generated PNGs.
+Onboarding's "Connect my sources" has a Canva toggle (local app only) taking optional design URLs or a search. `fixtures/recordings/canva/halden.json` is synthetic: the fictional Copenhagen ceramics studio from `fixtures/mock/halden/canva` (four designs: IG post, IG story, newsletter header, Pinterest pin; two brand templates; their PNG exports) in this connector's recording format, plus a hand-written folder with one uploaded image.
 
 ### Notion connector
 

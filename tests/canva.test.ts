@@ -21,8 +21,8 @@ afterEach(() => {
 });
 
 const rec: CanvaRecording = await loadCanvaRecording("halden");
-const POST_ID = "DAGhLdn1Sp0";
-const POSTER_ID = "DAGhP0st3r1";
+const POST_ID = "DAGhLt01Room";
+const POSTER_ID = "DAGhLt02Help";
 const POST_URL = `https://www.canva.com/design/${POST_ID}/view`;
 const POSTER_URL = `https://www.canva.com/design/${POSTER_ID}/view`;
 const opts = { token: "t", fetch: replayCanvaFetch(rec), pollIntervalMs: 0 };
@@ -46,12 +46,24 @@ describe("Canva connector", () => {
   it("searches designs, exports PNG pages and lists brand templates as RawSources", async () => {
     const connector = getConnector("canva")!;
     expect(connector.available).toBe(true);
-    const sources = await connector.fetch({ brand: "halden", target: "halden", options: opts });
+    // The mock export job returns page 1 only; serve two pages to cover multi-page exports.
+    const twoPages = rec.responses["https://export-download.canva.com/DAGhLt02Help/0/0001-the-long-table-ig-story.png"];
+    const fetch = replayCanvaFetch(rec, {
+      "GET /v1/exports/ehLt02Helpx": {
+        json: { job: { id: "ehLt02Helpx", status: "success", urls: ["https://export-download.canva.com/DAGhLt02Help/0/0001-the-long-table-ig-story.png", "https://export-download.canva.com/DAGhLt02Help/0/0002.png"] } },
+      },
+      "https://export-download.canva.com/DAGhLt02Help/0/0002.png": twoPages,
+    });
+    const sources = await connector.fetch({ brand: "halden", target: "halden", options: { ...opts, fetch } });
     expect(sources.every((s) => s.kind === "canva" && s.brand === "halden")).toBe(true);
-    const poster = sources.find((s) => s.url === POSTER_URL)!;
-    expect(poster.text).toBe('Canva design "Halden Autumn Market Poster" (poster, portrait, 2 pages)');
-    expect(poster.assets.map((a) => a.alt)).toEqual(["Halden Autumn Market Poster, page 1", "Halden Autumn Market Poster, page 2"]);
-    expect(sources.find((s) => s.url.endsWith("brand-templates"))!.text).toContain("Halden product launch (Instagram)");
+    expect(sources.filter((s) => s.url.includes("/design/DAG"))).toHaveLength(4);
+    const story = sources.find((s) => s.url === POSTER_URL)!;
+    expect(story.text).toBe('Canva design "The Long Table / IG story / Plates for the second helping" (design, portrait, 3 pages)');
+    expect(story.assets.map((a) => a.alt)).toEqual([
+      "The Long Table / IG story / Plates for the second helping, page 1",
+      "The Long Table / IG story / Plates for the second helping, page 2",
+    ]);
+    expect(sources.find((s) => s.url.endsWith("brand-templates"))!.text).toContain("Halden / IG post 4:5 / The Long Table");
   });
 
   it("reads selected designs and images in folders", async () => {
@@ -124,7 +136,7 @@ describe("Canva OAuth", () => {
           ? new Response("expired", { status: 401 })
           : replayCanvaFetch(rec)(url, init);
     const lib = await fetchCanvaLibrary({ tokenSource: tokens, fetch: api, designs: [POST_ID], brandTemplates: false, pollIntervalMs: 0 });
-    expect(lib.designs[0].title).toBe("Halden Spring Glaze - Instagram post");
+    expect(lib.designs[0].title).toBe("The Long Table / IG post / Room for one more");
     expect(calls.at(-1)!.body).toBe("grant_type=refresh_token&refresh_token=r2");
   });
 });
@@ -137,8 +149,10 @@ describe("Canva import into the Brand home", () => {
       type: "done",
       brand,
       files: [
-        "exemplary/canva-halden-spring-glaze-instagram-post.md",
-        "exemplary/canva-halden-autumn-market-poster.md",
+        "exemplary/canva-the-long-table-ig-post-room-for-one-more.md",
+        "exemplary/canva-the-long-table-ig-story-plates-for-the-second-helping.md",
+        "exemplary/canva-letters-from-the-studio-december-header.md",
+        "exemplary/canva-pinterest-so-bowl-sunday-porridge.md",
         "identity/colors.md",
         "references/canva.md",
       ],
@@ -146,52 +160,54 @@ describe("Canva import into the Brand home", () => {
 
     const assets = await store.listAssets(brand);
     expect(assets.map((a) => a.path).sort()).toEqual([
-      "assets/canva/halden-autumn-market-poster-p1.png",
-      "assets/canva/halden-autumn-market-poster-p2.png",
-      "assets/canva/halden-spring-glaze-instagram-post.png",
-      "assets/canva/templates/halden-product-launch-instagram.png",
+      "assets/canva/letters-from-the-studio-december-header.png",
+      "assets/canva/pinterest-so-bowl-sunday-porridge.png",
+      "assets/canva/templates/halden-ig-post-4-5-the-long-table.png",
+      "assets/canva/templates/halden-ig-story-9-16-the-long-table.png",
+      "assets/canva/the-long-table-ig-post-room-for-one-more.png",
+      "assets/canva/the-long-table-ig-story-plates-for-the-second-helping.png",
     ]);
-    const posterAsset = assets.find((a) => a.path.endsWith("poster-p1.png"))!;
+    const posterAsset = assets.find((a) => a.path === "assets/canva/the-long-table-ig-story-plates-for-the-second-helping.png")!;
     expect(posterAsset.originalUrl).toBe(POSTER_URL);
     expect(posterAsset.contentType).toBe("image/png");
     expect((await store.readAsset(brand, posterAsset.path))!.data.subarray(1, 4).toString()).toBe("PNG");
 
-    const post = (await store.readFile(brand, "exemplary/canva-halden-spring-glaze-instagram-post.md"))!;
+    const post = (await store.readFile(brand, "exemplary/canva-the-long-table-ig-post-room-for-one-more.md"))!;
     expect(post.version).toBe(1);
     expect(post.frontmatter.confidence).toBe("high");
-    expect(post.content).toContain("](assets/canva/halden-spring-glaze-instagram-post.png)");
-    expect(post.content).toContain("instagram post, square, 1 page");
+    expect(post.content).toContain("](assets/canva/the-long-table-ig-post-room-for-one-more.png)");
+    expect(post.content).toContain("design, portrait, 1 page");
     expect(parseSourceTags(post.content).every((s) => s.kind === "canva" && s.detail === POST_URL)).toBe(true);
-    expect(post.content).toMatch(/Large flat colours in the export: #E[EF]E[56]D[78] \(\d+%\), #B5651D/i);
+    expect(post.content).toMatch(/Large flat colours in the export: #3F6B70 \(\d+%\), #2B2724/i);
 
     const colors = (await store.readFile(brand, "identity/colors.md"))!;
     expect(colors.frontmatter.confidence).toBe("medium");
     expect(colors.content).toContain("does not expose the Brand Kit");
-    const oat = parseRules(colors.content).find((r) => /#E[EF]E[56]D[78]/i.test(r.text))!;
-    expect(oat.text).toContain("2 of 2 Canva designs");
-    expect(oat.sources[0].kind).toBe("canva");
+    const kilnBlack = parseRules(colors.content).find((r) => r.text.includes("#2B2724"))!;
+    expect(kilnBlack.text).toContain("2 of 4 Canva designs");
+    expect(kilnBlack.sources[0].kind).toBe("canva");
 
     const refs = (await store.readFile(brand, "references/canva.md"))!.content;
-    expect(refs).toContain('Brand template "Halden product launch (Instagram)": Oat background');
-    expect(refs).toContain("[src: canva:https://www.canva.com/design/DAGhTmpL8k2/view]");
+    expect(refs).toContain('Brand template "Halden / IG post 4:5 / The Long Table"');
+    expect(refs).toContain("[src: canva:https://www.canva.com/design/EAGhLtIgPost/view]");
   });
 
   it("re-importing appends a Version only for Files that changed", async () => {
     const brand = uniqueBrand("halden");
-    await store.writeFile({ brand, path: "identity/colors.md", content: "---\nconfidence: high\n---\n\n# Colours\n\n- Clay is #B5651D. [src: human:founder]\n", source: "seed", author: "fixture" });
+    await store.writeFile({ brand, path: "identity/colors.md", content: "---\nconfidence: high\n---\n\n# Colours\n\n- Ember is #C2673E. [src: human:founder]\n", source: "seed", author: "fixture" });
     const lib = await fetchCanvaLibrary({ ...opts, designs: [POST_ID, POSTER_ID] });
     await collect(importCanvaLibrary({ store, fetch: opts.fetch }, brand, lib));
     const colors = (await store.readFile(brand, "identity/colors.md"))!;
     expect(colors.version).toBe(2);
-    expect(colors.content).toContain("Clay is #B5651D. [src: human:founder]");
+    expect(colors.content).toContain("Ember is #C2673E. [src: human:founder]");
 
     const again = await collect(importCanvaLibrary({ store, fetch: opts.fetch }, brand, lib));
     expect(again.filter((e) => e.type === "file")).toEqual([]);
 
     lib.designs[1] = { ...lib.designs[1], title: lib.designs[1].title, updatedAt: 1767225600 };
     const changed = await collect(importCanvaLibrary({ store, fetch: opts.fetch }, brand, lib));
-    expect(changed.filter((e) => e.type === "file")).toEqual([{ type: "file", path: "exemplary/canva-halden-autumn-market-poster.md", version: 2 }]);
-    const history = await store.fileHistory(brand, "exemplary/canva-halden-autumn-market-poster.md");
+    expect(changed.filter((e) => e.type === "file")).toEqual([{ type: "file", path: "exemplary/canva-the-long-table-ig-story-plates-for-the-second-helping.md", version: 2 }]);
+    const history = await store.fileHistory(brand, "exemplary/canva-the-long-table-ig-story-plates-for-the-second-helping.md");
     expect(history.map((v) => v.version).sort()).toEqual([1, 2]);
   });
 
@@ -200,7 +216,7 @@ describe("Canva import into the Brand home", () => {
     vi.stubEnv("CANVA_TOKEN", "t");
     vi.stubGlobal("fetch", replayCanvaFetch(rec));
     const events = await collect(service.onboard(brand, "https://halden.dk", { connectors: ["canva"], targets: { canva: POST_URL } }));
-    expect(events.filter((e) => e.type === "file").map((e) => (e as { path: string }).path)).toContain("exemplary/canva-halden-spring-glaze-instagram-post.md");
+    expect(events.filter((e) => e.type === "file").map((e) => (e as { path: string }).path)).toContain("exemplary/canva-the-long-table-ig-post-room-for-one-more.md");
     expect(events.some((e) => e.type === "error")).toBe(false);
   });
 });

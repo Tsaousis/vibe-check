@@ -18,14 +18,45 @@ This document tracks the security posture of Vibe Check prior to the Big Berlin 
 
 ---
 
-## Aikido Security repository scan checklist
+## Aikido Security
 
-Before submitting at **Sun 29 Nov 14:00**:
+Aikido covers the repository (code scanning) and the running app (Zen runtime firewall).
 
-1. Connect the public GitHub repository (`github.com/Costopoulos/vibe-check`) in the **Aikido Security** dashboard (or run Aikido Local Scanner / CI action on the final `main` branch after all feature PRs merge).
-2. Review all **SAST**, **SCA**, **Secrets**, and **IaC** (`docker-compose.yml`) findings.
-3. Confirm **0 unresolved Critical or High findings** (fix any surfaced issues directly or document explicit hackathon-scope waivers above).
-4. Record final scan status below before submission:
-   - Scan date/commit: *(update after final merge to `main`)*
-   - Critical findings: `0` (pending final Aikido cloud run on `main`)
-   - High findings: `0` (pending final Aikido cloud run on `main`)
+### Repository scan (SAST, dependencies, secrets, IaC)
+
+1. Sign in at [app.aikido.dev](https://app.aikido.dev) with GitHub and install the Aikido GitHub app on `Tsaousis/vibe-check` (read-only).
+2. Aikido scans `main` and every PR: SAST, open-source dependencies (SCA), leaked secrets, licenses and IaC (`docker-compose.yml`).
+3. Turn on Aikido's PR checks for the repository so new Critical or High findings show up on each PR.
+
+### Zen runtime firewall
+
+`@aikidosec/firewall` (Zen) runs inside the Node process and detects SQL injection, SSRF, path traversal, shell injection and prototype pollution in outgoing `fetch` calls, the ClickHouse client, `fs` and `child_process`.
+
+```sh
+npm run build && npm run start:zen    # next start with Zen preloaded via NODE_OPTIONS -r
+```
+
+- Zen turns on only when `AIKIDO_TOKEN` or `AIKIDO_BLOCK=true` is set (in the shell or `.env.local`; `start:zen` reads the `AIKIDO_*` lines itself because Zen loads before Next.js reads `.env.local`).
+- `AIKIDO_TOKEN` (from **Zen > Add app** in Aikido) reports attacks, outbound domains and routes to the dashboard. With a token and no `AIKIDO_BLOCK`, Zen only reports.
+- `AIKIDO_BLOCK=true` blocks attacks, with or without a token.
+- `AIKIDO_DEBUG=true` prints whether Zen started and which packages it protects.
+- Zen only protects packages Next.js does not bundle: `@clickhouse/client` (in `serverExternalPackages`) and Node built-ins (`fs`, `http`, `child_process`...). It cannot be loaded from `instrumentation.ts`.
+- `next dev` is not supported: Next.js 16 rewrites `NODE_OPTIONS` for its dev worker (`-r` becomes `--r=`), so Node refuses to start it.
+
+### Malware check on installs
+
+Install [safe-chain](https://github.com/AikidoSec/safe-chain) once per machine to block known-malicious npm packages before `npm install` downloads them:
+
+```sh
+npm install -g @aikidosec/safe-chain && safe-chain setup
+```
+
+### Submission checklist (Sun 29 Nov 14:00)
+
+1. Repository connected in Aikido and the latest `main` scanned.
+2. All SAST, SCA, Secrets and IaC findings reviewed.
+3. 0 unresolved Critical or High findings (fix them, or record a hackathon-scope waiver in the table above).
+4. Record the final scan:
+   - Scan date/commit: *(fill in after the final merge to `main`)*
+   - Critical findings: *(from the Aikido dashboard)*
+   - High findings: *(from the Aikido dashboard)*

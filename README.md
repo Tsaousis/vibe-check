@@ -142,6 +142,15 @@ npm run events -- arbio 10
 
 When someone states taste in Slack (e.g. `"@vibecheck bro, we don't do it this way. No faces of guests, and no alcohol. Ever."`), the **Curator** (Gemini) replies in-thread with a **Proposal** (*"Add these 2 rules?"*) and **Yes / Edit / No** buttons. Tapping **Yes** writes new File Versions, regenerates affected Skills, and replies *"Live. Skills regenerated (...)"*. Untagged messages in watched channels are monitored too; small talk is ignored. Decisions made in the web Change reviews UI sync back to Slack within ~5 seconds.
 
+A mention is routed by what it asks for; anything else is taste for the Curator:
+
+| Mention | What happens |
+| --- | --- |
+| `@vibecheck what accent colour do we use?` | Answers with the matching Rules, their File, Confidence and `[src: …]` tags; says so when the Brand home has no answer |
+| `@vibecheck check: <caption>` / a link / an attached image | Runs brand-police and replies with the Verdict, score and issues (Rule, File, Source, fix) |
+| `@vibecheck why no hotel lobbies?` | Explains the Rule: its File and Version, every Source, the File's Confidence and who last changed it |
+| `@vibecheck no faces of guests. Ever.` | Proposal with Yes / Edit / No; Yes goes through Change review and regenerates only the affected Skills |
+
 The bot runs in **Socket Mode** (no public webhook needed):
 
 1. Go to https://api.slack.com/apps → **Create New App → From a manifest** → paste [`slack/manifest.yml`](slack/manifest.yml) → install to your workspace.

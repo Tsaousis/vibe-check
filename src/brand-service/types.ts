@@ -68,6 +68,34 @@ export interface AcceptResult {
   regeneratedSkills: string[];
 }
 
+/** Immutable record in `.system/approval.json`: who approved which Brand graph generation. */
+export interface BrandApproval {
+  status: "approved";
+  approved_at: string;
+  approved_by: string;
+  /** The approved generation: the Version of `.system/brand-graph.json` and its `generated_at`. */
+  brand_graph: { path: string; version: number; generated_at: string | null };
+}
+
+export interface ApprovalState {
+  brand: BrandId;
+  graph: BrandApproval["brand_graph"] | null;
+  openConflicts: { id: string; question: string; path: string }[];
+  /** Latest approval, with the Version of `.system/approval.json` that holds it. */
+  approval: (BrandApproval & { version: number }) | null;
+  /** The latest approval covers the current Brand graph Version. */
+  approved: boolean;
+}
+
+export type SkillGeneration = { status: "generated"; paths: string[] } | { status: "failed"; error: string };
+
+export interface ApproveResult {
+  approval: BrandApproval & { version: number };
+  /** The current graph Version was already approved; no new approval Version was written. */
+  reused: boolean;
+  skills: SkillGeneration;
+}
+
 export interface ScoutedReference {
   name: string;
   url: string;
@@ -101,4 +129,6 @@ export interface BrandService {
   reject(brand: BrandId, proposalId: string, opts?: { decidedBy?: string; reason?: string }): Promise<Proposal>;
   police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string; log?: boolean }): Promise<PoliceResult>;
   scoutReferences(brand: BrandId, opts?: { category?: string; k?: number }): Promise<ScoutedReference[]>;
+  /** Approves the Brand graph (blocked while Conflicts are open) and regenerates every Skill. */
+  approve(brand: BrandId, opts?: { approvedBy?: string }): Promise<ApproveResult>;
 }

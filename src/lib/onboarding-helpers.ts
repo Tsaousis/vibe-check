@@ -1,5 +1,5 @@
 import type { AssetMeta, BrandId, FilePath } from "@/domain";
-import type { ConflictQuestion, OnboardEvent } from "@/brand-service/types";
+import type { ApprovalState, ApproveResult, ConflictQuestion, OnboardEvent } from "@/brand-service/types";
 
 /**
  * Pure helpers and state reducers for the Apple-style onboarding flow (Screens 1a–1d).
@@ -945,4 +945,37 @@ export function buildReadSummary(config: SourceSelectionConfig): string {
     return "Turn on at least one source above so we know where to look.";
   }
   return `We'll read ${parts.join(", ")}.`;
+}
+
+// ---------- Calibration approval ----------
+
+/** Questions still blocking approval: unsettled Conflicts streamed in this run or open in the Brand home. */
+export function approvalBlockers(state: OnboardingRunState, server?: Pick<ApprovalState, "openConflicts"> | null): string[] {
+  const local = state.conflicts.filter((c) => c.status !== "resolved").map((c) => c.question.question);
+  const remote = (server?.openConflicts ?? []).map((c) => c.question);
+  return [...new Set([...local, ...remote])];
+}
+
+export type ApprovalOutcome =
+  | { kind: "approved"; message: string; version: number; skills: string[] }
+  | { kind: "skills-failed"; message: string; version: number }
+  | { kind: "error"; message: string };
+
+/** Turns the approval API response into what Calibration shows; Skill failures are never reported as success. */
+export function describeApprovalResponse(status: number, body: unknown): ApprovalOutcome {
+  const data = (body ?? {}) as Partial<ApproveResult> & { error?: string };
+  if (status < 200 || status >= 300 || !data.approval || !data.skills) {
+    return { kind: "error", message: data.error || `Approval failed (${status})` };
+  }
+  const version = data.approval.version;
+  if (data.skills.status === "failed") {
+    return { kind: "skills-failed", version, message: `Brand approved, but Skill generation failed: ${data.skills.error}` };
+  }
+  const skills = data.skills.paths;
+  return {
+    kind: "approved",
+    version,
+    skills,
+    message: skills.length ? `Brand approved. ${skills.length} Skill${skills.length === 1 ? "" : "s"} regenerated.` : "Brand approved. Skills already up to date.",
+  };
 }

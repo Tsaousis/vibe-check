@@ -3,11 +3,11 @@ import { stripSourceTags, type BrandId, type FilePath, type FileVersion, type Pr
 import { ruleLine } from "./propose";
 
 /**
- * Regenerates Skills after a Proposal is accepted. The Skill writer agent (VIB-17) can
- * replace the default by passing `skillWriter` in BrandServiceDeps.
+ * Regenerates Skills after a Proposal is accepted or the Brand is approved. The Skill writer
+ * agent (VIB-17) can replace the default by passing `skillWriter` in BrandServiceDeps.
  */
 export interface SkillWriter {
-  regenerate(brand: BrandId, skills: FilePath[], ctx: { proposal: Proposal; author: string }): Promise<FileVersion[]>;
+  regenerate(brand: BrandId, skills: FilePath[], ctx: { proposal?: Proposal; source: string; author: string }): Promise<FileVersion[]>;
 }
 
 const START = "<!-- vibe-check:rules -->";
@@ -19,15 +19,16 @@ const END = "<!-- /vibe-check:rules -->";
  */
 export function createRuleSectionSkillWriter(store: BrandStore): SkillWriter {
   return {
-    async regenerate(brand, skills, { proposal, author }) {
+    async regenerate(brand, skills, { proposal, source, author }) {
       const written: FileVersion[] = [];
+      if (!proposal) return written;
       for (const path of skills) {
         const current = await store.readFile(brand, path);
         if (!current) continue;
         const replaced = Object.values((proposal.context?.replaces ?? {}) as Record<string, string>);
         const content = withRules(current.content, proposal.rules.map(ruleLine), replaced);
         if (content === current.content) continue;
-        written.push(await store.writeFile({ brand, path, content, source: `proposal:${proposal.id}`, author }));
+        written.push(await store.writeFile({ brand, path, content, source, author }));
       }
       return written;
     },

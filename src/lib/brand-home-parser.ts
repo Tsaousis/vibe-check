@@ -142,7 +142,7 @@ const CONFLICTS_HEADING_RE = /^(?:open |unresolved )?conflicts?$/;
 const HEX_RE = /#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/;
 const PERCENT_RE = /\b(\d{1,3}(?:\.\d+)?)\s*%/;
 
-const HIGH_CONFIDENCE_SOURCES = new Set<SourceKind>(["brandbook", "human", "css", "figma", "slack"]);
+const HIGH_CONFIDENCE_SOURCES = new Set<SourceKind>(["brandbook", "human", "css", "figma", "notion", "slack"]);
 const SOCIAL_SOURCES = new Set<SourceKind>(["instagram", "tiktok", "linkedin"]);
 
 const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "webp", "gif", "svg"]);

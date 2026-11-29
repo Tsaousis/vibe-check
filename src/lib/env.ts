@@ -34,6 +34,11 @@ export function figmaToken(): string {
   return process.env.FIGMA_TOKEN || "";
 }
 
+/** Notion internal integration token for the Notion connector (empty when not configured). */
+export function notionToken(): string {
+  return process.env.NOTION_TOKEN || "";
+}
+
 export function slackConfig() {
   return {
     botToken: process.env.SLACK_BOT_TOKEN ?? "",

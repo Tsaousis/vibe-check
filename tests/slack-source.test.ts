@@ -79,11 +79,13 @@ function fakeSlack() {
 const now = () => new Date("2025-11-25T12:00:00Z");
 
 describe("Slack Brand Source", () => {
-  it("uses watched channels as the default Source scope", () => {
+  it("uses watched channels by default and keeps admin exclusions", () => {
     vi.stubEnv("SLACK_SOURCE_CHANNELS", "");
     vi.stubEnv("SLACK_WATCH_CHANNELS", "marketing,#design");
     try {
       expect(slackScopeFromTargets()).toEqual({ include: ["marketing", "design"], exclude: [] });
+      vi.stubEnv("SLACK_SOURCE_EXCLUDE", "hr");
+      expect(slackScopeFromTargets({ slack: "marketing,hr" })).toEqual({ include: ["marketing", "hr"], exclude: ["hr"] });
     } finally {
       vi.unstubAllEnvs();
     }

@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getBrandService } from "@/brand-service";
+import { slackScopeFromTargets } from "@/brand-service/sync-slack";
 import { assertBrandId } from "@/brand-store";
 import { canvaTargetOptions } from "@/connectors/canva";
 import { requirePermission } from "@/lib/access-control";
@@ -62,7 +63,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ brand: string;
   const service = getBrandService();
   try {
     if (kind.data === "slack") {
-      const scope = body.data.targets?.length ? { include: body.data.targets } : undefined;
+      const scope = body.data.targets?.length ? slackScopeFromTargets({ slack: body.data.targets.join(",") }) : undefined;
       return NextResponse.json(await service.syncSlack(brand, { scope, propose: true }));
     }
     const status = await service.sourceSyncStatus(brand, kind.data);

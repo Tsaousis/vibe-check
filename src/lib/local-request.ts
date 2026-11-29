@@ -1,3 +1,5 @@
+import { localOwnerAccessEnabled } from "@/lib/env";
+
 function hostname(value: string): string {
   const clean = value.trim().replace(/^"|"$/g, "").toLowerCase();
   if (clean.startsWith("[")) return clean.slice(1, clean.indexOf("]"));
@@ -25,6 +27,7 @@ function forwardedAddresses(value: string): string[] {
  * and Cloudflare headers still fail closed.
  */
 export function isLocalRequest(req: Request): boolean {
+  if (!localOwnerAccessEnabled()) return false;
   const h = req.headers;
   const host = h.get("host") ?? new URL(req.url).host;
   if (!isLoopback(host) || h.get("cf-connecting-ip") || h.get("cf-ray")) return false;

@@ -58,6 +58,11 @@ export function sourceSyncSecret(): string {
   return (process.env.SOURCE_SYNC_SECRET || "").trim();
 }
 
+/** Local demo owner access is disabled in production unless explicitly enabled. */
+export function localOwnerAccessEnabled(): boolean {
+  return process.env.NODE_ENV !== "production" || process.env.VIBE_LOCAL_OWNER === "1";
+}
+
 export function slackConfig() {
   return {
     botToken: process.env.SLACK_BOT_TOKEN ?? "",

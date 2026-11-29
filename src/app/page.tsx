@@ -15,23 +15,7 @@ const pillars: { id: BrandPillar; label: string }[] = [
   { id: "activation", label: "Activation" },
 ];
 const clients = ["Claude", "Cursor", "n8n", "MCP"];
-const tiktokBrands = new Set([
-  "aikido",
-  "almedia",
-  "arbio",
-  "clickhouse",
-  "code-berlin",
-  "cortea",
-  "deel",
-  "distil-labs",
-  "f13",
-  "gradium",
-  "make",
-  "qontext",
-  "reonic",
-  "tavily",
-  "telli",
-]);
+const tiktokBrands = new Set(["arbio", "deel", "telli", "qontext"]);
 
 export default async function Home() {
   const store = getBrandStore();

@@ -87,6 +87,21 @@ describe("CSS & Markdown token extraction", () => {
     const fonts = extractFontsFromMarkdown(typoMd);
     expect(fonts.map((f) => f.name)).toEqual(["Haas Grotesk Display", "Inter"]);
 
+    const plainTypoMd = [
+      "# Typography",
+      "- Primary body copy and functional interface typeface is Inter [src: css:deel.com]",
+      "- Primary headline and display typeface is BagossCondensedFont [src: css:deel.com]",
+      "- Secondary headline and variable display typeface is BagossStandardVF [src: css:deel.com]",
+      "- System sans-serif fallback font uses Helvetica Neue [src: css:deel.com]",
+      "- Headlines use sentence case rather than title case [src: web:deel.com]",
+    ].join("\n");
+    expect(extractFontsFromMarkdown(plainTypoMd).map((font) => font.name)).toEqual([
+      "Inter",
+      "BagossCondensedFont",
+      "BagossStandardVF",
+      "Helvetica Neue",
+    ]);
+
     const readmeMd = `---\nhow_to_use: Start here\n---\n\n# Qontext\n\n## The Brand in one line\n\nShared context for every AI agent. [src: web:https://qontext.ai]\n`;
     expect(extractOneLinerFromMarkdown(readmeMd)).toBe("Shared context for every AI agent.");
   });
@@ -127,6 +142,13 @@ describe("OnboardEvent state reduction", () => {
       content: "- Display: **Inter** [src: css:app.css]",
     });
     expect(state.fonts.map((f) => f.name)).toEqual(["Inter"]);
+
+    state = reduceOnboardEvent(state, {
+      type: "log",
+      message: "Found font: BagossCondensedFont",
+      source: "[src: css:deel.com]",
+    });
+    expect(state.fonts.map((f) => f.name)).toEqual(["Inter", "BagossCondensedFont"]);
 
     state = reduceOnboardEvent(state, {
       type: "file",
@@ -180,7 +202,11 @@ describe("OnboardEvent state reduction", () => {
     expect(state.status).toBe("done");
     expect(state.completedStages).toEqual(["identity", "voice", "references", "skills"]);
     expect(state.summary).toEqual({
+      dna: 0,
+      strategy: 0,
       identity: 2,
+      expression: 0,
+      activation: 0,
       voice: 1,
       references: 1,
       skills: 2,
@@ -231,19 +257,25 @@ describe("OnboardEvent state reduction", () => {
 
     expect(
       summarizeFiles([
+        "dna/README.md",
+        "strategy/README.md",
         "identity/colors.md",
         "identity/logo.md",
-        "voice/tone.md",
-        "direction/now.md",
+        "expression/voice.md",
+        "activation/campaigns.md",
         "references/aesop.md",
         "skills/arbio-instagram/SKILL.md",
       ]),
     ).toEqual({
+      dna: 1,
+      strategy: 1,
       identity: 2,
-      voice: 2,
+      expression: 1,
+      activation: 1,
+      voice: 0,
       references: 1,
       skills: 1,
-      totalFiles: 6,
+      totalFiles: 8,
       skillNames: ["Instagram"],
     });
   });

@@ -26,15 +26,17 @@ import { ScreenSources } from "./screen-sources";
 
 type StepId = "1a" | "1b" | "1c" | "1d";
 
-const STEPS: { id: StepId; label: string }[] = [
-  { id: "1a", label: "Hello" },
-  { id: "1b", label: "Sources" },
-  { id: "1c", label: "Discovery" },
-  { id: "1d", label: "Meet your brand" },
+type ProcessStage = "ingestion" | "digestion" | "calibration";
+
+const PROCESS_STAGES: { id: ProcessStage; label: string }[] = [
+  { id: "ingestion", label: "Ingestion" },
+  { id: "digestion", label: "Digestion" },
+  { id: "calibration", label: "Calibration" },
 ];
 
 const DEFAULT_CONFIG: SourceSelectionConfig = {
-  mode: "website",
+  mode: "brandbook",
+  brandName: "",
   websiteUrl: "",
   brandbookUrl: "",
   researchChannels: {
@@ -58,6 +60,7 @@ export function OnboardingFlow() {
   const [step, setStep] = useState<StepId>("1a");
   const [config, setConfig] = useState<SourceSelectionConfig>(DEFAULT_CONFIG);
   const [brandbookFile, setBrandbookFile] = useState<File | null>(null);
+  const [brandFiles, setBrandFiles] = useState<File[]>([]);
   const [runState, setRunState] = useState<OnboardingRunState>(() => createInitialRunState("brand"));
   const abortRef = useRef<AbortController | null>(null);
   const lastRunRef = useRef<{ brand: string; init: RequestInit } | null>(null);
@@ -183,50 +186,28 @@ export function OnboardingFlow() {
     [enrichSummaryFromStore],
   );
 
-  const handleContinueWebsite = (normalizedUrl: string) => {
+  const handleContinueBrandFiles = (input: { files: File[]; websiteUrl: string }) => {
+    const pdf =
+      input.files.find((file) => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) ?? null;
     setConfig((prev) => ({
       ...prev,
-      mode: "website",
-      websiteUrl: normalizedUrl,
+      mode: input.websiteUrl ? "website" : "brandbook",
+      websiteUrl: input.websiteUrl,
+      connectors: { ...prev.connectors, brandbook: Boolean(pdf) },
+      researchChannels: { ...prev.researchChannels, website: Boolean(input.websiteUrl) },
     }));
+    setBrandFiles(input.files);
+    setBrandbookFile(pdf);
     setStep("1b");
   };
 
-  const handleStartBrandbook = (input: { url: string; file: File | null; brandOverride?: string }) => {
-    const bbUrl = input.url.trim();
-    setConfig((prev) => ({
-      ...prev,
-      mode: "brandbook",
-      brandbookUrl: bbUrl,
-    }));
-    setBrandbookFile(input.file);
-
-    const slug =
-      sanitizeBrandSlug(input.brandOverride) ||
-      (bbUrl ? brandSlugFromUrl(bbUrl) : brandSlugFromFilename(input.file?.name ?? "brand"));
-
-    if (input.file) {
-      const form = new FormData();
-      form.append("mode", "brandbook");
-      form.append("brand", slug);
-      if (bbUrl) form.append("brandbookUrl", bbUrl);
-      form.append("file", input.file);
-      void streamOnboarding(slug, { body: form });
-    } else {
-      void streamOnboarding(slug, {
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          mode: "brandbook",
-          brand: slug,
-          brandbookUrl: bbUrl,
-        }),
-      });
-    }
-  };
-
   const handleBuildFromSources = () => {
-    const slug = brandSlugFromUrl(config.websiteUrl);
-    const research = Object.values(config.researchChannels).some(Boolean);
+    const slug =
+      sanitizeBrandSlug(config.brandName) ||
+      (config.websiteUrl
+        ? brandSlugFromUrl(config.websiteUrl)
+        : brandSlugFromFilename(brandbookFile?.name ?? brandFiles[0]?.name ?? "brand"));
+    const research = Object.entries(config.researchChannels).some(([channel, selected]) => channel !== "website" && selected);
     const connectors: string[] = [];
     const targets: Record<string, string> = {};
 
@@ -241,6 +222,16 @@ export function OnboardingFlow() {
     if (config.connectors.brandbook) {
       connectors.push("brandbook");
       if (config.brandbookUrl?.trim()) targets.brandbook = config.brandbookUrl.trim();
+    }
+
+    if (brandbookFile && !config.websiteUrl) {
+      const form = new FormData();
+      form.append("mode", "brandbook");
+      form.append("brand", slug);
+      if (config.brandbookUrl?.trim()) form.append("brandbookUrl", config.brandbookUrl.trim());
+      form.append("file", brandbookFile);
+      void streamOnboarding(slug, { body: form });
+      return;
     }
 
     if (config.connectors.brandbook && brandbookFile) {
@@ -335,7 +326,8 @@ export function OnboardingFlow() {
     setStep("1a");
   };
 
-  const currentStepIdx = STEPS.findIndex((s) => s.id === step);
+  const currentProcessStage: ProcessStage = step === "1a" || step === "1b" ? "ingestion" : step === "1c" ? "digestion" : "calibration";
+  const currentStageIdx = PROCESS_STAGES.findIndex((stage) => stage.id === currentProcessStage);
 
   return (
     <div className="apple-canvas min-h-screen text-[#1D1D1F]">
@@ -353,11 +345,11 @@ export function OnboardingFlow() {
           </Link>
 
           <nav aria-label="Onboarding steps" className="hidden items-center gap-1.5 sm:flex">
-            {STEPS.map((s, idx) => {
-              const isActive = s.id === step;
-              const isPast = idx < currentStepIdx;
+            {PROCESS_STAGES.map((stage, idx) => {
+              const isActive = stage.id === currentProcessStage;
+              const isPast = idx < currentStageIdx;
               return (
-                <div key={s.id} className="flex items-center gap-1.5">
+                <div key={stage.id} className="flex items-center gap-1.5">
                   <span
                     className={`rounded-full px-2.5 py-1 text-[12.5px] font-medium transition-colors ${
                       isActive
@@ -367,9 +359,9 @@ export function OnboardingFlow() {
                           : "text-[#A1A1A6]"
                     }`}
                   >
-                    {s.label}
+                    {stage.label}
                   </span>
-                  {idx < STEPS.length - 1 && <span className="text-[11px] text-[#C7C7CC]">/</span>}
+                  {idx < PROCESS_STAGES.length - 1 && <span className="text-[11px] text-[#C7C7CC]">/</span>}
                 </div>
               );
             })}
@@ -387,18 +379,16 @@ export function OnboardingFlow() {
       <main>
         {step === "1a" && (
           <ScreenHello
-            initialUrl={config.websiteUrl.replace(/^https?:\/\//i, "")}
-            initialMode={config.mode}
-            initialBrandbookUrl={(config.brandbookUrl ?? "").replace(/^https?:\/\//i, "")}
-            initialBrandbookFile={brandbookFile}
-            onContinueWebsite={handleContinueWebsite}
-            onStartBrandbook={handleStartBrandbook}
+            initialFiles={brandFiles}
+            initialWebsiteUrl={config.websiteUrl}
+            onContinue={handleContinueBrandFiles}
           />
         )}
 
         {step === "1b" && (
           <ScreenSources
             config={config}
+            brandFiles={brandFiles}
             brandbookFile={brandbookFile}
             onConfigChange={setConfig}
             onBrandbookFileChange={setBrandbookFile}

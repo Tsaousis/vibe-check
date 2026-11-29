@@ -327,7 +327,7 @@ Content-Type: application/json
 
 ## Hosting on Render (free tier)
 
-`render.yaml` describes one free Render web service (`npm run start:render`: migrate, then the Next.js app with MCP plus the Slack Curator bot in the same process). It uses ClickHouse Cloud for Brand homes and Google Drive for Assets (`GOOGLE_DRIVE_*`), because the free instance has no persistent disk. Free services sleep after 15 minutes without traffic, which also stops the Slack bot; `.github/workflows/keep-awake.yml` pings the service every 10 minutes (set the `RENDER_URL` repository variable if the URL differs). `VIBE_LOCAL_OWNER=1` lets every visitor approve Proposals; remove it to require `VIBE_AUTH_TOKENS`. Run only one Slack bot per Slack app: stop local `npm run slack` while Render runs it.
+`render.yaml` describes one free Render web service (`npm run start:render`: migrate, then the Next.js app with MCP plus the Slack Curator bot in the same process). It uses ClickHouse Cloud for Brand homes and Google Drive for Assets (`GOOGLE_DRIVE_*`), because the free instance has no persistent disk. Free services sleep after 15 minutes without traffic, which also stops the Slack bot; `.github/workflows/keep-awake.yml` pings the service every 10 minutes (set the `RENDER_URL` repository variable if the URL differs). `BRAND_WRITE_HOSTS=<your-service>.onrender.com` is required for any write from the web UI (onboarding, approvals, Change reviews); `VIBE_LOCAL_OWNER=1` lets every visitor approve Proposals; remove it to require `VIBE_AUTH_TOKENS`. Run only one Slack bot per Slack app: stop local `npm run slack` while Render runs it.
 
 ## Environment variables
 

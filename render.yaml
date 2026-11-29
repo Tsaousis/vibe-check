@@ -15,6 +15,9 @@ services:
         value: "22"
       - key: VIBE_LOCAL_OWNER
         value: "1"
+      # Web UI writes (onboarding, approvals, Change reviews) are refused unless the public host is listed.
+      - key: BRAND_WRITE_HOSTS
+        value: vibe-check-2i2f.onrender.com
       - key: CLICKHOUSE_URL
         sync: false
       - key: CLICKHOUSE_USER

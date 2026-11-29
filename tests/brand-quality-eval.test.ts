@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { APPROVAL_PATH } from "@/brand-service";
+import { APPROVAL_PATH, ApprovalError, approvalState, createBrandService, type SkillWriter } from "@/brand-service";
+import { slackRawSources } from "@/brand-service/sync-slack";
+import { getLlm, getResearch } from "@/ai";
+import type { SlackClient } from "@/connectors/slack";
 import type { BrandStore } from "@/brand-store";
 import { fromPlatformStore } from "@/intel/brand-store/adapter";
 import { sourceTag } from "@/intel/connectors";
@@ -13,7 +16,7 @@ import { buildGrounding, type Grounding } from "@/intel/agents/onboarding/render
 import { FakeLlm, type LlmRequest } from "@/intel/llm";
 import { extractRules, parseFile } from "@/intel/markdown";
 import type { RawSource, SourceTag } from "@/intel/types";
-import { curatorLlm, testService, testStore, uniqueBrand } from "./helpers";
+import { curatorLlm, testStore, uniqueBrand } from "./helpers";
 
 /**
  * Brand-quality eval: deterministic checks that the Brand compiler and the approval path keep
@@ -21,9 +24,10 @@ import { curatorLlm, testService, testStore, uniqueBrand } from "./helpers";
  */
 
 interface SlackFixture {
-  channel: string;
-  author: string;
-  posted_at: string;
+  workspace: string;
+  channel: { id: string; name: string };
+  user: { id: string; name: string };
+  ts: string;
   permalink: string;
   text: string;
 }
@@ -31,6 +35,30 @@ interface SlackFixture {
 const SLACK = JSON.parse(readFileSync(path.join(import.meta.dirname, "fixtures/brand-quality/slack-blue-tiktok.json"), "utf8")) as SlackFixture;
 const GENERATED_AT = "2026-11-29T10:00:00.000Z";
 const UPDATED = "2026-11-29";
+
+/** A one-channel Slack workspace holding the demo message, answering the Web API calls the Slack Source makes. */
+const slackWorkspace: SlackClient = {
+  async api(method, params = {}) {
+    if (method === "auth.test") return { ok: true, url: SLACK.workspace };
+    if (method === "conversations.list") return { ok: true, channels: [{ ...SLACK.channel, is_member: true }], response_metadata: { next_cursor: "" } };
+    if (method === "users.info") return { ok: true, user: { profile: { display_name: SLACK.user.name } } };
+    if (method === "conversations.history") {
+      const messages = !params.oldest || Number(SLACK.ts) > Number(params.oldest) ? [{ ts: SLACK.ts, user: SLACK.user.id, text: SLACK.text }] : [];
+      return { ok: true, messages, response_metadata: { next_cursor: "" } };
+    }
+    throw new Error(`unexpected Slack call ${method}`);
+  },
+  async download() {
+    throw new Error("no files in the fixture");
+  },
+};
+
+const noSkills: SkillWriter = { regenerate: async () => [] };
+
+/** brand-service on the test store with the fixture Slack workspace; `curator` answers the Curator. */
+function evalService(curator?: { rules: { text: string; path: string; replaces?: string }[]; summary?: string }) {
+  return createBrandService({ store, llm: curator ? curatorLlm(curator) : getLlm(), research: getResearch(), slack: slackWorkspace, skillWriter: noSkills });
+}
 
 const raw = (kind: RawSource["kind"], url: string, text: string, fetched_at = GENERATED_AT): RawSource => ({
   brand: "eval",
@@ -44,12 +72,23 @@ const raw = (kind: RawSource["kind"], url: string, text: string, fetched_at = GE
 const WEBSITE = raw("web", "https://example.com", "Example makes complex work feel simple. Our TikToks use blue as the signature color.");
 const ABOUT = raw("web", "https://example.com/about", "Make complex work feel simple.");
 const INSTAGRAM = raw("instagram", "https://instagram.com/example", "Complex work should feel simple.");
-const SLACK_SOURCE = raw("slack", SLACK.permalink, `${SLACK.author} in ${SLACK.channel}: ${SLACK.text}`, SLACK.posted_at);
 
 const tagOf = (s: RawSource): SourceTag => sourceTag(s.kind, s.url);
 const key = (s: RawSource) => `${tagOf(s).kind}:${tagOf(s).detail}`;
-const SLACK_KEY = key(SLACK_SOURCE);
-const SLACK_TAG = tagOf(SLACK_SOURCE);
+const SLACK_TAG: SourceTag = sourceTag("slack", SLACK.permalink);
+const SLACK_KEY = `slack:${SLACK_TAG.detail}`;
+
+/** Reads the fixture workspace through the real Slack Source and returns the stored conversation as compiler input. */
+async function syncSlackFixture(service: ReturnType<typeof evalService>, brand: string, propose = false) {
+  const run = await service.syncSlack(brand, { scope: { include: [SLACK.channel.name] }, propose });
+  expect(run.status).toBe("ok");
+  const [stored] = await slackRawSources(store, brand, [SLACK.channel.id]);
+  // Same hand-off as onboarding: the stored Slack conversation becomes compiler input.
+  const source = raw("slack", stored.url, stored.text, stored.fetched_at);
+  expect(source.url).toBe(SLACK.permalink);
+  expect(source.text).toContain(SLACK.text);
+  return { run, source };
+}
 
 const BLUE_RULE = "Use blue as the signature color in TikToks.";
 const NO_BLUE_RULE = "No TikTok with blue from now on.";
@@ -182,34 +221,21 @@ function score(result: CompileBrandResult, grounding: Grounding): Scorecard {
   return card;
 }
 
-async function approveCurrentGraph(store: BrandStore, brand: string) {
-  const graphFile = await store.readFile(brand, GRAPH_PATH);
-  const graph = parseGraph(graphFile?.content) as BrandGraph;
-  await store.writeFile({
-    brand,
-    path: APPROVAL_PATH,
-    content: JSON.stringify({
-      status: "approved",
-      approved_at: "2026-11-29T11:00:00.000Z",
-      approved_by: "Head of Brand",
-      graph_version: graphFile!.version,
-      graph_generated_at: graph.generated_at,
-    }),
-    source: "approval",
-    author: "Head of Brand",
-  });
-}
-
 const store = testStore();
-const service = testService(store);
 afterAll(() => store.close());
+
+const servedStatements = async (service: ReturnType<typeof evalService>, brand: string) => {
+  const context = await service.brandContext(brand, "TikTok with blue", { log: false });
+  return { approved: context.approved, statements: context.atoms.map((a) => a.statement), atoms: context.atoms };
+};
 
 describe("Brand-quality eval", () => {
   const brand = uniqueBrand("eval");
   let compiled: Awaited<ReturnType<typeof compile>>;
 
   beforeAll(async () => {
-    compiled = await compile(store, brand, [WEBSITE, ABOUT, INSTAGRAM, SLACK_SOURCE], [...WEBSITE_ATOMS, ...SLACK_ATOMS]);
+    const { source } = await syncSlackFixture(evalService(), brand);
+    compiled = await compile(store, brand, [WEBSITE, ABOUT, INSTAGRAM, source], [...WEBSITE_ATOMS, ...SLACK_ATOMS]);
   });
 
   it("scores clean: every claim cited by an ingested Source, no duplicates, no contradiction applied", () => {
@@ -246,68 +272,79 @@ describe("Brand-quality eval", () => {
         [NO_BLUE_RULE, [SLACK_KEY]],
       ]),
     );
-    const graph = compiled.result.graph.atoms.map((a) => a.statement);
-    expect(graph).toEqual(expect.arrayContaining([BLUE_RULE, NO_BLUE_RULE]));
-    const imagery = (await store.readFile(brand, "expression/imagery.md"))?.content ?? "";
-    expect(imagery).not.toContain("blue");
+    expect(compiled.result.graph.atoms.map((a) => a.statement)).toEqual(expect.arrayContaining([BLUE_RULE, NO_BLUE_RULE]));
+    expect((await store.readFile(brand, "expression/imagery.md"))?.content ?? "").not.toContain("blue");
   });
 });
 
 describe("Brand-quality eval: approval path", () => {
-  it("compiles nothing into approved knowledge without approval of that graph Version", async () => {
+  it("compiled Slack knowledge needs Calibration approval, which refuses while the blue Conflict is open", async () => {
     const brand = uniqueBrand("eval");
+    const service = evalService();
     await compile(store, brand, [WEBSITE, ABOUT, INSTAGRAM], WEBSITE_ATOMS);
     expect(await store.readFile(brand, APPROVAL_PATH)).toBeNull();
-    expect((await service.brandContext(brand, "complex work purpose", { log: false })).approved).toBe(false);
+    expect((await servedStatements(service, brand)).approved).toBe(false);
 
-    await approveCurrentGraph(store, brand);
-    const approved = await service.brandContext(brand, "complex work purpose", { log: false });
-    expect(approved.approved).toBe(true);
+    await service.approve(brand, { approvedBy: "Head of Brand" });
+    expect(await servedStatements(service, brand)).toMatchObject({ approved: true, statements: [BLUE_RULE] });
 
-    // New Slack knowledge recompiles the graph; the old approval must not carry over to it.
-    await compile(store, brand, [WEBSITE, ABOUT, INSTAGRAM, SLACK_SOURCE], [...WEBSITE_ATOMS, ...SLACK_ATOMS]);
-    expect(await store.readFile(brand, APPROVAL_PATH)).toMatchObject({ version: 1 });
-    const stale = await service.brandContext(brand, "TikTok with blue", { log: false });
-    expect(stale).toMatchObject({ approved: false, atoms: [] });
+    // Slack knowledge recompiles the graph; the old approval must not carry over to it.
+    const { source } = await syncSlackFixture(service, brand);
+    await compile(store, brand, [WEBSITE, ABOUT, INSTAGRAM, source], [...WEBSITE_ATOMS, ...SLACK_ATOMS]);
+    expect(await servedStatements(service, brand)).toMatchObject({ approved: false, statements: [] });
 
-    // Approved while the Conflict is open: neither side reaches Client agents.
-    await approveCurrentGraph(store, brand);
-    const open = await service.brandContext(brand, "TikTok with blue", { log: false });
-    expect(open.approved).toBe(true);
-    expect(open.atoms.map((a) => a.statement)).not.toEqual(expect.arrayContaining([expect.stringContaining("blue")]));
+    const refused = await service.approve(brand, { approvedBy: "Head of Brand" }).catch((err: unknown) => err);
+    expect(refused).toBeInstanceOf(ApprovalError);
+    expect(refused).toMatchObject({ status: 409 });
+    expect((await approvalState(store, brand)).approved).toBe(false);
 
-    // A human settles the Conflict for the Slack Rule: only that side is served, still cited to Slack.
+    // A human settles the Conflict for the Slack Rule, then approves: only that side is served, still cited to Slack.
     const [conflict] = await readConflicts(fromPlatformStore(store), brand);
     await service.answerConflict(brand, { questionId: conflict.id, optionId: NO_BLUE_RULE });
-    const settled = await service.brandContext(brand, "TikTok with blue", { log: false });
-    expect(settled.atoms.map((a) => a.statement)).toContain(NO_BLUE_RULE);
-    expect(settled.atoms.map((a) => a.statement)).not.toContain(BLUE_RULE);
-    expect(settled.atoms.find((a) => a.statement === NO_BLUE_RULE)?.sources).toEqual([SLACK_TAG]);
+    await service.approve(brand, { approvedBy: "Head of Brand" });
+    const settled = await servedStatements(service, brand);
+    expect(settled).toMatchObject({ approved: true, statements: [NO_BLUE_RULE] });
+    expect(settled.atoms[0].sources).toEqual([SLACK_TAG]);
   });
 
-  it("turns the Slack message into a pending Proposal that changes nothing until a human accepts it", async () => {
+  it("an accepted Slack Proposal stops the approved Brand context serving the Rule it replaces", async () => {
     const brand = uniqueBrand("eval");
-    await compile(store, brand, [WEBSITE, ABOUT, INSTAGRAM], WEBSITE_ATOMS);
     const target = "expression/imagery.md";
-    const before = await store.readFile(brand, target);
-    const curated = testService(store, curatorLlm({ rules: [{ text: NO_BLUE_RULE, path: target }], summary: "Ban blue in TikToks" }));
+    await compile(store, brand, [WEBSITE, ABOUT, INSTAGRAM], WEBSITE_ATOMS);
+    const service = evalService({ rules: [{ text: NO_BLUE_RULE, path: target, replaces: BLUE_RULE }], summary: "Ban blue in TikToks" });
+    await service.approve(brand, { approvedBy: "Head of Brand" });
+    const graphBefore = await store.readFile(brand, GRAPH_PATH);
+    const fileBefore = await store.readFile(brand, target);
+    expect(fileBefore?.content).toContain(BLUE_RULE);
 
-    const proposal = await curated.propose(brand, "slack", { text: SLACK.text, author: SLACK.author, source: SLACK_TAG });
-    if (!proposal) throw new Error("expected a Proposal");
-    expect(proposal.status).toBe("pending");
-    expect(proposal.source).toEqual(SLACK_TAG);
+    // The real Slack sync sends the new conversation to the Curator, which opens a pending Proposal.
+    const { run } = await syncSlackFixture(service, brand, true);
+    expect(run.changeReviews).toHaveLength(1);
+    const proposal = (await store.getProposal(brand, run.changeReviews[0]))!;
+    expect(proposal).toMatchObject({ status: "pending", trigger: "slack", source: SLACK_TAG });
     expect(proposal.rules.map((r) => [r.text, r.sources])).toEqual([[NO_BLUE_RULE, [SLACK_TAG]]]);
     expect(proposal.changes[0].content).toContain(`${NO_BLUE_RULE} [src: ${SLACK_KEY}]`);
 
-    expect((await store.readFile(brand, target))?.version).toBe(before?.version);
-    expect((await store.readFile(brand, target))?.content).not.toContain(NO_BLUE_RULE);
-    expect(await store.readFile(brand, APPROVAL_PATH)).toBeNull();
-    expect((await service.brandContext(brand, "TikTok with blue", { log: false })).approved).toBe(false);
+    // Pending changes nothing: same File, same graph, the approved context is unchanged.
+    expect((await store.readFile(brand, target))?.version).toBe(fileBefore?.version);
+    expect((await store.readFile(brand, GRAPH_PATH))?.version).toBe(graphBefore?.version);
+    expect(await servedStatements(service, brand)).toMatchObject({ approved: true, statements: [BLUE_RULE] });
 
-    await curated.accept(brand, proposal.id, { decidedBy: "Head of Brand" });
-    const after = await store.readFile(brand, target);
-    expect(after?.version).toBe((before?.version ?? 0) + 1);
-    expect(after?.content).toContain(`${NO_BLUE_RULE} [src: ${SLACK_KEY}]`);
-    expect((await store.getProposal(brand, proposal.id))?.status).toBe("accepted");
+    // Accepting replaces the Rule in the File and the graph; the new graph needs approval before it is served.
+    await service.accept(brand, proposal.id, { decidedBy: "Head of Brand" });
+    const fileAfter = (await store.readFile(brand, target))!;
+    expect(fileAfter.content).toContain(`${NO_BLUE_RULE} [src: ${SLACK_KEY}]`);
+    expect(fileAfter.content).not.toContain(BLUE_RULE);
+    const graphAfter = (await store.readFile(brand, GRAPH_PATH))!;
+    expect(graphAfter.version).toBe(graphBefore!.version + 1);
+    const atoms = (parseGraph(graphAfter.content) as BrandGraph).atoms;
+    expect(atoms.map((a) => a.statement)).not.toContain(BLUE_RULE);
+    expect(atoms.find((a) => a.statement === NO_BLUE_RULE)).toMatchObject({ pillar: "expression", topic: "imagery", kind: "rule", sources: [SLACK_KEY] });
+    expect(await servedStatements(service, brand)).toMatchObject({ approved: false, statements: [] });
+
+    await service.approve(brand, { approvedBy: "Head of Brand" });
+    const served = await servedStatements(service, brand);
+    expect(served).toMatchObject({ approved: true, statements: [NO_BLUE_RULE] });
+    expect(served.atoms[0].sources).toEqual([SLACK_TAG]);
   });
 });

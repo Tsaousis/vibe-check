@@ -1,8 +1,8 @@
 {
-  "kind": "slack",
-  "channel": "#marketing",
-  "author": "Head of Brand",
-  "posted_at": "2026-11-29T09:00:00.000Z",
+  "workspace": "https://acme.slack.com/",
+  "channel": { "id": "C0BRAND", "name": "marketing" },
+  "user": { "id": "U0HEAD", "name": "Head of Brand" },
+  "ts": "1764406800.000100",
   "permalink": "https://acme.slack.com/archives/C0BRAND/p1764406800000100",
   "text": "Who is posting TikToks with blue? Everyone knows I hate blue. No TikTok with blue from now on."
 }

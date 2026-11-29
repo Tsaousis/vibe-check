@@ -213,7 +213,8 @@ src/
                    PoliceResult/Verdict, RetrievalEvent, RawSource. Import from "@/domain".
   brand-store/     Core seam (BrandStore + ClickHouseBrandStore + DiskAssets). Only module touching ClickHouse.
   brand-service/   Second seam: onboard, answerConflict, propose, accept, reject, police, scoutReferences, figma, notion, canva, brandbook.
-  agents/          Gemini agents: Curator (src/agents/curator.ts); Onboarding, Skill writer, brand-police, Reference scout land with PR #2.
+  agents/          Curator (src/agents/curator.ts): Slack/Studio feedback into Rules.
+  intel/           Onboarding agent, Skill writer, brand-police and Reference scout, run on brand-store/ai through brand-service/intel.ts.
   slack/           Slack Curator bot: flow.ts (Slack-free logic), blocks.ts (Block Kit), bot.ts (@slack/bolt).
   mcp/             Per-Brand MCP server. One file per tool in tools/<tool>.ts, registered in tools/index.ts.
   connectors/      RawSource[] connectors (brandbook-web, brandbook-pdf, figma, notion, canva, ...), registered in connectors/index.ts.

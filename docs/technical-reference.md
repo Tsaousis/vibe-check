@@ -1,13 +1,12 @@
 # Technical Reference (Jury Guide)
 
-This document details Vibe Check's core contracts for technical evaluation: the **MCP tool reference**, the **`brand-police` contract and scoring bands**, the **Brand home layout and Source tag grammar**, and pointers to our domain vocabulary and ADRs.
+This document details Vibe Check's core contracts for technical evaluation: the **MCP tool reference**, the **`brand-police` contract and scoring bands**, the **Brand home layout and Source tag grammar**, the **HTTP API**, the **configuration variables**, and pointers to our domain vocabulary and ADRs.
 
 - Domain vocabulary: [`GLOSSARY.md`](../GLOSSARY.md)
 - Storage architecture decision: [`docs/adr/0001-clickhouse-append-only-brand-store.md`](adr/0001-clickhouse-append-only-brand-store.md)
 - Product specification: [`docs/spec.md`](spec.md)
 - Partner APIs & frameworks: [`docs/tech-stack.md`](tech-stack.md)
 
-> **Status on `main`:** the eight read tools (`get_brand`, `get_skill`, `get_direction`, `get_references`, `ls`, `cat`, `grep`, `search`) and the Curator are merged. `brand_police` and the `brand-police` agent (Section 2), the Onboarding agent, Skill writer and Reference scout land with PR #2 (`agents-foundation`); `propose_change` lands with PR #8 (VIB-11). Until then the server instructions already ask Client agents to call both tools, but the endpoint does not list them.
 
 ---
 
@@ -33,6 +32,7 @@ POST /api/mcp/<brand>
 | Tool | Input arguments | Returns | Purpose |
 | --- | --- | --- | --- |
 | `get_brand` | `max_rules?: number` (1–50, default 10) | Formatted summary: one-liner, colour tokens, typography, voice, top Rules with Sources, and available Skills | First call for any Client agent; compact essentials in one round-trip |
+| `get_brand_context` | `task: string`, `limit?: number`, `pillars?: ("dna" \| "strategy" \| "identity" \| "expression" \| "activation")[]` | Only the approved Rules and facts relevant to `task`, each with Sources, Confidence, pillar and File path | Task-scoped context; empty until a human has approved the Brand |
 | `list_skills` | *(none)* | Workflow, description, origin, path and Version for every Skill | Lets agents select and combine matching workflows |
 | `get_skill` | `workflow?: string`, `channel?: "tiktok" \| "linkedin" \| "instagram"` | The selected `SKILL.md`, always suffixed with the `brand_police` requirement | Loads a customer-authored, imported or generated workflow; `channel` remains a legacy shortcut |
 | `get_direction` | *(none)* | Contents of `direction/*.md` (`direction/now.md` first), suffixed with the `brand_police` requirement | Ensures content reflects what the Brand is pushing right now |
@@ -41,8 +41,9 @@ POST /api/mcp/<brand>
 | `cat` | `path: string`, `version?: number` | Raw Markdown content (including YAML frontmatter) of the latest Version or a specific historical Version | Reads any File verbatim ("view as agent") |
 | `grep` | `pattern: string`, `path?: string`, `ignore_case?: boolean` (default `true`), `limit?: number` (1–500, default 100) | `path:line: text` matches across current Files (regex with literal fallback) | Exact Rule, hex colour, or keyword lookup |
 | `search` | `query: string`, `limit?: number` (1–50, default 5) | Ranked File paths with relevance score and context snippets | Keyword discovery across the Brand home |
-| `brand_police` *(PR #2)* | `kind`, `content` (see Section 2) | `{ score, verdict, issues: [{ rule, path, source, severity, fix }] }` | Checks outputs against Rules & Exemplary work before publication |
-| `propose_change` *(PR #8)* | `summary`, `rules` / `changes`, `source` | Created **Proposal** ID (`status: "pending"`) for human Change review | Lets Client agents suggest taste updates without ever writing directly |
+| `brand_police` | `kind`, plus any of `text`, `image_base64` + `mime_type`, `path`, `url`, `scene` (see Section 2) | `{ score, verdict, issues: [{ rule, path, source, severity, fix }] }` | Checks outputs against Rules & Exemplary work before publication |
+| `propose_change` | `path`, `change`, `reason`, `source?` (e.g. `slack:#brand`) | Created **Proposal** ID (`status: "pending"`) for human Change review | Lets Client agents suggest taste updates without ever writing directly (needs `brand:write`) |
+| `decide_change` | `proposal_id` (UUID), `action: "approve" \| "reject"`, `reason?` | Accepted: File Versions written and Skills regenerated; or rejected | Change review over MCP, only for principals with `brand:approve` |
 
 > Every tool is implemented in its own file under `src/mcp/tools/<name>.ts` using `defineTool(...)` and registered in `src/mcp/tools/index.ts`.
 
@@ -50,7 +51,7 @@ POST /api/mcp/<brand>
 
 ## 2. `brand-police` Contract & Scoring Bands
 
-*Lands with PR #2 (`agents-foundation`).* `brand-police` evaluates any Client agent output against the Brand's current Rules and Exemplary work, returning concrete fixes tied directly to each Rule's File path and Source.
+`brand-police` (`src/intel/brand-police/`, called through `brand-service.police`) evaluates any Client agent output against the Brand's current Rules and Exemplary work, returning concrete fixes tied directly to each Rule's File path and Source.
 
 ### Input contract
 
@@ -213,3 +214,52 @@ Generated Brand Skills under the legacy `skills/<brand>-<channel>/SKILL.md` path
   - `file_versions`: immutable Version history; current state resolved via `ORDER BY version DESC LIMIT 1 BY path` / `argMax(deleted, version)` without relying on background `ReplacingMergeTree` merges.
   - `proposal_events`: event-sourced Proposal lifecycle (`pending` → `accepted` | `rejected`).
   - `events`: append-only Retrieval log for observability, client governance, and recurring-mistake analysis.
+
+---
+
+## 6. HTTP API Reference
+
+All routes live under `src/app/api/` and go through `src/brand-service` for every change. `<brand>` must match `^[a-z0-9][a-z0-9-]{0,62}$`; unknown or invalid Brands return `404` (or `400` on onboarding routes). Write routes check a permission with `requirePermission` (`src/lib/access-control.ts`): owners and managers hold every write permission, juniors and interns are read-only, and agents or services get only their delegated scopes.
+
+| Method & path | Permission | Purpose |
+| --- | --- | --- |
+| `POST /api/mcp/<brand>` | per tool (`brand:write` for `propose_change`, `brand:approve` for `decide_change`) | Stateless Streamable HTTP MCP endpoint (Section 1) |
+| `POST /api/onboard` | `brand:write`; Figma import is localhost-only (`403` otherwise) | Starts onboarding from a website URL, brand-book PDF/URL and selected connectors; streams `log` / `asset` / `file` / `conflict` / `error` / `done` events (`text/event-stream`) |
+| `POST /api/onboard/conflict` | `brand:approve` | Answers a Conflict asked during onboarding; writes the chosen Rule tagged `[src: human:…]` |
+| `GET /api/onboard/summary?brand=<brand>` | read | Category counts, palette swatches, fonts, tagline and logo Asset for the "Meet your Brand" screen |
+| `GET /api/brands/<brand>/assets/<path>` | read | Serves an Asset with `nosniff`, a sandbox CSP and an allowlisted content type |
+| `GET /api/brands/<brand>/proposals?status=` | read | Lists Proposals (`pending` / `accepted` / `rejected`) |
+| `POST /api/brands/<brand>/proposals` | `brand:write` | Records a new pending Proposal |
+| `GET /api/brands/<brand>/proposals/<id>` | read | One Proposal with its changes |
+| `POST /api/brands/<brand>/proposals/<id>` | `brand:approve` | Change review: `{ action: "accept" \| "reject", edits?, reason? }`. `404` not found, `409` already decided, `400` invalid |
+| `GET` / `POST /api/brands/<brand>/approval` | read / `brand:approve` | Reads the Brand graph, open Conflicts and latest approval, or approves it (`409` while Conflicts are open) and regenerates Skills; `get_brand_context` serves only approved Brands |
+| `GET` / `POST /api/brands/<brand>/skills` | read / `skills:write` | Lists Skills, or saves a customer Skill from `content` or `url` |
+| `GET` / `POST /api/brands/<brand>/sources/<kind>/sync` | `brand:read` / `sources:write` (or `Authorization: Bearer $SOURCE_SYNC_SECRET`) | Cursor-backed incremental sync for `notion`, `figma` or `canva` |
+| `POST /api/brands/<brand>/studio/feedback` | `brand:write` | Studio "Keep this" / "Never this", recorded as a sourced Proposal |
+| `POST /api/brands/<brand>/studio/seed-demo` | `brand:write` | Seeds real `brand_police` and Retrieval log events for the Studio demo loop |
+| `GET /api/brands/<brand>/clients` | read | Retrieval log, connected Client agents and weekly off-brand stats |
+| `GET /api/brands/<brand>/clients/probe` | read | Calls the Brand's public MCP endpoint (`APP_BASE_URL`) to check that Client agents can reach it |
+| `POST /api/brands/<brand>/clients/seed-demo` | `brand:write` | Seeds demo Retrieval log events; `409` if the log is not empty |
+| `GET /api/wall` | read | Read-only Multi-brand wall payload (same brief across Brands, real Verdicts or "not checked") |
+
+---
+
+## 7. Configuration
+
+Every variable is listed with comments in [`.env.example`](../.env.example).
+
+| Variable | Used by |
+| --- | --- |
+| `CLICKHOUSE_URL`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`, `CLICKHOUSE_DATABASE` | `src/lib/clickhouse.ts` (local Docker or ClickHouse Cloud) |
+| `ASSETS_DIR` | Asset storage on disk (default `./data/assets`) |
+| `APP_BASE_URL` | MCP URLs shown in the UI and the Clients probe (set to the tunnel URL for Claude Desktop) |
+| `BRAND_WRITE_HOSTS` | Extra hosts allowed to write; tunnelled requests are refused unless listed |
+| `VIBE_AUTH_TOKENS`, `VIBE_AUTH_PROXY_SECRET`, `VIBE_LOCAL_OWNER` | Access control: bearer tokens for agents and services, signed SSO claims from a trusted proxy, local owner access in production |
+| `GEMINI_API_KEY`, `GEMINI_MODEL_PRO`, `GEMINI_MODEL_FLASH` | All Gemini agents and the `brand-police` judge |
+| `TAVILY_API_KEY` | Onboarding research and Reference scout |
+| `VIBE_RECORDED_FIXTURES`, `VIBE_RECORD_FIXTURES` | Replay or record Gemini/Tavily fixtures (tests always replay) |
+| `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`, `SLACK_BRAND`, `SLACK_WATCH_CHANNELS`, `SLACK_SOURCE_*` | Slack Curator bot and Slack as a read-only Source |
+| `FIGMA_TOKEN`, `NOTION_TOKEN`, `CANVA_CLIENT_ID`, `CANVA_CLIENT_SECRET`, `CANVA_TOKEN*` | Figma, Notion and Canva connectors |
+| `SOURCE_SYNC_SECRET`, `SOURCE_SYNC_INTERVAL_MS` | Remote Source-sync endpoint and `npm run sources:watch` |
+| `BRAND_POLICE_FILE_ROOTS`, `FFMPEG_PATH`, `FFPROBE_PATH` | `brand-police` local-file sandbox and video frame sampling |
+| `AIKIDO_TOKEN`, `AIKIDO_BLOCK` | Aikido Zen runtime firewall (`npm run start:zen`) |

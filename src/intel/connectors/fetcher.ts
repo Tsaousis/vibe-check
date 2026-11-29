@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { join, resolve, sep } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 
 export interface FetchResult {
@@ -120,17 +120,38 @@ export function recordingFetcher(inner: Fetcher, dir: string) {
   return { fetcher, flush };
 }
 
+const SAFE_FIXTURE_FILE = /^[a-zA-Z0-9_-]+\.gz$/;
+
+async function resolveContainedFile(baseDir: string, file: string): Promise<string> {
+  if (!SAFE_FIXTURE_FILE.test(file)) {
+    throw new Error(`Invalid fixture file name: ${file}`);
+  }
+  const resolvedBase = resolve(baseDir);
+  const resolvedTarget = resolve(resolvedBase, file);
+  if (!resolvedTarget.startsWith(resolvedBase + sep)) {
+    throw new Error(`Fixture path escapes base directory: ${file}`);
+  }
+  const [realBase, realTarget] = await Promise.all([realpath(resolvedBase), realpath(resolvedTarget)]);
+  if (!realTarget.startsWith(realBase + sep)) {
+    throw new Error(`Fixture symlink escapes base directory: ${file}`);
+  }
+  return realTarget;
+}
+
 /** Replays a directory written by `recordingFetcher`. Unknown URLs answer 404. */
 export function fixtureFetcher(dir: string): Fetcher {
+  const baseDir = resolve(dir);
   let index: Promise<Map<string, FixtureEntry>> | null = null;
   const load = () =>
-    (index ??= readFile(join(dir, "index.json"), "utf8").then(
+    (index ??= readFile(resolve(baseDir, "index.json"), "utf8").then(
       (t) => new Map((JSON.parse(t) as FixtureEntry[]).map((e) => [e.url, e])),
     ));
   return async (url) => {
     const e = (await load()).get(url);
     if (!e) return { url, finalUrl: url, status: 404, contentType: "", body: new Uint8Array() };
-    const body = e.file ? new Uint8Array(gunzipSync(await readFile(join(dir, e.file)))) : new Uint8Array();
+    const body = e.file
+      ? new Uint8Array(gunzipSync(await readFile(await resolveContainedFile(baseDir, e.file))))
+      : new Uint8Array();
     return { url, finalUrl: e.finalUrl, status: e.status, contentType: e.contentType, body };
   };
 }

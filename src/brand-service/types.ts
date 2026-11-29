@@ -73,6 +73,26 @@ export interface AcceptResult {
   regeneratedSkills: string[];
 }
 
+export interface ApprovalState {
+  brand: BrandId;
+  /** The current Brand graph generation: Version of `.system/brand-graph.json` and its `generated_at`. */
+  graph: { path: string; version: number; generated_at: string | null } | null;
+  openConflicts: { id: string; question: string; path: string }[];
+  /** Latest approval, with the Version of `.system/approval.json` that holds it. */
+  approval: (BrandApproval & { version: number }) | null;
+  /** The latest approval covers the current Brand graph Version. */
+  approved: boolean;
+}
+
+export type SkillGeneration = { status: "generated"; paths: string[] } | { status: "failed"; error: string };
+
+export interface ApproveResult {
+  approval: BrandApproval & { version: number };
+  /** The current graph Version was already approved; no new approval Version was written. */
+  reused: boolean;
+  skills: SkillGeneration;
+}
+
 export interface ScoutedReference {
   name: string;
   url: string;
@@ -149,6 +169,8 @@ export interface BrandService {
   syncSlack(brand: BrandId, opts?: { scope?: import("@/connectors/slack").SlackScope; propose?: boolean }): Promise<SlackSyncSummary>;
   /** Sync health: last run, last successful sync, checkpoint, actionable error and next retry. */
   slackSyncStatus(brand: BrandId): Promise<SourceSyncStatus>;
+  /** Approves the Brand graph (blocked while Conflicts are open) and regenerates every Skill. */
+  approve(brand: BrandId, opts?: { approvedBy?: string }): Promise<ApproveResult>;
   /** Task-relevant Rules and facts from the approved Brand graph only; logged to the Retrieval log. */
   brandContext(brand: BrandId, task: string, opts?: { limit?: number; pillars?: BrandContextAtom["pillar"][]; client?: string; log?: boolean }): Promise<BrandContext>;
 }

@@ -410,7 +410,9 @@ export function OnboardingFlow() {
           />
         )}
 
-        {step === "1d" && <ScreenMeetBrand state={runState} onStartOver={handleStartOver} />}
+        {step === "1d" && (
+          <ScreenMeetBrand state={runState} onStartOver={handleStartOver} onResolveConflicts={() => setStep("1c")} />
+        )}
       </main>
     </div>
   );

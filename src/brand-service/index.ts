@@ -7,6 +7,7 @@ import type { SkillWriter } from "./skills";
 import { createAgentSkillWriter } from "./agent-skills";
 import { onboardWebsite } from "./onboard";
 import { answerConflict } from "./answer-conflict";
+import { approveBrand } from "./approve";
 import { police } from "./police";
 import { scoutReferences } from "./scout-references";
 import { createStudioFeedbackProposal } from "./studio-feedback";
@@ -22,6 +23,7 @@ export type { SkillWriter } from "./skills";
 export type { StudioFeedbackInput } from "./studio-feedback";
 export { createStudioFeedbackProposal } from "./studio-feedback";
 export { recordProposal } from "./record";
+export { approvalState, ApprovalError, BRAND_GRAPH_PATH } from "./approve";
 export { getClientsDashboard, CLIENTS_EVENT_LIMIT } from "./clients-dashboard";
 export { APPROVAL_PATH, BRAND_CONTEXT_DEFAULT_LIMIT, BRAND_CONTEXT_MAX_LIMIT, brandContextSummary } from "./brand-context";
 export { seedClientsDemo, RetrievalLogNotEmptyError } from "./seed-clients-demo";
@@ -104,6 +106,7 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       }
       const skillVersions = await skillWriter.regenerate(brand, proposal.affectedSkills, {
         proposal,
+        source: `proposal:${proposalId}`,
         author: "skill-writer",
       });
       written.push(...skillVersions);
@@ -148,6 +151,8 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       }),
 
     slackSyncStatus: (brand) => slackSyncStatus(deps, brand),
+
+    approve: (brand, opts) => approveBrand({ store, skillWriter }, brand, opts),
 
     brandContext: (brand, task, opts) => retrieveBrandContext(deps, brand, task, opts),
   };

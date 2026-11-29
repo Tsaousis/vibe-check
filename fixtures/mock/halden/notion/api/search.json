@@ -1,0 +1,351 @@
+{
+  "object": "list",
+  "results": [
+    {
+      "object": "page",
+      "id": "16456ad3-e31b-5a30-8af9-963c2cf427db",
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "cover": null,
+      "icon": {
+        "type": "emoji",
+        "emoji": "🏺"
+      },
+      "parent": {
+        "type": "workspace",
+        "workspace": true
+      },
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "title": {
+          "id": "title",
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "text": {
+                "content": "Halden Brand",
+                "link": null
+              },
+              "annotations": {
+                "bold": false,
+                "italic": false,
+                "strikethrough": false,
+                "underline": false,
+                "code": false,
+                "color": "default"
+              },
+              "plain_text": "Halden Brand",
+              "href": null
+            }
+          ]
+        }
+      },
+      "url": "https://www.notion.so/haldenstudio/Halden-Brand-16456ad3e31b5a308af9963c2cf427db",
+      "public_url": null
+    },
+    {
+      "object": "page",
+      "id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce",
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "cover": null,
+      "icon": {
+        "type": "emoji",
+        "emoji": "🗣️"
+      },
+      "parent": {
+        "type": "page_id",
+        "page_id": "16456ad3-e31b-5a30-8af9-963c2cf427db"
+      },
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "title": {
+          "id": "title",
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "text": {
+                "content": "Brand voice",
+                "link": null
+              },
+              "annotations": {
+                "bold": false,
+                "italic": false,
+                "strikethrough": false,
+                "underline": false,
+                "code": false,
+                "color": "default"
+              },
+              "plain_text": "Brand voice",
+              "href": null
+            }
+          ]
+        }
+      },
+      "url": "https://www.notion.so/haldenstudio/Brand-voice-14ef08d18e9e5aaf96fd8516506d08ce",
+      "public_url": null
+    },
+    {
+      "object": "page",
+      "id": "82426872-1c62-58f8-bb49-0870130d9e84",
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "ce41f3fd-320b-5cf8-bcc7-ecd1580b974a"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "ce41f3fd-320b-5cf8-bcc7-ecd1580b974a"
+      },
+      "cover": null,
+      "icon": {
+        "type": "emoji",
+        "emoji": "✅"
+      },
+      "parent": {
+        "type": "page_id",
+        "page_id": "16456ad3-e31b-5a30-8af9-963c2cf427db"
+      },
+      "archived": false,
+      "in_trash": false,
+      "properties": {
+        "title": {
+          "id": "title",
+          "type": "title",
+          "title": [
+            {
+              "type": "text",
+              "text": {
+                "content": "Do and don't",
+                "link": null
+              },
+              "annotations": {
+                "bold": false,
+                "italic": false,
+                "strikethrough": false,
+                "underline": false,
+                "code": false,
+                "color": "default"
+              },
+              "plain_text": "Do and don't",
+              "href": null
+            }
+          ]
+        }
+      },
+      "url": "https://www.notion.so/haldenstudio/Do-and-don-t-824268721c6258f8bb490870130d9e84",
+      "public_url": null
+    },
+    {
+      "object": "database",
+      "id": "39ab9c6a-7bf0-55b9-88f5-ed3049fdf54e",
+      "cover": null,
+      "icon": {
+        "type": "emoji",
+        "emoji": "📣"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "ce41f3fd-320b-5cf8-bcc7-ecd1580b974a"
+      },
+      "title": [
+        {
+          "type": "text",
+          "text": {
+            "content": "Campaigns",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "Campaigns",
+          "href": null
+        }
+      ],
+      "description": [
+        {
+          "type": "text",
+          "text": {
+            "content": "Every Halden campaign, past and planned. The live one is the current direction.",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "Every Halden campaign, past and planned. The live one is the current direction.",
+          "href": null
+        }
+      ],
+      "is_inline": false,
+      "properties": {
+        "Name": {
+          "id": "title",
+          "name": "Name",
+          "type": "title",
+          "title": {}
+        },
+        "Status": {
+          "id": "a%3Bst",
+          "name": "Status",
+          "type": "select",
+          "select": {
+            "options": [
+              {
+                "id": "ca8d1d55",
+                "name": "Idea",
+                "color": "gray"
+              },
+              {
+                "id": "549a8a00",
+                "name": "Planned",
+                "color": "blue"
+              },
+              {
+                "id": "d015d456",
+                "name": "Live",
+                "color": "green"
+              },
+              {
+                "id": "8e2ffd24",
+                "name": "Done",
+                "color": "brown"
+              }
+            ]
+          }
+        },
+        "Season": {
+          "id": "Ss%3Dn",
+          "name": "Season",
+          "type": "select",
+          "select": {
+            "options": [
+              {
+                "id": "a5870fbc",
+                "name": "AW26",
+                "color": "default"
+              },
+              {
+                "id": "492868d3",
+                "name": "Always on",
+                "color": "default"
+              },
+              {
+                "id": "d35cea07",
+                "name": "SS26",
+                "color": "default"
+              },
+              {
+                "id": "f9af23d4",
+                "name": "SS27",
+                "color": "default"
+              }
+            ]
+          }
+        },
+        "Dates": {
+          "id": "D%7Bt%5E",
+          "name": "Dates",
+          "type": "date",
+          "date": {}
+        },
+        "Channels": {
+          "id": "chNl",
+          "name": "Channels",
+          "type": "multi_select",
+          "multi_select": {
+            "options": [
+              {
+                "id": "83161640",
+                "name": "Instagram",
+                "color": "pink"
+              },
+              {
+                "id": "0a63737d",
+                "name": "Newsletter",
+                "color": "yellow"
+              },
+              {
+                "id": "2f34fe5a",
+                "name": "Shop window",
+                "color": "orange"
+              },
+              {
+                "id": "063b539b",
+                "name": "Pinterest",
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "Owner": {
+          "id": "0wnr",
+          "name": "Owner",
+          "type": "people",
+          "people": {}
+        },
+        "Key message": {
+          "id": "kMsg",
+          "name": "Key message",
+          "type": "rich_text",
+          "rich_text": {}
+        },
+        "Hashtag": {
+          "id": "h%23tg",
+          "name": "Hashtag",
+          "type": "rich_text",
+          "rich_text": {}
+        }
+      },
+      "parent": {
+        "type": "page_id",
+        "page_id": "16456ad3-e31b-5a30-8af9-963c2cf427db"
+      },
+      "url": "https://www.notion.so/haldenstudio/39ab9c6a7bf055b988f5ed3049fdf54e",
+      "public_url": null,
+      "archived": false,
+      "in_trash": false
+    }
+  ],
+  "next_cursor": null,
+  "has_more": false,
+  "type": "page_or_database",
+  "page_or_database": {},
+  "request_id": "172fa30c-be32-5b4f-a853-1b6460f5f927"
+}

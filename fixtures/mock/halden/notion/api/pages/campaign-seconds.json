@@ -1,0 +1,151 @@
+{
+  "object": "page",
+  "id": "1edc6047-7427-5dc5-af58-587abacf754e",
+  "created_time": "2025-09-02T08:14:00.000Z",
+  "last_edited_time": "2026-11-24T15:42:00.000Z",
+  "created_by": {
+    "object": "user",
+    "id": "ce41f3fd-320b-5cf8-bcc7-ecd1580b974a"
+  },
+  "last_edited_by": {
+    "object": "user",
+    "id": "ce41f3fd-320b-5cf8-bcc7-ecd1580b974a"
+  },
+  "cover": null,
+  "icon": {
+    "type": "emoji",
+    "emoji": "📌"
+  },
+  "parent": {
+    "type": "database_id",
+    "database_id": "39ab9c6a-7bf0-55b9-88f5-ed3049fdf54e"
+  },
+  "archived": false,
+  "in_trash": false,
+  "properties": {
+    "Name": {
+      "id": "title",
+      "type": "title",
+      "title": [
+        {
+          "type": "text",
+          "text": {
+            "content": "Seconds",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "Seconds",
+          "href": null
+        }
+      ]
+    },
+    "Status": {
+      "id": "a%3Bst",
+      "type": "select",
+      "select": {
+        "id": "ca8d1d55",
+        "name": "Idea",
+        "color": "gray"
+      }
+    },
+    "Season": {
+      "id": "Ss%3Dn",
+      "type": "select",
+      "select": {
+        "id": "492868d3",
+        "name": "Always on",
+        "color": "default"
+      }
+    },
+    "Dates": {
+      "id": "D%7Bt%5E",
+      "type": "date",
+      "date": {
+        "start": "2027-02-01",
+        "end": null,
+        "time_zone": null
+      }
+    },
+    "Channels": {
+      "id": "chNl",
+      "type": "multi_select",
+      "multi_select": [
+        {
+          "id": "0a63737d",
+          "name": "Newsletter",
+          "color": "yellow"
+        }
+      ]
+    },
+    "Owner": {
+      "id": "0wnr",
+      "type": "people",
+      "people": [
+        {
+          "object": "user",
+          "id": "ce41f3fd-320b-5cf8-bcc7-ecd1580b974a",
+          "name": "Sofie Lind",
+          "type": "person",
+          "person": {
+            "email": "sofie@halden.example"
+          }
+        }
+      ]
+    },
+    "Key message": {
+      "id": "kMsg",
+      "type": "rich_text",
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "Not perfect. Still a bowl.",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "Not perfect. Still a bowl.",
+          "href": null
+        }
+      ]
+    },
+    "Hashtag": {
+      "id": "h%23tg",
+      "type": "rich_text",
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "#haldenseconds",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "#haldenseconds",
+          "href": null
+        }
+      ]
+    }
+  },
+  "url": "https://www.notion.so/haldenstudio/Seconds-1edc604774275dc5af58587abacf754e",
+  "public_url": null
+}

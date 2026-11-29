@@ -491,7 +491,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
               </p>
               <p className="text-[13px] text-[#6E6E73]">
                 {openConflicts > 0
-                  ? `${openConflicts} optional question${openConflicts > 1 ? "s" : ""} left above — settle now or continue.`
+                  ? `${openConflicts} optional question${openConflicts > 1 ? "s" : ""} left above — settle them before approving.`
                   : "Every Conflict settled and every Rule carries its Source."}
               </p>
             </div>

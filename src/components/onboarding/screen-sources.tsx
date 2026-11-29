@@ -18,7 +18,7 @@ type ConnectorId = "figma" | "slack" | "notion" | "drive" | "canva";
 const CONNECTORS: { id: ConnectorId; name: string; detail: string; mark: string; available: boolean }[] = [
   { id: "figma", name: "Figma", detail: "Design system and components", mark: "F", available: true },
   { id: "slack", name: "Slack", detail: "Brand decisions from your team", mark: "S", available: true },
-  { id: "notion", name: "Notion", detail: "Brand wiki and guidelines", mark: "N", available: false },
+  { id: "notion", name: "Notion", detail: "Brand wiki and guidelines", mark: "N", available: true },
   { id: "drive", name: "Google Drive", detail: "Asset folders and documents", mark: "D", available: false },
   { id: "canva", name: "Canva", detail: "Brand kit and templates", mark: "C", available: false },
 ];
@@ -26,6 +26,7 @@ const CONNECTORS: { id: ConnectorId; name: string; detail: string; mark: string;
 function connectorConnected(id: ConnectorId, config: SourceSelectionConfig, previewConnections: Set<ConnectorId>) {
   if (id === "figma") return config.connectors.figma;
   if (id === "slack") return config.connectors.slack;
+  if (id === "notion") return config.connectors.notion;
   return previewConnections.has(id);
 }
 
@@ -68,6 +69,11 @@ export function ScreenSources({
       onConfigChange((previous) => ({
         ...previous,
         connectors: { ...previous.connectors, slack: true },
+      }));
+    } else if (id === "notion") {
+      onConfigChange((previous) => ({
+        ...previous,
+        connectors: { ...previous.connectors, notion: true },
       }));
     } else {
       setPreviewConnections((previous) => new Set(previous).add(id));
@@ -339,6 +345,21 @@ export function ScreenSources({
                   }))
                 }
                 placeholder="All channels the app is in (or #brand, #marketing)"
+                className="mt-4 w-full rounded-[15px] border border-black/[0.08] px-4 py-3 text-[13px] focus:border-[#0071E3]/50 focus:outline-none"
+              />
+            )}
+
+            {active.id === "notion" && (
+              <input
+                autoFocus
+                value={config.connectors.notionUrls}
+                onChange={(event) =>
+                  onConfigChange((previous) => ({
+                    ...previous,
+                    connectors: { ...previous.connectors, notionUrls: event.target.value },
+                  }))
+                }
+                placeholder="Notion page or database URLs, space-separated"
                 className="mt-4 w-full rounded-[15px] border border-black/[0.08] px-4 py-3 text-[13px] focus:border-[#0071E3]/50 focus:outline-none"
               />
             )}

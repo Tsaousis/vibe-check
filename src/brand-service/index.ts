@@ -2,6 +2,7 @@ import type { FileChange, Proposal } from "@/domain";
 import { getLlm, getResearch, type Llm, type Research } from "@/ai";
 import { getBrandStore, type BrandStore } from "@/brand-store";
 import { onboardFigma } from "./figma";
+import { onboardNotion } from "./notion";
 import { buildChanges, propose } from "./propose";
 import type { SkillWriter } from "./skills";
 import { createAgentSkillWriter } from "./agent-skills";
@@ -60,6 +61,10 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       const connectors = options.connectors ?? [];
       if (!options.research && connectors.length === 1 && connectors[0] === "figma") {
         yield* onboardFigma({ store }, brand, options.targets?.figma ?? url);
+        return;
+      }
+      if (!options.research && connectors.length === 1 && connectors[0] === "notion" && options.targets?.notion) {
+        yield* onboardNotion({ store, llm }, brand, options.targets.notion);
         return;
       }
       yield* onboardWebsite(deps, brand, url, options);

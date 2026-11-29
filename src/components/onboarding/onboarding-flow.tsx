@@ -53,6 +53,8 @@ const DEFAULT_CONFIG: SourceSelectionConfig = {
     slack: false,
     slackChannel: "",
     brandbook: false,
+    notion: false,
+    notionUrls: "",
   },
 };
 
@@ -214,6 +216,10 @@ export function OnboardingFlow() {
     if (config.connectors.figma) {
       connectors.push("figma");
       if (config.connectors.figmaUrl.trim()) targets.figma = config.connectors.figmaUrl.trim();
+    }
+    if (config.connectors.notion) {
+      connectors.push("notion");
+      if (config.connectors.notionUrls.trim()) targets.notion = config.connectors.notionUrls.trim();
     }
     if (config.connectors.slack) {
       connectors.push("slack");

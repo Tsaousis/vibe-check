@@ -125,6 +125,8 @@ export interface SourceSelectionConfig {
     slack: boolean;
     slackChannel: string;
     brandbook: boolean;
+    notion: boolean;
+    notionUrls: string;
   };
 }
 
@@ -930,6 +932,9 @@ export function buildReadSummary(config: SourceSelectionConfig): string {
 
   if (config.connectors.figma) {
     parts.push(config.connectors.figmaUrl.trim() ? "your Figma design library" : "Figma tokens");
+  }
+  if (config.connectors.notion) {
+    parts.push(config.connectors.notionUrls.trim() ? "your Notion pages" : "Notion (add a page URL)");
   }
   if (config.connectors.slack) {
     const ch = config.connectors.slackChannel.trim();

@@ -67,7 +67,7 @@ Vibe Check is a **single Next.js (App Router) TypeScript application** with a co
 
 - **Node.js 20+** (tested on Node 24) and **npm**
 - **Docker** (for local ClickHouse) — or a **ClickHouse Cloud** instance
-- Optional for live AI / integrations: `GEMINI_API_KEY`, `TAVILY_API_KEY`, Slack tokens (`SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`), `FIGMA_TOKEN`, and `cloudflared` (for Claude Desktop)
+- Optional for live AI / integrations: `GEMINI_API_KEY`, `TAVILY_API_KEY`, Slack tokens (`SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`), `FIGMA_TOKEN`, `NOTION_TOKEN`, and `cloudflared` (for Claude Desktop)
 
 ### 1. Install and configure environment
 
@@ -170,6 +170,7 @@ The bot runs in **Socket Mode** (no public webhook needed):
 | `npm run mcp:smoke -- [url]` | Runs a real MCP client against an endpoint and verifies Brand tools |
 | `npm run events -- [brand] [limit]` | Prints latest Retrieval log events from ClickHouse |
 | `npm run figma -- <brand> <url>` | Imports Figma colour/text styles, variables, and SVG logo frames (`--replay arbio-library` for offline demo) |
+| `npm run notion -- <brand> <url...>` | Imports Notion pages and databases shared with the integration into voice/identity/direction Files (`--replay halden` for offline demo) |
 | `npm run import:brandbook -- <brand> <url\|file.pdf>` | Imports a brand book (web or PDF) into high-Confidence Files tagged `[src: brandbook:<page>]` |
 
 > Tests require a running ClickHouse (`npm run db:up`). Gemini, Tavily, and HTTP fetches replay from `fixtures/recordings/`; record missing fixtures with real keys and `VIBE_RECORDED_FIXTURES=1 VIBE_RECORD_FIXTURES=1` (replay mode must stay on; `VIBE_RECORD_FIXTURES=1` alone calls the live services without saving).
@@ -183,11 +184,11 @@ src/
   domain/          Shared types: BrandFile, FileVersion, Rule, [src: kind:detail], Proposal,
                    PoliceResult/Verdict, RetrievalEvent, RawSource. Import from "@/domain".
   brand-store/     Core seam (BrandStore + ClickHouseBrandStore + DiskAssets). Only module touching ClickHouse.
-  brand-service/   Second seam: onboard, answerConflict, propose, accept, reject, police, scoutReferences, figma, brandbook.
+  brand-service/   Second seam: onboard, answerConflict, propose, accept, reject, police, scoutReferences, figma, notion, brandbook.
   agents/          Gemini agents: Curator (src/agents/curator.ts); Onboarding, Skill writer, brand-police, Reference scout land with PR #2.
   slack/           Slack Curator bot: flow.ts (Slack-free logic), blocks.ts (Block Kit), bot.ts (@slack/bolt).
   mcp/             Per-Brand MCP server. One file per tool in tools/<tool>.ts, registered in tools/index.ts.
-  connectors/      RawSource[] connectors (brandbook-web, brandbook-pdf, figma, ...), registered in connectors/index.ts.
+  connectors/      RawSource[] connectors (brandbook-web, brandbook-pdf, figma, notion, ...), registered in connectors/index.ts.
   ai/              Llm (Gemini) and Research (Tavily) interfaces, live clients, recorded-fixture replay.
   app/             Next.js App Router: / (Brands), /brands/[brand] (Context), /api/mcp/[brand] (MCP), /api/brands/[brand]/assets/...
   lib/             env, ClickHouse client, migrate, seed, demo-reset, snapshot.
@@ -196,7 +197,7 @@ db/migrations/     Append-only ClickHouse SQL migrations.
 docs/              Spec, ADRs, jury technical reference, tech stack, Client agent guide, security, demo script.
 fixtures/          Demo Brand homes (arbio, telli), brand-book PDFs, and recorded AI/HTTP fixtures.
 slack/             Slack App manifest (manifest.yml).
-tests/             Seam tests (brand-store, brand-service, MCP over HTTP, Curator, Figma, brand-book).
+tests/             Seam tests (brand-store, brand-service, MCP over HTTP, Curator, Figma, Notion, brand-book).
 ```
 
 ### Figma connector quick try (offline)
@@ -207,11 +208,28 @@ tests/             Seam tests (brand-store, brand-service, MCP over HTTP, Curato
 npm run figma -- arbio aRb1oBrandL1brary --replay arbio-library
 ```
 
+### Notion connector
+
+`src/connectors/notion.ts` reads Notion pages and databases through the official REST API (`Notion-Version: 2026-03-11`): each page's blocks (paginated, nested children, child pages and linked databases) are converted to Markdown, and database rows are read through the database's data source. Reading is bounded (25 pages, 400 blocks per page, nested blocks 3 levels deep, 25 rows per database, child pages 1 level below a target; all overridable via `NotionOptions`); anything cut off is logged, never silently dropped. `src/brand-service/notion.ts` then routes each heading section by its title (voice, values, colours, typography, logo, imagery, campaigns) to `voice/`, `identity/` or `direction/` Files: list items, to-dos and table rows become Rules tagged `[src: notion:<page url>]` (Confidence high, sections under a "Don't" heading become "Don't:" Rules), paragraphs stay as context. Each File gets one `<!-- notion:start -->...<!-- notion:end -->` section that is replaced on re-import, so unchanged pages write no new Version and the team's own Rules are never touched. No LLM is involved.
+
+1. Create an internal integration at [notion.so/profile/integrations](https://www.notion.so/profile/integrations) → **New integration** → type **Internal**, pick the workspace. Under **Capabilities** keep only **Read content** (no insert/update, no user info).
+2. Copy the **Internal Integration Secret** into `.env.local` as `NOTION_TOKEN=ntn_...` (never commit it).
+3. Share each page or database with the integration: open it in Notion → **•••** → **Connections** → add your integration (sharing a parent page shares its children). Unshared pages come back as 404 and are reported as skipped.
+4. Import (copy URLs with **Share → Copy link**; bare 32-character IDs work too):
+
+```bash
+npm run notion -- halden https://www.notion.so/halden/Brand-voice-<id> https://www.notion.so/halden/<database-id>?v=<view>
+npm run notion -- halden <url...> --record halden   # also save the API responses to fixtures/recordings/notion/halden.json
+npm run notion -- halden --replay halden            # offline: synthetic Halden recording, no token needed
+```
+
+In the onboarding UI, toggle **Notion** and paste one or more URLs (space-separated); it runs on the local app only, like Figma. With `VIBE_RECORDED_FIXTURES=1` and no `NOTION_TOKEN`, onboarding replays every recording under `fixtures/recordings/notion/`. The Halden recording there is synthetic (a fictional Copenhagen ceramics studio), not a real workspace.
+
 ---
 
 ## Environment variables
 
-See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `VIBE_RECORDED_FIXTURES`). `.env` and `.env.local` are gitignored; never commit secrets.
+See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `NOTION_TOKEN`, `VIBE_RECORDED_FIXTURES`). `.env` and `.env.local` are gitignored; never commit secrets.
 
 ---
 

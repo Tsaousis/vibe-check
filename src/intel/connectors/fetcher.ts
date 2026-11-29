@@ -63,13 +63,23 @@ export function httpFetcher({ timeoutMs = 10_000, maxBytes = 5_000_000, userAgen
       const signal = AbortSignal.timeout(timeoutMs);
       let current = url;
       let res: Response;
+      // Some sites (e.g. n26.com) redirect in a loop until the cookie they set is sent back.
+      const cookies = new Map<string, Map<string, string>>();
       for (let hop = 0; ; hop++) {
         await assertPublic(current);
+        const host = new URL(current).host;
+        const jar = cookies.get(host);
+        const cookie = jar ? [...jar].map(([k, v]) => `${k}=${v}`).join("; ") : "";
         res = await fetch(current, {
           redirect: "manual",
           signal,
-          headers: { "user-agent": userAgent, accept: "text/html,text/css,image/*,*/*;q=0.8" },
+          headers: { "user-agent": userAgent, accept: "text/html,text/css,image/*,*/*;q=0.8", ...(cookie ? { cookie } : {}) },
         });
+        for (const line of res.headers.getSetCookie()) {
+          const [pair] = line.split(";");
+          const eq = pair.indexOf("=");
+          if (eq > 0) cookies.set(host, (cookies.get(host) ?? new Map()).set(pair.slice(0, eq).trim(), pair.slice(eq + 1).trim()));
+        }
         const next = res.headers.get("location");
         if (res.status < 300 || res.status >= 400 || !next) break;
         if (hop >= MAX_REDIRECTS) throw new Error("too many redirects");

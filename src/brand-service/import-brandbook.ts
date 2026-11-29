@@ -255,7 +255,7 @@ const TITLES: Record<FileKey, string> = {
 const tag = (page: string) => formatSourceTag({ kind: "brandbook", detail: page });
 
 function frontmatter(key: FileKey | "README.md", today: string): string {
-  return `---\nhow_to_use: ${HOW_TO_USE[key]}\nconfidence: high\nupdated: ${today}\n---\n\n`;
+  return `---\nhow_to_use: ${JSON.stringify(HOW_TO_USE[key])}\nconfidence: high\nupdated: ${today}\n---\n\n`;
 }
 
 /** Renders the extraction as Brand home Files (deterministic, so re-imports only version real changes). */

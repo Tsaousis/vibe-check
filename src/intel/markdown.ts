@@ -5,8 +5,24 @@ const SOURCE_KINDS: SourceKind[] = ["web", "css", "instagram", "linkedin", "tikt
 const SRC_RE = /\[src:\s*([a-z]+):([^\]]*)\]/g;
 
 export function parseFile(content: string): { frontmatter: Frontmatter; body: string } {
-  const { data, content: body } = matter(content);
-  return { frontmatter: data as Frontmatter, body };
+  try {
+    const { data, content: body } = matter(content);
+    return { frontmatter: data as Frontmatter, body };
+  } catch {
+    return parseLooseFrontmatter(content);
+  }
+}
+
+/** Older Versions may hold unquoted values like `how_to_use: a: b`; read them as flat `key: value` lines instead of failing. */
+function parseLooseFrontmatter(content: string): { frontmatter: Frontmatter; body: string } {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(content);
+  if (!m) return { frontmatter: {} as Frontmatter, body: content };
+  const data: Record<string, string> = {};
+  for (const line of m[1].split(/\r?\n/)) {
+    const i = line.indexOf(":");
+    if (i > 0 && !/^\s/.test(line)) data[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+  }
+  return { frontmatter: data as unknown as Frontmatter, body: m[2] };
 }
 
 export function serializeFile(frontmatter: Frontmatter, body: string): string {

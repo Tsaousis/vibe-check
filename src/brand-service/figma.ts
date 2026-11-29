@@ -112,7 +112,7 @@ function logoSection(lib: FigmaLibrary, assets: { name: string; meta: AssetMeta 
 export function mergeFigmaSection(existing: string | null, path: FilePath, sectionText: string, today = new Date().toISOString().slice(0, 10)): string {
   if (existing == null) {
     const t = TEMPLATES[path] ?? { title: path, howToUse: "Imported from Figma." };
-    return `---\nhow_to_use: ${t.howToUse}\nconfidence: high\nupdated: ${today}\nsource: figma\n---\n\n# ${t.title}\n\n${sectionText}\n`;
+    return `---\nhow_to_use: ${JSON.stringify(t.howToUse)}\nconfidence: high\nupdated: ${today}\nsource: figma\n---\n\n# ${t.title}\n\n${sectionText}\n`;
   }
   const s = existing.indexOf(START);
   const e = existing.indexOf(END);

@@ -1,6 +1,7 @@
 import { escapeTableCell, setFrontmatterField, type AssetMeta, type BrandId, type FilePath } from "@/domain";
 import type { BrandStore } from "@/brand-store";
 import {
+  assertFigmaImageUrl,
   describeTextStyle,
   fetchFigmaLibrary,
   figmaSourceDetail,
@@ -121,10 +122,12 @@ export function mergeFigmaSection(existing: string | null, path: FilePath, secti
   return merged === existing ? existing : setFrontmatterField(merged, "updated", today);
 }
 
+const MAX_LOGO_BYTES = 10 * 1024 * 1024;
+
 /** Writes the library into the Brand home, streaming onboarding events. */
 export async function* importFigmaLibrary(deps: FigmaImportDeps, brand: BrandId, lib: FigmaLibrary): AsyncGenerator<OnboardEvent> {
   const { store } = deps;
-  const fetchImpl = deps.fetch ?? ((url: string) => fetch(url));
+  const fetchImpl = deps.fetch ?? ((url: string) => fetch(assertFigmaImageUrl(url).toString(), { redirect: "error" }));
   const source = `figma:${lib.fileKey}`;
   for (const s of lib.skipped) yield { type: "log", message: `Figma: skipped ${s}`, source };
 
@@ -134,12 +137,24 @@ export async function* importFigmaLibrary(deps: FigmaImportDeps, brand: BrandId,
     let name = `assets/logo/figma-${slug(logo.name)}`;
     while (used.has(name)) name += `-${slug(logo.nodeId)}`;
     used.add(name);
-    const res = await fetchImpl(logo.url);
+    let safeUrl: string;
+    try {
+      safeUrl = assertFigmaImageUrl(logo.url).toString();
+    } catch (e) {
+      yield { type: "error", message: `Figma: blocked unsafe logo URL for "${logo.name}" (${(e as Error).message})`, source };
+      continue;
+    }
+    const res = await fetchImpl(safeUrl);
     if (!res.ok) {
       yield { type: "error", message: `Figma: could not download logo "${logo.name}" (${res.status})`, source };
       continue;
     }
-    const meta = await store.writeAsset(brand, `${name}.${logo.format}`, new Uint8Array(await res.arrayBuffer()), {
+    const data = new Uint8Array(await res.arrayBuffer());
+    if (data.byteLength > MAX_LOGO_BYTES) {
+      yield { type: "error", message: `Figma: logo "${logo.name}" exceeds ${MAX_LOGO_BYTES} byte limit`, source };
+      continue;
+    }
+    const meta = await store.writeAsset(brand, `${name}.${logo.format}`, data, {
       originalUrl: nodeUrl(lib, logo.nodeId),
       contentType: logo.format === "svg" ? "image/svg+xml" : "image/png",
     });

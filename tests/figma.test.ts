@@ -1,7 +1,7 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { parseRules } from "@/domain";
 import { getConnector } from "@/connectors";
-import { fetchFigmaLibrary, parseFigmaFileKey } from "@/connectors/figma";
+import { assertFigmaImageUrl, fetchFigmaLibrary, parseFigmaFileKey } from "@/connectors/figma";
 import { loadFigmaRecording, replayFigmaFetch, type FigmaRecording } from "@/connectors/figma-recording";
 import { importFigmaLibrary, mergeFigmaSection, onboardFigma } from "@/brand-service/figma";
 import type { OnboardEvent } from "@/brand-service";
@@ -129,5 +129,38 @@ describe("Figma import into the Brand home", () => {
     const events = await collect(service.onboard(brand, "https://arbio.com", { connectors: ["figma"], targets: { figma: FILE_URL } }));
     expect(events.filter((e) => e.type === "file").map((e) => (e as { path: string }).path)).toContain("identity/colors.md");
     expect((await store.listFiles(brand, { prefix: "identity/" })).length).toBe(4);
+  });
+
+  it("blocks SSRF and non-Figma logo export URLs", async () => {
+    expect(assertFigmaImageUrl("https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/abc").hostname).toBe("figma-alpha-api.s3.us-west-2.amazonaws.com");
+    for (const bad of [
+      "http://169.254.169.254/latest/meta-data/",
+      "http://127.0.0.1:8123/ping",
+      "https://evil.example/logo.svg",
+      "http://figma-alpha-api.s3.us-west-2.amazonaws.com/images/abc",
+    ]) {
+      expect(() => assertFigmaImageUrl(bad), bad).toThrow();
+    }
+
+    const brand = uniqueBrand("figma");
+    const fetchSpy = vi.fn();
+    const events = await collect(
+      importFigmaLibrary(
+        { store, fetch: fetchSpy },
+        brand,
+        {
+          fileKey: rec.fileKey,
+          fileName: "Test",
+          fileUrl: FILE_URL,
+          colors: [],
+          texts: [],
+          variables: [],
+          skipped: [],
+          logos: [{ name: "Evil Logo", nodeId: "1:1", url: "http://169.254.169.254/latest/meta-data/", format: "svg" }],
+        },
+      ),
+    );
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(events.some((e) => e.type === "error" && e.message.includes("blocked unsafe logo URL"))).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 import type { RawAsset, RawSource } from "@/domain";
 import { figmaToken } from "@/lib/env";
+import { assertPublicHttpUrl } from "@/lib/safe-fetch";
 import type { Connector, ConnectorInput, ConnectorLog } from "./types";
 
 /**
@@ -9,6 +10,19 @@ import type { Connector, ConnectorInput, ConnectorLog } from "./types";
  */
 
 export const FIGMA_API = "https://api.figma.com";
+
+const FIGMA_IMAGE_HOST_RE = /^(?:(?:[a-z0-9-]+\.)*figma\.com|figma-[a-z0-9-]+\.s3(?:\.[a-z0-9-]+)?\.amazonaws\.com)$/;
+
+/** Restricts Figma image export URLs to HTTPS on Figma's own domains or S3 render buckets. */
+export function assertFigmaImageUrl(raw: string): URL {
+  const url = assertPublicHttpUrl(raw);
+  if (url.protocol !== "https:") throw new Error(`Blocked non-HTTPS Figma asset URL: ${raw}`);
+  const host = url.hostname.toLowerCase();
+  if (!FIGMA_IMAGE_HOST_RE.test(host)) {
+    throw new Error(`Blocked unexpected Figma asset host: ${host}`);
+  }
+  return url;
+}
 
 export type FetchLike = (url: string, init?: { headers?: Record<string, string> }) => Promise<Response>;
 
@@ -119,7 +133,11 @@ class FigmaApi {
   ) {}
 
   async get<T>(path: string): Promise<T> {
-    const res = await this.fetchImpl(`${FIGMA_API}${path}`, { headers: { "X-Figma-Token": this.token } });
+    const url = new URL(path, FIGMA_API);
+    if (url.origin !== FIGMA_API) {
+      throw new Error(`Blocked non-Figma API URL: ${url.toString()}`);
+    }
+    const res = await this.fetchImpl(url.toString(), { headers: { "X-Figma-Token": this.token } });
     if (!res.ok) {
       const body = await res.text().catch(() => "");
       throw new FigmaApiError(res.status, `Figma ${path.split("?")[0]} failed: ${res.status} ${body.slice(0, 200)}`);
@@ -163,7 +181,7 @@ function chunk<T>(xs: T[], n: number): T[][] {
 export async function fetchFigmaLibrary(target: string, opts: FigmaOptions = {}, log: ConnectorLog = () => {}): Promise<FigmaLibrary> {
   const token = opts.token ?? figmaToken();
   if (!token) throw new Error("FIGMA_TOKEN is not set (Figma personal access token)");
-  const api = new FigmaApi(token, opts.fetch ?? ((url, init) => fetch(url, init)));
+  const api = new FigmaApi(token, opts.fetch ?? ((url, init) => fetch(url, { ...init, redirect: "error" })));
   const fileKey = parseFigmaFileKey(target);
   const skipped: string[] = [];
 
@@ -254,7 +272,7 @@ export async function fetchFigmaLibrary(target: string, opts: FigmaOptions = {},
     log(`Figma: variables skipped (${e instanceof FigmaApiError ? e.status : "error"})`);
   }
 
-  const format = opts.logoFormat ?? "svg";
+  const format: "svg" | "png" = opts.logoFormat === "png" ? "png" : "svg";
   const logoNodes: { id: string; name: string }[] = opts.logoNodeIds?.length
     ? opts.logoNodeIds.map((id) => ({ id, name: id }))
     : findLogoNodes(file.document, opts.maxLogos ?? 8);
@@ -265,7 +283,12 @@ export async function fetchFigmaLibrary(target: string, opts: FigmaOptions = {},
     );
     for (const n of logoNodes) {
       const url = res.images?.[n.id];
-      if (url) logos.push({ name: n.name, nodeId: n.id, url, format });
+      if (!url) continue;
+      try {
+        logos.push({ name: n.name, nodeId: n.id, url: assertFigmaImageUrl(url).toString(), format });
+      } catch (e) {
+        skipped.push(`logo "${n.name}" (${(e as Error).message})`);
+      }
     }
   }
   log(`Figma: ${logos.length} logo frames to export`);

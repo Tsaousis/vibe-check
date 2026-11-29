@@ -179,7 +179,7 @@ describe("Canva OAuth", () => {
     expect(calls[0].body).toBe("grant_type=refresh_token&refresh_token=r1");
     expect(calls[0].auth).toBe(`Basic ${Buffer.from("id:secret").toString("base64")}`);
     expect((await readCanvaToken(file))!.refresh_token).toBe("r2");
-    expect((await stat(file)).mode & 0o777).toBe(0o600);
+    if (process.platform !== "win32") expect((await stat(file)).mode & 0o777).toBe(0o600);
 
     // A 401 from the API forces one refresh and a retry.
     const api = async (url: string, init?: { headers?: Record<string, string>; body?: string }) =>

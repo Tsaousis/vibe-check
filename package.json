@@ -27,8 +27,7 @@
     "import:brandbook": "tsx scripts/import-brandbook.ts",
     "demo:reset": "tsx scripts/demo-reset.ts",
     "mock:generate": "python3 scripts/mock/generate_halden.py && tsx scripts/mock/halden.ts --write-fixture",
-    "mock:halden": "tsx scripts/mock/halden.ts",
-    "wall:preview": "tsx scripts/run-wall.ts"
+    "mock:halden": "tsx scripts/mock/halden.ts"
   },
   "dependencies": {
     "@aikidosec/firewall": "1.9.1",

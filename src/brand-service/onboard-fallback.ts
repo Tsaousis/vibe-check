@@ -5,6 +5,7 @@ import { formatSourceTag } from "@/domain";
 import { decodeEntities, extractImages, extractUrls, htmlTitle, htmlToText } from "@/connectors/html";
 import { safeGet } from "@/lib/safe-fetch";
 import { onboardFigma } from "./figma";
+import { onboardNotion } from "./notion";
 import type { ConflictAnswer, ConflictQuestion, OnboardOptions } from "./types";
 import {
   assetPublicUrl,
@@ -712,6 +713,21 @@ export async function* onboardFallback(
     yield { type: "log", message: `Figma selected without a file URL — continuing with website CSS tokens`, source: "figma" };
   }
 
+  if (connectors.includes("notion") && options.targets?.notion) {
+    yield { type: "log", message: `Reading Notion pages shared with the integration…`, source: "notion" };
+    try {
+      for await (const ev of onboardNotion({ store }, brand, options.targets.notion)) {
+        if (signal?.aborted) return;
+        if (ev.type === "file") protectedPaths.add(ev.path);
+        if (ev.type !== "done") yield ev;
+      }
+    } catch (e) {
+      yield { type: "error", message: `Notion skipped: ${(e as Error).message}`, source: "notion" };
+    }
+  } else if (connectors.includes("notion")) {
+    yield { type: "log", message: `Notion selected without a page URL — skipped`, source: "notion" };
+  }
+
   if (connectors.includes("slack")) {
     const channel = options.targets?.slack || "#brand";
     yield { type: "log", message: `Checking recent taste notes in Slack (${channel})`, source: "slack" };
@@ -731,7 +747,7 @@ export async function* onboardFallback(
     let version = 1;
 
     if (protectedPaths.has(filePath)) {
-      yield { type: "log", message: `Kept ${filePath} from the brand book / Figma import (higher Confidence than the website)`, source: "store" };
+      yield { type: "log", message: `Kept ${filePath} from the brand book / Figma / Notion import (higher Confidence than the website)`, source: "store" };
     } else if (storeAvailable) {
       try {
         const v = await store.writeFile({

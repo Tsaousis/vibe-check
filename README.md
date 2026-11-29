@@ -62,7 +62,7 @@ Vibe Check is a **single Next.js (App Router) TypeScript application** with a co
   - `proposal_events`: **Proposal** status transitions (`pending` → `accepted` | `rejected`); the latest event wins.
   - `events`: **Retrieval log** recording every MCP tool call and `brand-police` score.
   - `source_records`, `source_sync_runs`, `source_cursors` (migration 002): unreviewed material read from connected Sources, sync run reports, and incremental cursors.
-  - **Assets**: stored on local disk at `ASSETS_DIR/<brand>/<path>` with sidecar metadata (original URL, fetch date, SHA-256) in `.meta/<path>.json`.
+  - **Assets**: stored on local disk at `ASSETS_DIR/<brand>/<path>` with sidecar metadata (original URL, fetch date, SHA-256) in `.meta/<path>.json`. When `GOOGLE_DRIVE_*` is set, Assets go to a Google Drive folder instead: each write is a new Drive file `<brand>/<path>` (metadata in its description) and reads take the newest one. Run `npm run drive:auth` once, then `npm run drive:upload-assets` to copy existing disk Assets.
 - **`src/brand-service`**: Second seam called by the UI, Slack bot, MCP tools, and CLI scripts. Accepting a **Proposal** writes new File Versions and regenerates affected **Skills** in one step.
 - **Client agents create; Vibe Check never renders content itself**: Client agents bring their own **Creation skills** (e.g. Remotion for TikTok MP4s, `creation-skills/linkedin-post` for LinkedIn) and read this Brand's **Skills**, **Rules**, and **References** over MCP before calling `brand_police`.
 - **Workflow Skill library**: companies author SKILL.md files or import them from GitHub under paths such as `skills/marketing/create-campaign/SKILL.md`. Vibe Check stores every immutable Version, exposes descriptions through `list_skills`, and serves the selected workflow through `get_skill`. Generated Brand Skills are optional and coexist with customer-owned Skills.
@@ -327,7 +327,7 @@ Content-Type: application/json
 
 ## Environment variables
 
-See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `NOTION_TOKEN`, `CANVA_*`, `SOURCE_SYNC_SECRET`, `SOURCE_SYNC_INTERVAL_MS`, `VIBE_AUTH_TOKENS`, `VIBE_AUTH_PROXY_SECRET`, `AIKIDO_*`, `VIBE_RECORDED_FIXTURES`). Optional, not in the example: `VIBE_LOCAL_OWNER`, `BRAND_POLICE_FILE_ROOTS`, `FFMPEG_PATH`, `FFPROBE_PATH`. `.env`, `.env.local`, and `.canva-token.json` are gitignored; never commit secrets.
+See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `GOOGLE_DRIVE_*`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `NOTION_TOKEN`, `CANVA_*`, `SOURCE_SYNC_SECRET`, `SOURCE_SYNC_INTERVAL_MS`, `VIBE_AUTH_TOKENS`, `VIBE_AUTH_PROXY_SECRET`, `AIKIDO_*`, `VIBE_RECORDED_FIXTURES`). Optional, not in the example: `VIBE_LOCAL_OWNER`, `BRAND_POLICE_FILE_ROOTS`, `FFMPEG_PATH`, `FFPROBE_PATH`. `.env`, `.env.local`, and `.canva-token.json` are gitignored; never commit secrets.
 
 ---
 

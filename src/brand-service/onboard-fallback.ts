@@ -5,8 +5,6 @@ import type { BrandId, FilePath, FileVersion } from "@/domain";
 import { formatSourceTag } from "@/domain";
 import { decodeEntities, extractImages, extractUrls, htmlTitle, htmlToText } from "@/connectors/html";
 import { safeGet } from "@/lib/safe-fetch";
-import { canvaTargetOptions } from "@/connectors/canva";
-import { onboardCanva } from "./canva";
 import { onboardFigma } from "./figma";
 import { onboardNotion } from "./notion";
 import type { ConflictAnswer, ConflictQuestion, OnboardOptions } from "./types";

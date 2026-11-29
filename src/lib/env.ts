@@ -34,6 +34,20 @@ export function figmaToken(): string {
   return process.env.FIGMA_TOKEN || "";
 }
 
+/** Canva Connect API: a user access token override and the integration's OAuth client. */
+export function canvaConfig() {
+  return {
+    token: process.env.CANVA_TOKEN || "",
+    clientId: process.env.CANVA_CLIENT_ID || "",
+    clientSecret: process.env.CANVA_CLIENT_SECRET || "",
+    redirectUri: process.env.CANVA_REDIRECT_URI || "http://127.0.0.1:3001/oauth/redirect",
+    tokenFile: process.env.CANVA_TOKEN_FILE || ".canva-token.json",
+    scopes: (process.env.CANVA_SCOPES || "design:meta:read design:content:read asset:read brandtemplate:meta:read")
+      .split(/[\s,]+/)
+      .filter(Boolean),
+  };
+}
+
 /** Notion personal access token or internal connection token, both Bearer (empty when not configured). */
 export function notionToken(): string {
   return (process.env.NOTION_TOKEN || "").trim();

@@ -223,6 +223,10 @@ export function OnboardingFlow() {
       connectors.push("notion");
       if (config.connectors.notionUrls.trim()) targets.notion = config.connectors.notionUrls.trim();
     }
+    if (config.connectors.canva) {
+      connectors.push("canva");
+      if (config.connectors.canvaTarget.trim()) targets.canva = config.connectors.canvaTarget.trim();
+    }
     if (config.connectors.slack) {
       connectors.push("slack");
       if (config.connectors.slackChannel.trim()) targets.slack = config.connectors.slackChannel.trim();

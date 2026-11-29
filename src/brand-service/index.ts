@@ -61,12 +61,16 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
     async *onboard(brand, url, options = {}) {
       // Figma- or Canva-only onboarding ("Connect my sources" with just that toggle) runs the real connector.
       const connectors = options.connectors ?? [];
-      if (!options.research && connectors.length === 1 && connectors[0] === "figma") {
+      if (connectors.length === 1 && connectors[0] === "figma") {
         yield* onboardFigma({ store }, brand, options.targets?.figma ?? url);
         return;
       }
-      if (!options.research && connectors.length === 1 && connectors[0] === "notion" && options.targets?.notion) {
+      if (connectors.length === 1 && connectors[0] === "notion" && options.targets?.notion) {
         yield* onboardNotion({ store, llm }, brand, options.targets.notion);
+        return;
+      }
+      if (connectors.length === 1 && connectors[0] === "canva") {
+        yield* onboardCanva({ store, llm }, brand, canvaTargetOptions(options.targets?.canva));
         return;
       }
       yield* onboardWebsite(deps, brand, url, options);

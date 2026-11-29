@@ -939,6 +939,9 @@ export function buildReadSummary(config: SourceSelectionConfig): string {
   if (config.connectors.notion) {
     parts.push(config.connectors.notionUrls.trim() ? "your Notion pages" : "Notion (add a page URL)");
   }
+  if (config.connectors.canva) {
+    parts.push(config.connectors.canvaTarget.trim() ? `Canva designs matching "${config.connectors.canvaTarget.trim()}"` : "your recent Canva designs");
+  }
   if (config.connectors.slack) {
     const ch = config.connectors.slackChannel.trim();
     parts.push(ch ? `Slack notes from ${ch.startsWith("#") ? ch : `#${ch}`}` : "your Slack channels");

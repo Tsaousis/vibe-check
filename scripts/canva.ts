@@ -6,6 +6,7 @@
  * --record saves the live API responses to fixtures/recordings/canva/<name>.json; --replay uses one instead of the API.
  */
 import "../src/lib/load-env";
+import { getLlm } from "../src/ai";
 import { createBrandStore } from "../src/brand-store";
 import { importCanvaLibrary } from "../src/brand-service/canva";
 import { fetchCanvaLibrary, type CanvaOptions } from "../src/connectors/canva";
@@ -52,7 +53,7 @@ if (recorder) opts.fetch = recorder.fetch;
 const store = createBrandStore();
 try {
   const lib = await fetchCanvaLibrary(opts, (m) => console.log(m));
-  for await (const ev of importCanvaLibrary({ store, fetch: opts.fetch }, brand, lib)) {
+  for await (const ev of importCanvaLibrary({ store, llm: getLlm(), fetch: opts.fetch }, brand, lib)) {
     if (ev.type === "file") console.log(`wrote ${ev.path} v${ev.version}`);
     else if (ev.type === "asset") console.log(`asset ${ev.asset.path}`);
     else if (ev.type === "log" || ev.type === "error") console.log(ev.message);

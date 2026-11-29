@@ -128,7 +128,8 @@ export async function POST(req: Request) {
     return Response.json({ error: (e as Error).message || "Invalid onboarding request" }, { status });
   }
 
-  if (mode === "website" && !websiteUrl) {
+  const connectorOnly = options.connectors.length === 1 && ["figma", "notion", "canva"].includes(options.connectors[0]);
+  if (mode === "website" && !websiteUrl && !connectorOnly) {
     return Response.json({ error: "A website URL is required." }, { status: 400 });
   }
   if (mode === "brandbook" && !brandbookInput.url && !brandbookInput.pdf) {
@@ -163,6 +164,9 @@ export async function POST(req: Request) {
   // Same for Notion: it reads with the server's NOTION_TOKEN.
   if (connectors.includes("notion") && !isLocalRequest(req)) {
     return Response.json({ error: "Notion import is only available from the local app (http://localhost)." }, { status: 403 });
+  }
+  if (connectors.includes("canva") && !isLocalRequest(req)) {
+    return Response.json({ error: "Canva import is only available from the local app (http://localhost)." }, { status: 403 });
   }
 
   const service = getBrandService();

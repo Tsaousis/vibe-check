@@ -1,6 +1,6 @@
 import { stat } from "node:fs/promises";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { parseRules, parseSourceTags } from "@/domain";
+import type { Llm } from "@/ai";
 import { getConnector } from "@/connectors";
 import { canvaTargetOptions, fetchCanvaLibrary, parseCanvaDesignId } from "@/connectors/canva";
 import { canvaAuthorizeUrl, canvaTokenSource, pkcePair, readCanvaToken, writeCanvaToken, CANVA_TOKEN_URL } from "@/connectors/canva-auth";
@@ -13,7 +13,6 @@ import path from "node:path";
 import { testService, testStore, uniqueBrand } from "./helpers";
 
 const store = testStore();
-const service = testService(store);
 afterAll(() => store.close());
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -26,6 +25,60 @@ const POSTER_ID = "DAGhLt02Help";
 const POST_URL = `https://www.canva.com/design/${POST_ID}/view`;
 const POSTER_URL = `https://www.canva.com/design/${POSTER_ID}/view`;
 const opts = { token: "t", fetch: replayCanvaFetch(rec), pollIntervalMs: 0 };
+
+const sourceKey = (url: string) => {
+  const parsed = new URL(url);
+  return `canva:${parsed.hostname.replace(/^www\./, "")}${parsed.pathname.replace(/\/+$/, "")}`;
+};
+
+function canvaCompilerLlm(): Llm {
+  return {
+    async generate(request) {
+      if (request.task === "onboarding.atoms") {
+        return JSON.stringify({
+          brand_name: "Halden",
+          atoms: [
+            {
+              pillar: "identity",
+              topic: "colours",
+              kind: "rule",
+              statement: "Deep teal is used as a large flat colour in Canva designs.",
+              value: "#3F6B70",
+              entities: ["Deep teal"],
+              relationships: [],
+              sources: [sourceKey(POST_URL)],
+              confidence: 0.9,
+              stability: "medium",
+            },
+            {
+              pillar: "activation",
+              topic: "social-examples",
+              kind: "example",
+              statement: "The Long Table portrait post is an approved social execution reference.",
+              entities: ["The Long Table"],
+              relationships: [],
+              sources: [sourceKey(POST_URL)],
+              confidence: 0.9,
+              stability: "fast",
+            },
+          ],
+        });
+      }
+      if (request.task === "onboarding.verify") {
+        const prompt = (Array.isArray(request.prompt) ? request.prompt : [{ text: request.prompt }])
+          .map((part) => part.text ?? "")
+          .join("\n");
+        const ids = [...prompt.matchAll(/"id":\s*"([^"]+)"/g)].map((match) => match[1]);
+        return JSON.stringify({ verdicts: ids.map((atom_id) => ({ atom_id, supported: true, reason: "Observed in Canva." })) });
+      }
+      if (request.task === "onboarding.resolve") return JSON.stringify({ groups: [] });
+      throw new Error(`Unexpected task ${request.task}`);
+    },
+  };
+}
+
+const compilerLlm = canvaCompilerLlm();
+const service = testService(store, compilerLlm);
 
 async function collect(events: AsyncIterable<OnboardEvent>): Promise<OnboardEvent[]> {
   const out: OnboardEvent[] = [];
@@ -142,21 +195,15 @@ describe("Canva OAuth", () => {
 });
 
 describe("Canva import into the Brand home", () => {
-  it("stores PNG exports as Assets and writes exemplary Files, observed colours and brand templates", async () => {
+  it("stores Canva media as Assets and compiles sourced five-pillar Files", async () => {
     const brand = uniqueBrand("halden");
-    const events = await collect(onboardCanva({ store, fetch: opts.fetch }, brand, { ...opts, query: "halden" }));
-    expect(events.at(-1)).toEqual({
-      type: "done",
-      brand,
-      files: [
-        "exemplary/canva-the-long-table-ig-post-room-for-one-more.md",
-        "exemplary/canva-the-long-table-ig-story-plates-for-the-second-helping.md",
-        "exemplary/canva-letters-from-the-studio-december-header.md",
-        "exemplary/canva-pinterest-so-bowl-sunday-porridge.md",
-        "identity/colors.md",
-        "references/canva.md",
-      ],
-    });
+    const events = await collect(onboardCanva({ store, llm: compilerLlm, fetch: opts.fetch }, brand, { ...opts, query: "halden" }));
+    const files = events.filter((event) => event.type === "file").map((event) => event.path);
+    expect(files).toContain("identity/colors.md");
+    expect(files).toContain("activation/README.md");
+    expect(files).toContain(".system/brand-graph.json");
+    expect(await store.readFile(brand, "references/canva.md")).toBeNull();
+    expect(await store.listFiles(brand, { prefix: "exemplary/" })).toEqual([]);
 
     const assets = await store.listAssets(brand);
     expect(assets.map((a) => a.path).sort()).toEqual([
@@ -172,43 +219,28 @@ describe("Canva import into the Brand home", () => {
     expect(posterAsset.contentType).toBe("image/png");
     expect((await store.readAsset(brand, posterAsset.path))!.data.subarray(1, 4).toString()).toBe("PNG");
 
-    const post = (await store.readFile(brand, "exemplary/canva-the-long-table-ig-post-room-for-one-more.md"))!;
-    expect(post.version).toBe(1);
-    expect(post.frontmatter.confidence).toBe("high");
-    expect(post.content).toContain("](assets/canva/the-long-table-ig-post-room-for-one-more.png)");
-    expect(post.content).toContain("design, portrait, 1 page");
-    expect(parseSourceTags(post.content).every((s) => s.kind === "canva" && s.detail === POST_URL)).toBe(true);
-    expect(post.content).toMatch(/Large flat colours in the export: #3F6B70 \(\d+%\), #2B2724/i);
-
     const colors = (await store.readFile(brand, "identity/colors.md"))!;
-    expect(colors.frontmatter.confidence).toBe("medium");
-    expect(colors.content).toContain("does not expose the Brand Kit");
-    const kilnBlack = parseRules(colors.content).find((r) => r.text.includes("#2B2724"))!;
-    expect(kilnBlack.text).toContain("2 of 4 Canva designs");
-    expect(kilnBlack.sources[0].kind).toBe("canva");
+    expect(colors.source).toBe("onboarding:brand-compiler");
+    expect(colors.content).toContain("Deep teal is used as a large flat colour");
+    expect(colors.content).toContain(`[src: ${sourceKey(POST_URL)}]`);
 
-    const refs = (await store.readFile(brand, "references/canva.md"))!.content;
-    expect(refs).toContain('Brand template "Halden / IG post 4:5 / The Long Table"');
-    expect(refs).toContain("[src: canva:https://www.canva.com/design/EAGhLtIgPost/view]");
+    const activation = (await store.readFile(brand, "activation/README.md"))!.content;
+    expect(activation).toContain("The Long Table portrait post");
+    expect(activation).toContain(`[src: ${sourceKey(POST_URL)}]`);
+    const graph = JSON.parse((await store.readFile(brand, ".system/brand-graph.json"))!.content);
+    expect(graph.atoms).toEqual(expect.arrayContaining([expect.objectContaining({ pillar: "identity", sources: [sourceKey(POST_URL)] })]));
   });
 
-  it("re-importing appends a Version only for Files that changed", async () => {
+  it("does not append File Versions when compiler output is unchanged", async () => {
     const brand = uniqueBrand("halden");
-    await store.writeFile({ brand, path: "identity/colors.md", content: "---\nconfidence: high\n---\n\n# Colours\n\n- Ember is #C2673E. [src: human:founder]\n", source: "seed", author: "fixture" });
     const lib = await fetchCanvaLibrary({ ...opts, designs: [POST_ID, POSTER_ID] });
-    await collect(importCanvaLibrary({ store, fetch: opts.fetch }, brand, lib));
-    const colors = (await store.readFile(brand, "identity/colors.md"))!;
-    expect(colors.version).toBe(2);
-    expect(colors.content).toContain("Ember is #C2673E. [src: human:founder]");
-
-    const again = await collect(importCanvaLibrary({ store, fetch: opts.fetch }, brand, lib));
+    await collect(importCanvaLibrary({ store, llm: compilerLlm, fetch: opts.fetch }, brand, lib, new Date("2026-11-29T12:00:00Z")));
+    const firstVersion = (await store.readFile(brand, "identity/colors.md"))!.version;
+    const again = await collect(
+      importCanvaLibrary({ store, llm: compilerLlm, fetch: opts.fetch }, brand, lib, new Date("2026-11-29T12:00:00Z")),
+    );
     expect(again.filter((e) => e.type === "file")).toEqual([]);
-
-    lib.designs[1] = { ...lib.designs[1], title: lib.designs[1].title, updatedAt: 1767225600 };
-    const changed = await collect(importCanvaLibrary({ store, fetch: opts.fetch }, brand, lib));
-    expect(changed.filter((e) => e.type === "file")).toEqual([{ type: "file", path: "exemplary/canva-the-long-table-ig-story-plates-for-the-second-helping.md", version: 2 }]);
-    const history = await store.fileHistory(brand, "exemplary/canva-the-long-table-ig-story-plates-for-the-second-helping.md");
-    expect(history.map((v) => v.version).sort()).toEqual([1, 2]);
+    expect((await store.readFile(brand, "identity/colors.md"))!.version).toBe(firstVersion);
   });
 
   it("brand-service onboard with only the Canva toggle runs the real connector", async () => {
@@ -216,7 +248,7 @@ describe("Canva import into the Brand home", () => {
     vi.stubEnv("CANVA_TOKEN", "t");
     vi.stubGlobal("fetch", replayCanvaFetch(rec));
     const events = await collect(service.onboard(brand, "https://halden.dk", { connectors: ["canva"], targets: { canva: POST_URL } }));
-    expect(events.filter((e) => e.type === "file").map((e) => (e as { path: string }).path)).toContain("exemplary/canva-the-long-table-ig-post-room-for-one-more.md");
+    expect(events.filter((e) => e.type === "file").map((e) => (e as { path: string }).path)).toContain("activation/README.md");
     expect(events.some((e) => e.type === "error")).toBe(false);
   });
 });

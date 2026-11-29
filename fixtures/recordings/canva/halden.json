@@ -1,0 +1,293 @@
+{
+  "_note": "SYNTHETIC. Hand-written Canva Connect API responses for the fictional brand Halden (Copenhagen ceramics and homeware studio, slug halden). Not recorded from a real Canva account; shapes follow https://www.canva.dev/docs/connect/api-reference/. PNGs are tiny generated colour-block placeholders.",
+  "responses": {
+    "GET /v1/designs?query=halden&ownership=any&sort_by=relevance&limit=6": {
+      "json": {
+        "items": [
+          {
+            "id": "DAGhLdn1Sp0",
+            "title": "Halden Spring Glaze - Instagram post",
+            "owner": {
+              "user_id": "oUhaldenSynthetic",
+              "team_id": "oBhaldenSynthetic"
+            },
+            "urls": {
+              "edit_url": "https://www.canva.com/api/design/synthetic-edit-1",
+              "view_url": "https://www.canva.com/api/design/synthetic-view-1"
+            },
+            "created_at": 1767225600,
+            "updated_at": 1772323200,
+            "design_types": [
+              "instagram_post"
+            ],
+            "thumbnail": {
+              "width": 595,
+              "height": 595,
+              "url": "https://document-export.canva.com/synthetic/halden/DAGhLdn1Sp0-thumb.png"
+            },
+            "page_count": 1
+          },
+          {
+            "id": "DAGhP0st3r1",
+            "title": "Halden Autumn Market Poster",
+            "owner": {
+              "user_id": "oUhaldenSynthetic",
+              "team_id": "oBhaldenSynthetic"
+            },
+            "urls": {
+              "edit_url": "https://www.canva.com/api/design/synthetic-edit-2",
+              "view_url": "https://www.canva.com/api/design/synthetic-view-2"
+            },
+            "created_at": 1756684800,
+            "updated_at": 1759276800,
+            "design_types": [
+              "poster"
+            ],
+            "thumbnail": {
+              "width": 420,
+              "height": 595,
+              "url": "https://document-export.canva.com/synthetic/halden/DAGhP0st3r1-thumb.png"
+            },
+            "page_count": 2
+          }
+        ]
+      }
+    },
+    "GET /v1/designs?ownership=any&sort_by=modified_descending&limit=6": {
+      "json": {
+        "continuation": "synthetic-next-page",
+        "items": [
+          {
+            "id": "DAGhLdn1Sp0",
+            "title": "Halden Spring Glaze - Instagram post",
+            "owner": {
+              "user_id": "oUhaldenSynthetic",
+              "team_id": "oBhaldenSynthetic"
+            },
+            "urls": {
+              "edit_url": "https://www.canva.com/api/design/synthetic-edit-1",
+              "view_url": "https://www.canva.com/api/design/synthetic-view-1"
+            },
+            "created_at": 1767225600,
+            "updated_at": 1772323200,
+            "design_types": [
+              "instagram_post"
+            ],
+            "thumbnail": {
+              "width": 595,
+              "height": 595,
+              "url": "https://document-export.canva.com/synthetic/halden/DAGhLdn1Sp0-thumb.png"
+            },
+            "page_count": 1
+          },
+          {
+            "id": "DAGhP0st3r1",
+            "title": "Halden Autumn Market Poster",
+            "owner": {
+              "user_id": "oUhaldenSynthetic",
+              "team_id": "oBhaldenSynthetic"
+            },
+            "urls": {
+              "edit_url": "https://www.canva.com/api/design/synthetic-edit-2",
+              "view_url": "https://www.canva.com/api/design/synthetic-view-2"
+            },
+            "created_at": 1756684800,
+            "updated_at": 1759276800,
+            "design_types": [
+              "poster"
+            ],
+            "thumbnail": {
+              "width": 420,
+              "height": 595,
+              "url": "https://document-export.canva.com/synthetic/halden/DAGhP0st3r1-thumb.png"
+            },
+            "page_count": 2
+          }
+        ]
+      }
+    },
+    "GET /v1/designs/DAGhLdn1Sp0": {
+      "json": {
+        "design": {
+          "id": "DAGhLdn1Sp0",
+          "title": "Halden Spring Glaze - Instagram post",
+          "owner": {
+            "user_id": "oUhaldenSynthetic",
+            "team_id": "oBhaldenSynthetic"
+          },
+          "urls": {
+            "edit_url": "https://www.canva.com/api/design/synthetic-edit-1",
+            "view_url": "https://www.canva.com/api/design/synthetic-view-1"
+          },
+          "created_at": 1767225600,
+          "updated_at": 1772323200,
+          "design_types": [
+            "instagram_post"
+          ],
+          "thumbnail": {
+            "width": 595,
+            "height": 595,
+            "url": "https://document-export.canva.com/synthetic/halden/DAGhLdn1Sp0-thumb.png"
+          },
+          "page_count": 1
+        }
+      }
+    },
+    "GET /v1/designs/DAGhP0st3r1": {
+      "json": {
+        "design": {
+          "id": "DAGhP0st3r1",
+          "title": "Halden Autumn Market Poster",
+          "owner": {
+            "user_id": "oUhaldenSynthetic",
+            "team_id": "oBhaldenSynthetic"
+          },
+          "urls": {
+            "edit_url": "https://www.canva.com/api/design/synthetic-edit-2",
+            "view_url": "https://www.canva.com/api/design/synthetic-view-2"
+          },
+          "created_at": 1756684800,
+          "updated_at": 1759276800,
+          "design_types": [
+            "poster"
+          ],
+          "thumbnail": {
+            "width": 420,
+            "height": 595,
+            "url": "https://document-export.canva.com/synthetic/halden/DAGhP0st3r1-thumb.png"
+          },
+          "page_count": 2
+        }
+      }
+    },
+    "POST /v1/exports {\"design_id\":\"DAGhLdn1Sp0\",\"format\":{\"type\":\"png\",\"pages\":[1]}}": {
+      "json": {
+        "job": {
+          "id": "e08861ae-synthetic-1",
+          "status": "success",
+          "urls": [
+            "https://export-download.canva.com/synthetic/halden/DAGhLdn1Sp0/1.png?X-Amz-Signature=synthetic"
+          ]
+        }
+      }
+    },
+    "POST /v1/exports {\"design_id\":\"DAGhP0st3r1\",\"format\":{\"type\":\"png\",\"pages\":[1,2]}}": {
+      "json": {
+        "job": {
+          "id": "e08861ae-synthetic-2",
+          "status": "in_progress"
+        }
+      }
+    },
+    "GET /v1/exports/e08861ae-synthetic-2": {
+      "json": {
+        "job": {
+          "id": "e08861ae-synthetic-2",
+          "status": "success",
+          "urls": [
+            "https://export-download.canva.com/synthetic/halden/DAGhP0st3r1/1.png?X-Amz-Signature=synthetic",
+            "https://export-download.canva.com/synthetic/halden/DAGhP0st3r1/2.png?X-Amz-Signature=synthetic"
+          ]
+        }
+      }
+    },
+    "https://export-download.canva.com/synthetic/halden/DAGhLdn1Sp0/1.png?X-Amz-Signature=synthetic": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAcElEQVR42u3ZMQ0AIRREQYzQE9B1EvGCAlokgApy+WGKJ2CqLTatOfZLJWBgYGBg4EDg/uVQAQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD3wL7h4GBgYGBgf8Dt1pCBQwMDPwW2A4DAwMDAwNfAx9d/Ns4KiWFXQAAAABJRU5ErkJggg==",
+      "contentType": "image/png"
+    },
+    "https://export-download.canva.com/synthetic/halden/DAGhP0st3r1/1.png?X-Amz-Signature=synthetic": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAADIAAABGCAYAAACOjMdmAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAZ0lEQVR42u3aIRUAIBQDwN8ITwT6CxJgiQA19uDEApzaxKqNfl5IgYCAfA7Za0YGBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQkEeL5AAICAgLirwUCAmL96hEQEBAQEJBgyAVYE669cPqnRwAAAABJRU5ErkJggg==",
+      "contentType": "image/png"
+    },
+    "https://export-download.canva.com/synthetic/halden/DAGhP0st3r1/2.png?X-Amz-Signature=synthetic": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAADIAAABGCAYAAACOjMdmAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAcElEQVR42u3ZoQ0AIQAEQcohIPCUQP+CCrCUwHfwjgTIiC1g1IkLc/T1QgEEBAQEBATkB5JTPDIQEBAQkDsglh0EBAQEBAQEZB+ktHpkICAgICAgICAgICAgICAgICAgICAgIO9A/CMgICAgICAXQj5AC8+DTAiG1gAAAABJRU5ErkJggg==",
+      "contentType": "image/png"
+    },
+    "https://document-export.canva.com/synthetic/halden/DAGhLdn1Sp0-thumb.png": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAARklEQVR42u3XMQ0AIAwAwRpBHhLrBQWsSAAPHQgkN/x+68eaY79cAAICFoHZ29UAAQEBAQEBAQEBAQFdHSAgICAgIOB3wAMwH8H+JAeh/AAAAABJRU5ErkJggg==",
+      "contentType": "image/png"
+    },
+    "GET /v1/brand-templates?limit=25": {
+      "json": {
+        "items": [
+          {
+            "id": "DAGhTmpL8k2",
+            "title": "Halden product launch (Instagram)",
+            "description": "Oat background, one hero piece, clay headline band.",
+            "view_url": "https://www.canva.com/design/DAGhTmpL8k2/view",
+            "create_url": "https://www.canva.com/brand-templates/DAGhTmpL8k2/create",
+            "thumbnail": {
+              "width": 595,
+              "height": 595,
+              "url": "https://document-export.canva.com/synthetic/halden/DAGhTmpL8k2-thumb.png"
+            },
+            "created_at": 1764547200,
+            "updated_at": 1767225600
+          }
+        ]
+      }
+    },
+    "https://document-export.canva.com/synthetic/halden/DAGhTmpL8k2-thumb.png": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAARklEQVR42u3YoQ0AIAwAwW6EZ4TuL5gAywiwQwWB5MT70x9rjv1yAQgIWAS27FcDBAQEBAQEBAQEBAQEBAQEBHS3AAG/Ax7Pu+ZRJQyoZwAAAABJRU5ErkJggg==",
+      "contentType": "image/png"
+    },
+    "GET /v1/folders/FAGhStud10x/items?item_types=image&limit=50": {
+      "json": {
+        "items": [
+          {
+            "type": "image",
+            "image": {
+              "type": "image",
+              "id": "MAGhVase001",
+              "name": "Studio vase, speckled glaze",
+              "tags": [
+                "product",
+                "stoneware"
+              ],
+              "created_at": 1764547200,
+              "updated_at": 1764547200,
+              "thumbnail": {
+                "width": 400,
+                "height": 300,
+                "url": "https://document-export.canva.com/synthetic/halden/MAGhVase001-thumb.png"
+              }
+            }
+          },
+          {
+            "type": "folder",
+            "folder": {
+              "id": "FAGhOld0001",
+              "name": "Archive",
+              "created_at": 1764547200,
+              "updated_at": 1764547200
+            }
+          }
+        ]
+      }
+    },
+    "https://document-export.canva.com/synthetic/halden/MAGhVase001-thumb.png": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAYAAABe3VzdAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAQUlEQVR42u3WMQ0AIAwAwRpBHhLxggJWJBQThDTkht9v/Bi9ZeUCEBAQsAhwr3k1QEBAQEBAQMC3QD8ICAj4KfAA/nL21ig574kAAAAASUVORK5CYII=",
+      "contentType": "image/png"
+    },
+    "GET /v1/brand-templates?query=halden&limit=25": {
+      "json": {
+        "items": [
+          {
+            "id": "DAGhTmpL8k2",
+            "title": "Halden product launch (Instagram)",
+            "description": "Oat background, one hero piece, clay headline band.",
+            "view_url": "https://www.canva.com/design/DAGhTmpL8k2/view",
+            "create_url": "https://www.canva.com/brand-templates/DAGhTmpL8k2/create",
+            "thumbnail": {
+              "width": 595,
+              "height": 595,
+              "url": "https://document-export.canva.com/synthetic/halden/DAGhTmpL8k2-thumb.png"
+            },
+            "created_at": 1764547200,
+            "updated_at": 1767225600
+          }
+        ]
+      }
+    }
+  }
+}

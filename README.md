@@ -459,7 +459,7 @@ Outputs are written to [`partner-report/`](partner-report): the onboarding summa
 
 ### Brand TikToks on the landing page
 
-Four finished 9:16 TikToks ship with the app in [`public/tiktoks/`](public/tiktoks) as `/tiktoks/<brand>-tiktok.mp4`: `arbio`, `deel`, `telli` and `qontext`. All four answer the same brief, "Make a TikTok that promotes the company", and each looks like its own Brand.
+Three finished 9:16 TikToks ship with the app in [`public/tiktoks/`](public/tiktoks) as `/tiktoks/<brand>-tiktok.mp4`: `arbio`, `telli` and `qontext`. All three answer the same brief, "Make a TikTok that promotes the company", and each looks like its own Brand.
 
 The landing page shows them under "Your source of truth". Pick a Brand, press **Create a TikTok**, and the section walks through the three MCP calls a Client agent makes for this job, then plays that Brand's video:
 

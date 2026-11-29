@@ -9,7 +9,6 @@ const labels: Record<string, string> = {
   clickhouse: "ClickHouse",
   "code-berlin": "CODE Berlin",
   cortea: "Cortea",
-  deel: "Deel",
   "distil-labs": "Distil Labs",
   f13: "F13",
   gradium: "Gradium",

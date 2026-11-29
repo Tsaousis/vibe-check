@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { pdfFromZip } from "@/lib/zip-pdf";
 import {
   brandSlugFromFilename,
   brandSlugFromUrl,
@@ -191,9 +192,11 @@ export function OnboardingFlow() {
     [enrichSummaryFromStore],
   );
 
-  const handleContinueBrandFiles = (input: { files: File[]; websiteUrl: string }) => {
+  const handleContinueBrandFiles = async (input: { files: File[]; websiteUrl: string }) => {
+    const zip = input.files.find((file) => file.name.toLowerCase().endsWith(".zip"));
     const pdf =
-      input.files.find((file) => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) ?? null;
+      input.files.find((file) => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) ??
+      (zip ? await pdfFromZip(zip).catch(() => null) : null);
     setConfig((prev) => ({
       ...prev,
       mode: input.websiteUrl ? "website" : "brandbook",

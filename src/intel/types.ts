@@ -2,19 +2,8 @@
 
 export type BrandId = string; // slug, e.g. "arbio"
 
-export type SourceKind =
-  | "web"
-  | "css"
-  | "instagram"
-  | "linkedin"
-  | "tiktok"
-  | "brandbook"
-  | "slack"
-  | "notion"
-  | "canva"
-  | "ref"
-  | "human"
-  | "studio";
+export type { SourceKind } from "@/domain";
+import type { SourceKind } from "@/domain";
 
 /** `[src: kind:detail]`, e.g. `[src: web:arbio.com/en]` */
 export interface SourceTag {

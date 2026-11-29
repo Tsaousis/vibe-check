@@ -4,8 +4,14 @@ import path from "node:path";
 import type { AssetMeta } from "@/domain";
 import { assertBrandId, normalizePath } from "./paths";
 
+export interface AssetStore {
+  write(brand: string, p: string, data: Uint8Array, meta?: Omit<AssetMeta, "path">): Promise<AssetMeta>;
+  read(brand: string, p: string): Promise<{ data: Buffer; meta: AssetMeta } | null>;
+  list(brand: string): Promise<AssetMeta[]>;
+}
+
 /** Assets live on local disk: <root>/<brand>/<path>, metadata in <root>/<brand>/.meta/<path>.json. */
-export class DiskAssets {
+export class DiskAssets implements AssetStore {
   constructor(private readonly root: string) {}
 
   private file(brand: string, p: string) {
@@ -75,7 +81,7 @@ export class DiskAssets {
 }
 
 /** Normalised Asset path; the .meta/ directory is internal and never readable or writable as an Asset. */
-function assetPath(p: string): string {
+export function assetPath(p: string): string {
   const rel = normalizePath(p);
   if (rel === ".meta" || rel.startsWith(".meta/")) throw new Error(`Invalid Asset path: ${p}`);
   return rel;

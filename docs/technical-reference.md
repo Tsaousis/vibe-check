@@ -272,6 +272,8 @@ Supported `SourceKind` values:
 | `css` | Extracted stylesheet / computed design token | `[src: css:arbio.com/tokens.css]` |
 | `brandbook` | Imported brand guidelines site or PDF | `[src: brandbook:brand.telli.com/colors]` |
 | `figma` | Imported Figma style, variable, or logo frame | `[src: figma:aRb1oBrandL1brary/Primary-Ink]` |
+| `notion` | Notion page or database row read by the Notion connector | `[src: notion:<page-id>]` |
+| `canva` | Canva design, brand template or uploaded image | `[src: canva:<design-id>]` |
 | `slack` | Taste decision captured by the Slack Curator | `[src: slack:#marketing/1732820192.001200]` |
 | `instagram` | Public Instagram profile / post signal | `[src: instagram:@arbio.stays]` |
 | `linkedin` | Public LinkedIn post signal | `[src: linkedin:company/arbio]` |

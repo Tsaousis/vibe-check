@@ -11,7 +11,9 @@ import path from "node:path";
 export const RECORDINGS_DIR = path.resolve(process.cwd(), "fixtures/recordings");
 
 export function fixtureKey(request: unknown): string {
-  return createHash("sha256").update(JSON.stringify(request)).digest("hex").slice(0, 16);
+  // CRLF and LF checkouts must hash to the same fixture.
+  const json = JSON.stringify(request).replace(/\\r\\n/g, "\\n");
+  return createHash("sha256").update(json).digest("hex").slice(0, 16);
 }
 
 export async function withRecording<T>(service: string, request: unknown, live: () => Promise<T>): Promise<T> {

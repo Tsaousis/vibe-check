@@ -28,7 +28,8 @@ Built for the Big Berlin Hack (Qontext track — *Brand as Software*). Vibe Chec
 7. [Scripts](#scripts)
 8. [Sample Brand homes](#sample-brand-homes)
 9. [Repository structure](#repository-structure)
-10. [Environment variables](#environment-variables)
+10. [Hosting on Render](#hosting-on-render-free-tier)
+11. [Environment variables](#environment-variables)
 
 ---
 
@@ -78,7 +79,7 @@ Vibe Check is a **single Next.js (App Router) TypeScript application** with a co
   - `proposal_events`: **Proposal** status transitions (`pending` → `accepted` | `rejected`); the latest event wins.
   - `events`: **Retrieval log** recording every MCP tool call and `brand-police` score.
   - `source_records`, `source_sync_runs`, `source_cursors` (migration 002): unreviewed material read from connected Sources, sync run reports, and incremental cursors.
-  - **Assets**: stored on local disk at `ASSETS_DIR/<brand>/<path>` with sidecar metadata (original URL, fetch date, SHA-256) in `.meta/<path>.json`.
+  - **Assets**: stored on local disk at `ASSETS_DIR/<brand>/<path>` with sidecar metadata (original URL, fetch date, SHA-256) in `.meta/<path>.json`. When `GOOGLE_DRIVE_*` is set, Assets go to a Google Drive folder instead: each write is a new Drive file `<brand>/<path>` (metadata in its description) and reads take the newest one. Run `npm run drive:auth` once, then `npm run drive:upload-assets` to copy existing disk Assets.
 - **`src/brand-service`**: Second seam called by the UI, Slack bot, MCP tools, and CLI scripts. Accepting a **Proposal** writes new File Versions and regenerates affected **Skills** in one step.
 - **Client agents create; Vibe Check never renders content itself**: Client agents bring their own **Creation skills** (e.g. Remotion for TikTok MP4s, `creation-skills/linkedin-post` for LinkedIn) and read this Brand's **Skills**, **Rules**, and **References** over MCP before calling `brand_police`.
 - **Workflow Skill library**: companies author SKILL.md files or import them from GitHub under paths such as `skills/marketing/create-campaign/SKILL.md`. Vibe Check stores every immutable Version, exposes descriptions through `list_skills`, and serves the selected workflow through `get_skill`. Generated Brand Skills are optional and coexist with customer-owned Skills.
@@ -101,7 +102,7 @@ Started from **Add Brand** in the UI or `POST /api/onboard` (`src/app/api/onboar
 
 | Stage | What happens | Code |
 | --- | --- | --- |
-| **Ingestion** | Reads the selected Sources: website (pages, CSS, logo and image Assets), brand book (PDF or URL), Figma, Notion, Canva, Slack and public socials. Each item becomes a `RawSource` with a stable Source tag. | `src/intel/connectors/`, `src/connectors/` |
+| **Ingestion** | Reads the selected Sources: website (pages, CSS, logo and image Assets), brand book (PDF, URL, or the brand-guide PDF inside a dropped brand-folder ZIP), Figma, Notion, Canva, Slack and public socials. Each item becomes a `RawSource` with a stable Source tag. | `src/intel/connectors/`, `src/connectors/` |
 | **Digestion** | The grounded compiler turns Sources into atoms (Rules and facts), each with its Sources, Confidence and pillar. Atoms are rendered into Markdown Files under the five pillars and stored as the Brand graph (`.system/brand-graph.json`). A claim that no Source supports is dropped. Sources that disagree become **Conflicts** in `conflicts.md`: at most three, each with at least two options and a grounded Source. | `src/intel/agents/onboarding/compiler.ts`, `conflicts.ts`, `render.ts` |
 | **Calibration** | A human answers each Conflict (`POST /api/onboard/conflict` → `answerConflict`) and approves the Brand (`approve`). Approval is blocked while a Conflict is open. It writes a Version of `.system/approval.json` pinned to the graph Version and generates the Brand's Skills. | `src/brand-service/answer-conflict.ts`, `approve.ts` |
 
@@ -367,6 +368,7 @@ Content-Type: application/json
 | `npm run dev` | Next.js dev server (UI, API, MCP) |
 | `npm run build` | Production build |
 | `npm run start` | Serves the production build |
+| `npm run start:render` | Render entry point: migrate, then the app, MCP and Slack bot in one process ([hosting](#hosting-on-render-free-tier)) |
 | `npm run start:zen` | Production server with the Aikido Zen firewall ([security](docs/security.md)) |
 | `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
 | `npm test` | Seam tests against a throwaway ClickHouse database (created & dropped per run; offline via recorded fixtures) |
@@ -388,7 +390,6 @@ Content-Type: application/json
 | `npm run import:brandbook -- <brand> <url\|file.pdf>` | Imports a brand book (web or PDF) into high-Confidence Files tagged `[src: brandbook:<page>]` |
 | `npm run mock:halden` | Onboards the synthetic Halden Brand offline from `fixtures/mock/halden/` |
 | `npm run mock:generate` | Regenerates the synthetic Halden fixture Sources |
-| `npm run wall:preview [-- brand...]` | Read-only multi-Brand preview: sends one brief to each Brand's MCP endpoint (`--offline` skips the calls) |
 | `npx tsx scripts/onboard-partners.ts id=url...` | Onboards and approves Brands from public websites in parallel ([Sample Brand homes](#sample-brand-homes)) |
 | `npx tsx scripts/partner-linkedin.ts <brand...>` / `partner-tiktok.ts` | Writes a LinkedIn post or TikTok storyboard through each Brand and checks it with brand-police |
 
@@ -441,9 +442,15 @@ tests/             Seam tests (brand-store, brand-service, MCP over HTTP, Curato
 
 ---
 
+## Hosting on Render (free tier)
+
+`render.yaml` describes one free Render web service (`npm run start:render`: migrate, then the Next.js app with MCP plus the Slack Curator bot in the same process). It uses ClickHouse Cloud for Brand homes and Google Drive for Assets (`GOOGLE_DRIVE_*`), because the free instance has no persistent disk. Free services sleep after 15 minutes without traffic, which also stops the Slack bot; `.github/workflows/keep-awake.yml` pings the service every 10 minutes (set the `RENDER_URL` repository variable if the URL differs). `VIBE_LOCAL_OWNER=1` lets every visitor approve Proposals; remove it to require `VIBE_AUTH_TOKENS`. Run only one Slack bot per Slack app: stop local `npm run slack` while Render runs it.
+
+---
+
 ## Environment variables
 
-See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `NOTION_TOKEN`, `CANVA_*`, `SOURCE_SYNC_SECRET`, `SOURCE_SYNC_INTERVAL_MS`, `VIBE_AUTH_TOKENS`, `VIBE_AUTH_PROXY_SECRET`, `AIKIDO_*`, `VIBE_RECORDED_FIXTURES`). Optional, not in the example: `VIBE_LOCAL_OWNER`, `BRAND_POLICE_FILE_ROOTS`, `FFMPEG_PATH`, `FFPROBE_PATH`. `.env`, `.env.local`, and `.canva-token.json` are gitignored; never commit secrets.
+See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `GOOGLE_DRIVE_*`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `NOTION_TOKEN`, `CANVA_*`, `SOURCE_SYNC_SECRET`, `SOURCE_SYNC_INTERVAL_MS`, `VIBE_AUTH_TOKENS`, `VIBE_AUTH_PROXY_SECRET`, `AIKIDO_*`, `VIBE_RECORDED_FIXTURES`). Optional, not in the example: `VIBE_LOCAL_OWNER`, `BRAND_POLICE_FILE_ROOTS`, `FFMPEG_PATH`, `FFPROBE_PATH`. `.env`, `.env.local`, and `.canva-token.json` are gitignored; never commit secrets.
 
 ---
 

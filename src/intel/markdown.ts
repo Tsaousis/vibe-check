@@ -1,7 +1,7 @@
 import matter from "gray-matter";
+import { isSourceKind } from "@/domain";
 import type { Frontmatter, SourceKind, SourceTag } from "@/intel/types";
 
-const SOURCE_KINDS: SourceKind[] = ["web", "css", "instagram", "linkedin", "tiktok", "brandbook", "slack", "ref", "human", "studio"];
 const SRC_RE = /\[src:\s*([a-z]+):([^\]]*)\]/g;
 
 export function parseFile(content: string): { frontmatter: Frontmatter; body: string } {
@@ -35,7 +35,7 @@ export function formatSourceTag(tag: SourceTag): string {
 
 export function parseSourceTags(text: string): SourceTag[] {
   return [...text.matchAll(SRC_RE)]
-    .filter((m) => SOURCE_KINDS.includes(m[1] as SourceKind))
+    .filter((m) => isSourceKind(m[1]))
     .map((m) => ({ kind: m[1] as SourceKind, detail: m[2].trim() }));
 }
 
@@ -48,7 +48,7 @@ export interface ParsedRule {
 
 /** Rules are Markdown list items that end with one or more `[src: ...]` tags. */
 export function extractRules(body: string): ParsedRule[] {
-  return body.split("\n").flatMap((raw, i) => {
+  return body.split(/\r?\n/).flatMap((raw, i) => {
     const m = raw.match(/^\s*[-*]\s+(.*)$/);
     if (!m) return [];
     const sources = parseSourceTags(m[1]);

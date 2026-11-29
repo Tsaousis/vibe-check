@@ -4,6 +4,8 @@ import type { BrandId, FilePath, FileVersion } from "@/domain";
 import { formatSourceTag } from "@/domain";
 import { decodeEntities, extractImages, extractUrls, htmlTitle, htmlToText } from "@/connectors/html";
 import { safeGet } from "@/lib/safe-fetch";
+import { canvaTargetOptions } from "@/connectors/canva";
+import { onboardCanva } from "./canva";
 import { onboardFigma } from "./figma";
 import type { ConflictAnswer, ConflictQuestion, OnboardOptions } from "./types";
 import {
@@ -712,6 +714,20 @@ export async function* onboardFallback(
     yield { type: "log", message: `Figma selected without a file URL — continuing with website CSS tokens`, source: "figma" };
   }
 
+  // 4b. Optional live Canva connector: the given designs or search, else the user's recent designs
+  if (connectors.includes("canva")) {
+    yield { type: "log", message: `Connecting Canva designs…`, source: "canva" };
+    try {
+      for await (const ev of onboardCanva({ store }, brand, canvaTargetOptions(options.targets?.canva))) {
+        if (signal?.aborted) return;
+        if (ev.type === "file") protectedPaths.add(ev.path);
+        if (ev.type !== "done") yield ev;
+      }
+    } catch (e) {
+      yield { type: "error", message: `Canva skipped: ${(e as Error).message}`, source: "canva" };
+    }
+  }
+
   if (connectors.includes("slack")) {
     const channel = options.targets?.slack || "#brand";
     yield { type: "log", message: `Checking recent taste notes in Slack (${channel})`, source: "slack" };
@@ -731,7 +747,7 @@ export async function* onboardFallback(
     let version = 1;
 
     if (protectedPaths.has(filePath)) {
-      yield { type: "log", message: `Kept ${filePath} from the brand book / Figma import (higher Confidence than the website)`, source: "store" };
+      yield { type: "log", message: `Kept ${filePath} from the brand book / Figma / Canva import (higher Confidence than the website)`, source: "store" };
     } else if (storeAvailable) {
       try {
         const v = await store.writeFile({

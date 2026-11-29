@@ -48,6 +48,8 @@ const DEFAULT_CONFIG: SourceSelectionConfig = {
   connectors: {
     figma: false,
     figmaUrl: "",
+    canva: false,
+    canvaTarget: "",
     slack: false,
     slackChannel: "#brand",
     brandbook: false,
@@ -233,6 +235,10 @@ export function OnboardingFlow() {
     if (config.connectors.figma) {
       connectors.push("figma");
       if (config.connectors.figmaUrl.trim()) targets.figma = config.connectors.figmaUrl.trim();
+    }
+    if (config.connectors.canva) {
+      connectors.push("canva");
+      if (config.connectors.canvaTarget.trim()) targets.canva = config.connectors.canvaTarget.trim();
     }
     if (config.connectors.slack) {
       connectors.push("slack");

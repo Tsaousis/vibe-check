@@ -220,13 +220,15 @@ describe("OnboardEvent state reduction", () => {
       connectors: {
         figma: true,
         figmaUrl: "https://figma.com/design/abc",
+        canva: true,
+        canvaTarget: "",
         slack: true,
         slackChannel: "#brand",
         brandbook: false,
       },
     };
     expect(buildReadSummary(cfg)).toBe(
-      "We'll read qontext.ai, Instagram and LinkedIn, your Figma design library, Slack notes from #brand.",
+      "We'll read qontext.ai, Instagram and LinkedIn, your Figma design library, your recent Canva designs, Slack notes from #brand.",
     );
 
     expect(

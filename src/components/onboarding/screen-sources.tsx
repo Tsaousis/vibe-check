@@ -14,7 +14,6 @@ interface ScreenSourcesProps {
 }
 
 const COMING_SOON_TILES = [
-  { id: "canva", name: "Canva", caption: "Brand Kit" },
   { id: "sharepoint", name: "SharePoint", caption: "Libraries" },
   { id: "notion", name: "Notion", caption: "Brand Wiki" },
   { id: "gdrive", name: "Google Drive", caption: "Asset Folders" },
@@ -50,6 +49,7 @@ export function ScreenSources({
   const hasAnySource =
     Object.values(config.researchChannels).some(Boolean) ||
     config.connectors.figma ||
+    config.connectors.canva ||
     config.connectors.slack ||
     config.connectors.brandbook;
 
@@ -159,6 +159,43 @@ export function ScreenSources({
                         }))
                       }
                       placeholder="Optional Figma file URL (https://figma.com/design/…)"
+                      className="w-full rounded-[14px] border border-black/[0.08] bg-white/90 px-3.5 py-2 text-[13px] text-[#1D1D1F] placeholder:text-[#A1A1A6] focus:border-[#0071E3]/50 focus:outline-none"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Canva */}
+              <div className="py-3.5">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <div className="text-[15px] font-medium tracking-[-0.01em] text-[#1D1D1F]">Canva</div>
+                    <div className="text-[12.5px] text-[#86868B]">Import designs as exemplary work, plus brand templates</div>
+                  </div>
+                  <IosSwitch
+                    checked={config.connectors.canva}
+                    accent="blue"
+                    label="Toggle Canva"
+                    onChange={(checked) =>
+                      onConfigChange((prev) => ({
+                        ...prev,
+                        connectors: { ...prev.connectors, canva: checked },
+                      }))
+                    }
+                  />
+                </div>
+                {config.connectors.canva && (
+                  <div className="animate-log-in mt-3">
+                    <input
+                      type="text"
+                      value={config.connectors.canvaTarget}
+                      onChange={(e) =>
+                        onConfigChange((prev) => ({
+                          ...prev,
+                          connectors: { ...prev.connectors, canvaTarget: e.target.value },
+                        }))
+                      }
+                      placeholder="Optional design URLs or a search (empty: recent designs)"
                       className="w-full rounded-[14px] border border-black/[0.08] bg-white/90 px-3.5 py-2 text-[13px] text-[#1D1D1F] placeholder:text-[#A1A1A6] focus:border-[#0071E3]/50 focus:outline-none"
                     />
                   </div>

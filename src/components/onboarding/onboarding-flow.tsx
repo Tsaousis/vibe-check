@@ -23,6 +23,7 @@ import { ScreenBuilding } from "./screen-building";
 import { ScreenHello } from "./screen-hello";
 import { ScreenMeetBrand } from "./screen-meet-brand";
 import { ScreenSources } from "./screen-sources";
+import { ProductMark } from "@/components/product-mark";
 
 type StepId = "1a" | "1b" | "1c" | "1d";
 
@@ -342,18 +343,15 @@ export function OnboardingFlow() {
   const currentStageIdx = PROCESS_STAGES.findIndex((stage) => stage.id === currentProcessStage);
 
   return (
-    <div className="apple-canvas min-h-screen text-[#1D1D1F]">
-      {/* Minimal frosted Apple top bar */}
-      <header className="sticky top-0 z-30 border-b border-black/[0.05] bg-[#FBFBFD]/75 backdrop-blur-xl">
+    <div className="apple-canvas min-h-screen text-[#1F232B]">
+      {/* Monochrome Brand shell with Qontext blue as the single accent. */}
+      <header className="sticky top-0 z-30 border-b border-black/[0.05] bg-[#FAFAFA]/75 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between px-5 sm:px-8">
           <Link
             href="/"
-            className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.02em] text-[#1D1D1F] transition-opacity hover:opacity-75"
+            className="flex items-center gap-2 text-[15px] font-medium tracking-[-0.02em] text-[#1F232B] transition-opacity hover:opacity-75"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#1D1D1F] text-[12px] font-bold text-white">
-              V
-            </span>
-            <span>Vibe Check</span>
+            <ProductMark />
           </Link>
 
           <nav aria-label="Onboarding steps" className="hidden items-center gap-1.5 sm:flex">
@@ -365,10 +363,10 @@ export function OnboardingFlow() {
                   <span
                     className={`rounded-full px-2.5 py-1 text-[12.5px] font-medium transition-colors ${
                       isActive
-                        ? "bg-black/[0.06] text-[#1D1D1F]"
+                        ? "bg-[#E8F6FF] text-[#117595]"
                         : isPast
-                          ? "text-[#1D1D1F]"
-                          : "text-[#A1A1A6]"
+                          ? "text-[#1F232B]"
+                          : "text-[#A4A7AE]"
                     }`}
                   >
                     {stage.label}
@@ -381,7 +379,7 @@ export function OnboardingFlow() {
 
           <Link
             href="/"
-            className="text-[13.5px] font-medium text-[#6E6E73] transition-colors hover:text-[#1D1D1F]"
+            className="text-[13.5px] font-medium text-[#535862] transition-colors hover:text-[#1F232B]"
           >
             All brands
           </Link>

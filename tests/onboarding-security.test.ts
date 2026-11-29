@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { answerConflictFallback, ConflictAnswerError, onboardFallback } from "@/brand-service/onboard-fallback";
 import {
   createInitialRunState,
@@ -39,10 +39,44 @@ describe("onboarding fetches only public hosts", () => {
 
   it("treats tunnelled requests as remote", () => {
     expect(isLocalRequest(new Request("http://localhost:3000/api/onboard", { headers: { host: "localhost:3000" } }))).toBe(true);
+    expect(
+      isLocalRequest(
+        new Request("http://localhost:3000/api/onboard", {
+          headers: { host: "localhost:3000", "x-forwarded-for": "::1" },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isLocalRequest(
+        new Request("http://localhost:3000/api/onboard", {
+          headers: { host: "localhost:3000", "x-forwarded-for": "::ffff:127.0.0.1" },
+        }),
+      ),
+    ).toBe(true);
     expect(isLocalRequest(new Request("http://localhost:3000/api/onboard", { headers: { host: "abc.trycloudflare.com" } }))).toBe(false);
+    expect(
+      isLocalRequest(
+        new Request("http://localhost:3000/api/onboard", {
+          headers: { host: "localhost:3000", "x-forwarded-for": "203.0.113.7" },
+        }),
+      ),
+    ).toBe(false);
     expect(
       isLocalRequest(new Request("http://localhost:3000/api/onboard", { headers: { host: "localhost:3000", "cf-connecting-ip": "1.2.3.4" } })),
     ).toBe(false);
+  });
+
+  it("disables local owner access in production unless explicitly enabled", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VIBE_LOCAL_OWNER", "");
+    const request = new Request("http://localhost:3000/api/onboard", { headers: { host: "localhost:3000" } });
+    try {
+      expect(isLocalRequest(request)).toBe(false);
+      vi.stubEnv("VIBE_LOCAL_OWNER", "1");
+      expect(isLocalRequest(request)).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 

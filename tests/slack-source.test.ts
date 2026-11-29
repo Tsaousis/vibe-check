@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import type { BrandStore } from "@/brand-store";
 import type { Proposal } from "@/domain";
 import {
@@ -79,6 +79,18 @@ function fakeSlack() {
 const now = () => new Date("2025-11-25T12:00:00Z");
 
 describe("Slack Brand Source", () => {
+  it("uses watched channels by default and keeps admin exclusions", () => {
+    vi.stubEnv("SLACK_SOURCE_CHANNELS", "");
+    vi.stubEnv("SLACK_WATCH_CHANNELS", "marketing,#design");
+    try {
+      expect(slackScopeFromTargets()).toEqual({ include: ["marketing", "design"], exclude: [] });
+      vi.stubEnv("SLACK_SOURCE_EXCLUDE", "hr");
+      expect(slackScopeFromTargets({ slack: "marketing,hr" })).toEqual({ include: ["marketing", "hr"], exclude: ["hr"] });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("selects accessible channels in scope and reports exclusions and non-member channels", () => {
     const all = [
       { id: "C1", name: "marketing", isPrivate: false, isMember: true },
@@ -200,7 +212,7 @@ describe("Slack Brand Source", () => {
     it("persists unreviewed records, a cursor and a sync run, then only appends new or changed activity", async () => {
       const brand = uniqueBrand("slack");
       const slack = fakeSlack();
-      const scope = slackScopeFromTargets({ slackExclude: "hr" });
+      const scope = slackScopeFromTargets({ slack: "*", slackExclude: "hr" });
       const first = await syncSlackSource({ store, slack: slack.client }, brand, { scope });
       expect(first).toMatchObject({
         brand,

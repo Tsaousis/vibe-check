@@ -58,6 +58,11 @@ export function sourceSyncSecret(): string {
   return (process.env.SOURCE_SYNC_SECRET || "").trim();
 }
 
+/** Local demo owner access is disabled in production unless explicitly enabled. */
+export function localOwnerAccessEnabled(): boolean {
+  return process.env.NODE_ENV !== "production" || process.env.VIBE_LOCAL_OWNER === "1";
+}
+
 export function slackConfig() {
   return {
     botToken: process.env.SLACK_BOT_TOKEN ?? "",
@@ -74,7 +79,7 @@ const channelList = (value: string) => value.split(",").map((c) => c.trim().repl
 /** Slack as a Brand Source: which channels to ingest ("*" = all the app can access), admin exclusions, sync interval. */
 export function slackSourceConfig() {
   return {
-    include: channelList(process.env.SLACK_SOURCE_CHANNELS || "*"),
+    include: channelList(process.env.SLACK_SOURCE_CHANNELS || process.env.SLACK_WATCH_CHANNELS || "marketing"),
     exclude: channelList(process.env.SLACK_SOURCE_EXCLUDE || ""),
     /** Minutes between incremental syncs while the bot runs; 0 = off. */
     syncMinutes: Math.max(0, Number(process.env.SLACK_SOURCE_SYNC_MINUTES || 0) || 0),

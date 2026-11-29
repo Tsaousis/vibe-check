@@ -239,6 +239,8 @@ export function resolveAtoms(
     }
     selected.forEach((a) => conflictedIds.add(a.id));
     if (conflicts.length >= 3) continue;
+    // Both sides stay in the graph for Change Review; Files and Brand context leave them out while open.
+    resolved.push(...selected);
     const topic = selected[0].topic;
     conflicts.push({
       id: `c-${createHash("sha1").update(group.atom_ids.join("|")).digest("hex").slice(0, 8)}`,

@@ -60,10 +60,13 @@ export async function retrieveBrandContext(
     result = { brand, task, approved: false, reason: approved.reason, limit, total: 0, atoms: [] };
   } else {
     const { approval, graph, graphVersion } = approved;
-    const open = new Set(
-      (await readConflicts(intelDeps(deps).store, brand)).filter((c) => c.status === "open").flatMap((c) => c.options.map((o) => o.rule)),
+    // Open Conflicts hide both sides; a settled Conflict hides the options the human did not choose.
+    const excluded = new Set(
+      (await readConflicts(intelDeps(deps).store, brand)).flatMap((c) =>
+        c.options.filter((o) => c.status === "open" || o.label !== c.answer).map((o) => o.rule),
+      ),
     );
-    const clean = graph.atoms.filter((a) => !open.has(a.statement));
+    const clean = graph.atoms.filter((a) => !excluded.has(a.statement));
     const paths = compiledPaths(clean);
     const query = terms(task);
     const pillars = opts.pillars?.length ? new Set(opts.pillars) : null;

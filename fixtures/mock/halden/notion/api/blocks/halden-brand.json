@@ -1,0 +1,221 @@
+{
+  "object": "list",
+  "results": [
+    {
+      "object": "block",
+      "id": "e8b4bbac-1bfd-5e60-a5d8-bed121035f58",
+      "parent": {
+        "type": "page_id",
+        "page_id": "16456ad3-e31b-5a30-8af9-963c2cf427db"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "paragraph",
+      "paragraph": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Halden is a small ceramics and homeware studio in Copenhagen NV. Eight potters throw, glaze and fire stoneware tableware by hand: bowls, plates, cups and jugs meant for everyday use. The brand is calm, plain and warm, and it lets the clay and the table do the talking.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Halden is a small ceramics and homeware studio in Copenhagen NV. Eight potters throw, glaze and fire stoneware tableware by hand: bowls, plates, cups and jugs meant for everyday use. The brand is calm, plain and warm, and it lets the clay and the table do the talking.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "dcb11a05-ef4b-584d-84cb-ee32eace611b",
+      "parent": {
+        "type": "page_id",
+        "page_id": "16456ad3-e31b-5a30-8af9-963c2cf427db"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "quote",
+      "quote": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "We make stoneware for tables that get used every day, not for shelves.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "We make stoneware for tables that get used every day, not for shelves.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce",
+      "parent": {
+        "type": "page_id",
+        "page_id": "16456ad3-e31b-5a30-8af9-963c2cf427db"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": true,
+      "archived": false,
+      "in_trash": false,
+      "type": "child_page",
+      "child_page": {
+        "title": "Brand voice"
+      }
+    },
+    {
+      "object": "block",
+      "id": "82426872-1c62-58f8-bb49-0870130d9e84",
+      "parent": {
+        "type": "page_id",
+        "page_id": "16456ad3-e31b-5a30-8af9-963c2cf427db"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": true,
+      "archived": false,
+      "in_trash": false,
+      "type": "child_page",
+      "child_page": {
+        "title": "Do and don't"
+      }
+    },
+    {
+      "object": "block",
+      "id": "39ab9c6a-7bf0-55b9-88f5-ed3049fdf54e",
+      "parent": {
+        "type": "page_id",
+        "page_id": "16456ad3-e31b-5a30-8af9-963c2cf427db"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "child_database",
+      "child_database": {
+        "title": "Campaigns"
+      }
+    },
+    {
+      "object": "block",
+      "id": "ed6079a0-38cd-5107-98ee-f0a135b047bc",
+      "parent": {
+        "type": "page_id",
+        "page_id": "16456ad3-e31b-5a30-8af9-963c2cf427db"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "callout",
+      "callout": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Logos, fonts and the brand book PDF live in the shared drive: Halden / Brand.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Logos, fonts and the brand book PDF live in the shared drive: Halden / Brand.",
+            "href": null
+          }
+        ],
+        "icon": {
+          "type": "emoji",
+          "emoji": "📁"
+        },
+        "color": "gray_background"
+      }
+    }
+  ],
+  "next_cursor": null,
+  "has_more": false,
+  "type": "block",
+  "block": {},
+  "request_id": "d2999bbd-e3fc-535a-a276-08404dbf4a56"
+}

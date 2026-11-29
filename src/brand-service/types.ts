@@ -13,6 +13,15 @@ import type {
 export interface OnboardOptions {
   /** "Research me" (website + public socials + Tavily). */
   research?: boolean;
+  /** Public channels explicitly selected during Ingestion. */
+  researchChannels?: {
+    website?: boolean;
+    instagram?: boolean;
+    tiktok?: boolean;
+    linkedin?: boolean;
+    youtube?: boolean;
+    press?: boolean;
+  };
   /** Connector ids to run ("Connect my sources"). */
   connectors?: string[];
   /** Extra connector targets (brand-book URL or PDF path, Slack channel...). */

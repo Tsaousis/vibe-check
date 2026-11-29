@@ -2,10 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ONBOARDING_STAGES,
   type ConflictItem,
   type OnboardingRunState,
-  type OnboardingStage,
 } from "@/lib/onboarding-helpers";
 
 interface ScreenBuildingProps {
@@ -35,13 +33,6 @@ const SOURCE_PILL_COLORS: Record<string, string> = {
   done: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
   warning: "bg-red-50 text-red-700 border-red-200/70",
 };
-
-function stageProgressPercent(active: OnboardingStage, completed: OnboardingStage[], isDone: boolean): number {
-  if (isDone) return 100;
-  const idx = ONBOARDING_STAGES.findIndex((s) => s.id === active);
-  const base = Math.max(completed.length, idx) * 25;
-  return Math.min(92, Math.max(14, base + 14));
-}
 
 function ConflictCard({
   item,
@@ -174,8 +165,13 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
 
   const isDone = state.status === "done";
   const isError = state.status === "error";
-  const progress = stageProgressPercent(state.activeStage, state.completedStages, isDone);
+  const progress = isDone ? 90 : isError ? 52 : 58;
   const openConflicts = state.conflicts.filter((c) => c.status !== "resolved").length;
+  const processStages = [
+    { label: "Ingestion", completed: true, active: false },
+    { label: "Digestion", completed: isDone, active: !isDone && !isError },
+    { label: "Calibration", completed: false, active: isDone },
+  ];
 
   const copyHex = (hex: string) => {
     void navigator.clipboard?.writeText(hex);
@@ -185,7 +181,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
 
   return (
     <section className="animate-apple-screen mx-auto flex min-h-[calc(100vh-112px)] max-w-[1360px] flex-col px-5 py-5 sm:px-8">
-      {/* Header + 4-stage horizontal progress bar */}
+      {/* Header + customer-facing onboarding progress */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[#6E6E73]">
@@ -207,14 +203,13 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
           </h1>
         </div>
 
-        {/* 4-stage progress bar: Identity · Voice · References · Skills */}
+        {/* Ingestion · Digestion · Calibration */}
         <div className="apple-glass-subtle w-full rounded-2xl px-4 py-3 lg:w-[500px]">
           <div className="flex items-center justify-between gap-2">
-            {ONBOARDING_STAGES.map((stage, idx) => {
-              const completed = state.completedStages.includes(stage.id);
-              const active = !isDone && !isError && state.activeStage === stage.id;
+            {processStages.map((stage, idx) => {
+              const { completed, active } = stage;
               return (
-                <div key={stage.id} className="flex items-center gap-1.5">
+                <div key={stage.label} className="flex items-center gap-1.5">
                   <span
                     className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold transition-all duration-300 ${
                       completed

@@ -5,7 +5,7 @@ import { fixtureFetcher } from "@/intel/connectors";
 import { FakeLlm } from "@/intel/llm";
 import { extractRules, parseFile } from "@/intel/markdown";
 import type { OnboardEvent } from "@/intel/types";
-import { answerConflict, readConflicts, runOnboarding, brandIdFromUrl } from "@/intel/agents/onboarding";
+import { answerConflict, readConflicts, runOnboarding, brandIdFromUrl, filterSocialUrls } from "@/intel/agents/onboarding";
 
 const llmFixture = JSON.parse(readFileSync("tests/fixtures/onboarding/qontext-llm.json", "utf8"));
 const fetcher = fixtureFetcher("tests/fixtures/websites/qontext");
@@ -20,6 +20,16 @@ async function onboardQontext(llm = new FakeLlm(llmFixture)) {
 const markdownFiles = (files: string[]) => files.filter((f) => f.endsWith(".md") && f !== "conflicts.md");
 
 describe("onboarding agent (recorded website, fake Gemini)", () => {
+  it("only reads explicitly selected public channels", () => {
+    const urls = [
+      "https://www.instagram.com/qontext",
+      "https://www.linkedin.com/company/qontext",
+      "https://youtube.com/@qontext",
+    ];
+    expect(filterSocialUrls(urls, [])).toEqual([]);
+    expect(filterSocialUrls(urls, ["linkedin"])).toEqual(["https://www.linkedin.com/company/qontext"]);
+  });
+
   it("turns the website into at least six sourced Brand home Files", async () => {
     const { store, brand, files } = await onboardQontext();
     expect(brand).toBe("qontext");

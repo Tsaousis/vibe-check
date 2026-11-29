@@ -32,9 +32,13 @@ export function ScreenMeetBrand({ state, onStartOver }: ScreenMeetBrandProps) {
         { hex: "#E5E5EA", name: "Mist" },
       ];
 
-  const skillChips = state.summary.skillNames.length
-    ? state.summary.skillNames
-    : ["TikTok", "LinkedIn", "Instagram"];
+  const pillars = [
+    { label: "DNA", count: state.summary.dna, detail: "Purpose, values and personality" },
+    { label: "Strategy", count: state.summary.strategy, detail: "Audience, positioning and promise" },
+    { label: "Identity", count: state.summary.identity, detail: "Visual, type, motion and sound" },
+    { label: "Expression", count: state.summary.expression, detail: "Voice, messaging and behavior" },
+    { label: "Activation", count: state.summary.activation, detail: "Campaigns, offers and examples" },
+  ];
 
   return (
     <section className="animate-apple-screen mx-auto flex min-h-[calc(100vh-112px)] max-w-5xl flex-col items-center justify-center px-6 py-8">
@@ -72,101 +76,22 @@ export function ScreenMeetBrand({ state, onStartOver }: ScreenMeetBrandProps) {
             {state.tagline || `${state.brandName}’s Brand home is structured, sourced and ready for every Client agent.`}
           </p>
 
-          {/* 4 Glass Summary Cards */}
-          <div className="mt-10 grid grid-cols-1 gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
-            {/* Identity */}
-            <div className="animate-apple-pop rounded-[22px] border border-black/[0.06] bg-[#FBFBFD]/90 p-5">
-              <div className="flex items-baseline justify-between">
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-[#86868B]">Identity</span>
-                <span className="text-2xl font-semibold tabular-nums tracking-tight text-[#1D1D1F]">
-                  {state.summary.identity}
-                </span>
-              </div>
-              <div className="mt-1 text-[12.5px] text-[#6E6E73]">
-                {state.summary.identity === 1 ? "File" : "Files"}
-              </div>
-              {state.swatches.length > 0 && (
-                <div className="mt-3.5 flex items-center gap-1.5">
-                  {state.swatches.slice(0, 5).map((s) => (
-                    <span
-                      key={s.hex}
-                      title={`${s.name} (${s.hex})`}
-                      className="h-5 w-5 rounded-full border border-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
-                      style={{ backgroundColor: s.hex }}
-                    />
-                  ))}
+          {/* Five-pillar Calibration summary */}
+          <div className="mt-10 grid grid-cols-1 gap-3 text-left sm:grid-cols-2 lg:grid-cols-5">
+            {pillars.map((pillar, index) => (
+              <div
+                key={pillar.label}
+                style={{ animationDelay: `${index * 45}ms` }}
+                className="animate-apple-pop rounded-[22px] border border-black/[0.06] bg-[#FBFBFD]/90 p-5"
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">{pillar.label}</span>
+                  <span className="text-2xl font-semibold tabular-nums tracking-tight text-[#1D1D1F]">{pillar.count}</span>
                 </div>
-              )}
-              {state.fonts.length > 0 && (
-                <p className="mt-2.5 truncate text-[12.5px] font-medium text-[#1D1D1F]">
-                  {state.fonts.map((f) => f.name).join(" · ")}
-                </p>
-              )}
-            </div>
-
-            {/* Voice */}
-            <div
-              style={{ animationDelay: "55ms" }}
-              className="animate-apple-pop rounded-[22px] border border-black/[0.06] bg-[#FBFBFD]/90 p-5"
-            >
-              <div className="flex items-baseline justify-between">
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-[#86868B]">Voice</span>
-                <span className="text-2xl font-semibold tabular-nums tracking-tight text-[#1D1D1F]">
-                  {state.summary.voice}
-                </span>
+                <div className="mt-1 text-[12px] text-[#6E6E73]">{pillar.count === 1 ? "File" : "Files"}</div>
+                <p className="mt-3 text-[12px] leading-relaxed text-[#6E6E73]">{pillar.detail}</p>
               </div>
-              <div className="mt-1 text-[12.5px] text-[#6E6E73]">
-                {state.summary.voice === 1 ? "File" : "Files"}
-              </div>
-              <p className="mt-3 line-clamp-3 text-[12.5px] leading-relaxed text-[#1D1D1F]">
-                {state.toneSummary || "Direct, grounded voice rules with clear Source citations and current Direction."}
-              </p>
-            </div>
-
-            {/* References */}
-            <div
-              style={{ animationDelay: "110ms" }}
-              className="animate-apple-pop rounded-[22px] border border-black/[0.06] bg-[#FBFBFD]/90 p-5"
-            >
-              <div className="flex items-baseline justify-between">
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-[#86868B]">References</span>
-                <span className="text-2xl font-semibold tabular-nums tracking-tight text-[#1D1D1F]">
-                  {state.summary.references}
-                </span>
-              </div>
-              <div className="mt-1 text-[12.5px] text-[#6E6E73]">
-                {state.summary.references === 1 ? "File" : "Files"}
-              </div>
-              <p className="mt-3 text-[12.5px] leading-relaxed text-[#6E6E73]">
-                Weighted craft benchmarks with explicit borrow &amp; avoid bounds.
-              </p>
-            </div>
-
-            {/* Skills */}
-            <div
-              style={{ animationDelay: "165ms" }}
-              className="animate-apple-pop rounded-[22px] border border-black/[0.06] bg-[#FBFBFD]/90 p-5"
-            >
-              <div className="flex items-baseline justify-between">
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-[#86868B]">Skills</span>
-                <span className="text-2xl font-semibold tabular-nums tracking-tight text-[#1D1D1F]">
-                  {state.summary.skills}
-                </span>
-              </div>
-              <div className="mt-1 text-[12.5px] text-[#6E6E73]">
-                {state.summary.skills === 1 ? "Channel Skill" : "Channel Skills"}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {skillChips.map((chip) => (
-                  <span
-                    key={chip}
-                    className="rounded-full border border-black/[0.07] bg-white px-2.5 py-0.5 text-[11.5px] font-medium text-[#1D1D1F]"
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-            </div>
+            ))}
           </div>
 
           {/* Three crisp next-step actions */}

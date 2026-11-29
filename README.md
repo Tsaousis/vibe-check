@@ -224,8 +224,8 @@ MCP tools and write APIs check one permission per call ([details](docs/technical
 
 | Role | Can do |
 | --- | --- |
-| `owner`, `manager` | Read, propose (`brand:write`), approve Brands and Change reviews (`brand:approve`), manage Skills (`skills:write`) and Sources (`sources:write`), see Clients (`clients:read`) |
-| `junior` | Read Brand and Clients |
+| `owner`, `manager` | Read, propose (`brand:write`), approve Brands and Change reviews (`brand:approve`), manage Skills (`skills:write`) and Sources (`sources:write`), see the Agents tab (`clients:read`) |
+| `junior` | Read Brand and the Agents tab |
 | `intern`, `service`, guests | Read Brand only |
 
 - **Local development**: requests to `localhost` act as `owner`; send `x-vibe-demo-role: junior` (etc.) to try another role. This is off when `NODE_ENV=production` unless `VIBE_LOCAL_OWNER=1`.
@@ -428,8 +428,8 @@ src/
   mcp/             Per-Brand MCP server. One file per tool in tools/<tool>.ts, registered in tools/index.ts.
   connectors/      RawSource[] connectors (brandbook-web, brandbook-pdf, figma, notion, canva, ...), registered in connectors/index.ts.
   ai/              Llm (Gemini) and Research (Tavily) interfaces, live clients, recorded-fixture replay.
-  app/             Next.js App Router: / (Brands), /onboarding, /brands/[brand] (Context, reviews, skills, sources,
-                   references, studio, clients), /api/mcp/[brand] (MCP), /api/onboard, /api/brands/[brand]/...
+  app/             Next.js App Router: / (Brands), /onboarding, /brands/[brand] (tabs: Context, Change reviews, Sources,
+                   Skills, Agents at /clients), /api/mcp/[brand] (MCP), /api/onboard, /api/brands/[brand]/...
   lib/             env, access-control, ClickHouse client, migrate, seed, demo-reset, snapshot, safe-fetch.
 creation-skills/   Client-side Creation skills (linkedin-post/SKILL.md).
 db/migrations/     Append-only ClickHouse SQL migrations.

@@ -16,7 +16,6 @@ interface ScreenSourcesProps {
 const COMING_SOON_TILES = [
   { id: "canva", name: "Canva", caption: "Brand Kit" },
   { id: "sharepoint", name: "SharePoint", caption: "Libraries" },
-  { id: "notion", name: "Notion", caption: "Brand Wiki" },
   { id: "gdrive", name: "Google Drive", caption: "Asset Folders" },
   { id: "email", name: "Email", caption: "Newsletters" },
   { id: "discord", name: "Discord", caption: "Community" },
@@ -51,6 +50,7 @@ export function ScreenSources({
     Object.values(config.researchChannels).some(Boolean) ||
     config.connectors.figma ||
     config.connectors.slack ||
+    config.connectors.notion ||
     config.connectors.brandbook;
 
   const summaryConfig: SourceSelectionConfig = {
@@ -165,6 +165,43 @@ export function ScreenSources({
                 )}
               </div>
 
+              {/* Notion */}
+              <div className="py-3.5">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <div className="text-[15px] font-medium tracking-[-0.01em] text-[#1D1D1F]">Notion</div>
+                    <div className="text-[12.5px] text-[#86868B]">Read brand wiki pages & campaign databases shared with the integration</div>
+                  </div>
+                  <IosSwitch
+                    checked={config.connectors.notion}
+                    accent="blue"
+                    label="Toggle Notion"
+                    onChange={(checked) =>
+                      onConfigChange((prev) => ({
+                        ...prev,
+                        connectors: { ...prev.connectors, notion: checked },
+                      }))
+                    }
+                  />
+                </div>
+                {config.connectors.notion && (
+                  <div className="animate-log-in mt-3">
+                    <input
+                      type="text"
+                      value={config.connectors.notionUrls}
+                      onChange={(e) =>
+                        onConfigChange((prev) => ({
+                          ...prev,
+                          connectors: { ...prev.connectors, notionUrls: e.target.value },
+                        }))
+                      }
+                      placeholder="Notion page or database URLs, space-separated (https://notion.so/…)"
+                      className="w-full rounded-[14px] border border-black/[0.08] bg-white/90 px-3.5 py-2 text-[13px] text-[#1D1D1F] placeholder:text-[#A1A1A6] focus:border-[#0071E3]/50 focus:outline-none"
+                    />
+                  </div>
+                )}
+              </div>
+
               {/* Slack */}
               <div className="py-3.5">
                 <div className="flex items-center justify-between gap-4">
@@ -255,7 +292,7 @@ export function ScreenSources({
             </div>
           </div>
 
-          {/* Unimplemented connector tiles (Canva, SharePoint, Notion, Google Drive, Email, Discord) */}
+          {/* Unimplemented connector tiles (Canva, SharePoint, Google Drive, Email, Discord) */}
           <div className="mt-5 border-t border-black/[0.06] pt-4">
             <div className="mb-2.5 flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B]">

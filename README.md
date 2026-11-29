@@ -456,6 +456,19 @@ npx tsx scripts/partner-tiktok.ts reonic cortea      # 9:16 storyboard, checked 
 
 Outputs are written to [`partner-report/`](partner-report): the onboarding summary per Brand, `linkedin/<brand>.md` with its Verdict (`.v1.md` is the first draft), and `tiktok/<brand>.json`. Generated content is kept outside the Brand homes.
 
+
+### A TikTok for every track partner
+
+Every sample Brand has a finished 9:16 TikTok, served by the app itself from [`public/tiktoks/`](public/tiktoks) as `/tiktoks/<brand>-tiktok.mp4`. There are fifteen: the twelve track partners (`telli`, `make`, `code-berlin`, `almedia`, `cortea`, `distil-labs`, `f13`, `reonic`, `tavily`, `aikido`, `clickhouse`, `gradium`) plus `arbio`, `deel` and `qontext`.
+
+The landing page shows them under "Your source of truth". Pick a Brand, press **Create a TikTok**, and the section walks through the three MCP calls a Client agent makes for this job, then plays that Brand's video:
+
+1. `get_brand_context` reads the approved Brand graph.
+2. `get_skill` loads the `social / create-tiktok` Skill.
+3. `brand_police` runs the output preflight.
+
+The steps on the landing page are a walkthrough of that flow and the videos are pre-rendered, so the page loads instantly and needs no model key. To run the same flow for real, connect a Client agent to the MCP server (see [Connecting Client agents](#connecting-client-agents-claude-code--claude-desktop)) or use `scripts/partner-tiktok.ts` above.
+
 ---
 
 

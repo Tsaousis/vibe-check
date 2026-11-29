@@ -11,6 +11,8 @@ data/
 coverage/
 .DS_Store
 npm-debug.log*
+
+# Canva OAuth tokens written by `npm run canva:auth`
 .canva-token.json
 
 # mock data generator caches

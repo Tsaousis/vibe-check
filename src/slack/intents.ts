@@ -80,7 +80,20 @@ const tags = (r: Rule) => r.sources.map(formatSourceTag).join(" ");
 const ruleText = (r: Rule) =>
   r.text.startsWith("|") ? r.text.replace(/^\|\s*|\s*\|\s*$/g, "").split(/\s*\|\s*/).filter(Boolean).join(" · ") : r.text;
 
-export async function answerQuestion(store: BrandStore, brand: BrandId, question: string): Promise<string> {
+/** Approved Brand graph atoms first (per-atom Confidence); Rules in the current Files when the Brand isn't approved yet. */
+async function approvedAtoms(service: BrandService, brand: BrandId, question: string, limit: number) {
+  const ctx = await service.brandContext(brand, question, { limit, client: "slack" });
+  return ctx.approved ? ctx.atoms : [];
+}
+
+const pct = (c: number) => `${Math.round(c * 100)}%`;
+
+export async function answerQuestion(service: BrandService, store: BrandStore, brand: BrandId, question: string): Promise<string> {
+  const atoms = await approvedAtoms(service, brand, question, 5);
+  if (atoms.length) {
+    const lines = atoms.map((a) => `• ${a.statement}${a.value ? ` (${a.value})` : ""} — \`${a.path}\` (${pct(a.confidence)} confidence) ${a.sources.map(formatSourceTag).join(" ")}`);
+    return ["From the approved Brand:", ...lines].join("\n");
+  }
   const found = await findRules(store, brand, question, 5);
   if (found.length === 0) {
     return "The Brand home doesn't say anything about that yet. If you know the answer, tell me as a rule (e.g. \"we never use neon\") and I'll propose it for Change review.";
@@ -89,7 +102,17 @@ export async function answerQuestion(store: BrandStore, brand: BrandId, question
   return [`From the Brand home:`, ...lines].join("\n");
 }
 
-export async function explainRule(store: BrandStore, brand: BrandId, question: string): Promise<string> {
+export async function explainRule(service: BrandService, store: BrandStore, brand: BrandId, question: string): Promise<string> {
+  const [atom] = await approvedAtoms(service, brand, question, 1);
+  if (atom) {
+    return [
+      `*${atom.kind === "rule" ? "Rule" : "Fact"}:* ${atom.statement}${atom.value ? ` (${atom.value})` : ""}`,
+      `*File:* \`${atom.path}\` (${atom.pillar} · ${atom.topic})`,
+      `*Sources (${atom.sources.length}):*`,
+      ...atom.sources.map((s) => `• ${s.kind}: ${s.detail}`),
+      `*Confidence:* ${pct(atom.confidence)}: how sure Vibe Check is that this is an intentional brand choice, not an accident. Stability: ${atom.stability}.`,
+    ].join("\n");
+  }
   const [best] = await findRules(store, brand, question, 1);
   if (!best) return "I couldn't find a Rule about that in the Brand home, so there's no Source or Confidence to explain.";
   const sources = best.rule.sources.map((s) => `• ${s.kind}: ${s.detail}`);

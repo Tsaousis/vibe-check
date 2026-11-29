@@ -14,6 +14,7 @@ import { importBrandbook } from "./import-brandbook";
 import { syncSlackSource } from "./sync-slack";
 import { createSlackClient, type SlackClient } from "@/connectors/slack";
 import { slackConfig } from "@/lib/env";
+import { retrieveBrandContext } from "./brand-context";
 import type { BrandService } from "./types";
 
 export type * from "./types";
@@ -22,6 +23,7 @@ export type { StudioFeedbackInput } from "./studio-feedback";
 export { createStudioFeedbackProposal } from "./studio-feedback";
 export { recordProposal } from "./record";
 export { getClientsDashboard, CLIENTS_EVENT_LIMIT } from "./clients-dashboard";
+export { APPROVAL_PATH, BRAND_CONTEXT_DEFAULT_LIMIT, BRAND_CONTEXT_MAX_LIMIT, brandContextSummary } from "./brand-context";
 export { seedClientsDemo, RetrievalLogNotEmptyError } from "./seed-clients-demo";
 
 export interface BrandServiceDeps {
@@ -133,6 +135,8 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
     scoutReferences: (brand, opts) => scoutReferences(deps, brand, opts),
 
     syncSlack: (brand, opts = {}) => syncSlackSource(deps, brand, opts),
+
+    brandContext: (brand, task, opts) => retrieveBrandContext(deps, brand, task, opts),
   };
 }
 

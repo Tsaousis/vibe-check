@@ -2,7 +2,9 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Llm } from "@/ai";
+import { APPROVAL_PATH } from "@/brand-service";
 import type { BrandStore } from "@/brand-store";
+import { GRAPH_PATH, type BrandGraph } from "@/intel/agents/onboarding";
 import { handleMessage, type SlackMessage } from "@/slack/flow";
 import { routeIntent } from "@/slack/intents";
 import { curatorLlm, testService, testStore, uniqueBrand } from "./helpers";
@@ -110,6 +112,28 @@ describe("Slack mention intents", () => {
   it("is honest about files it cannot check from Slack", async () => {
     const result = await handleMessage(testService(store), mention("check this", [{ name: "cut.mp4", mimetype: "video/mp4", url: "https://files.slack.com/x.mp4" }]), opts);
     expect(result).toMatchObject({ kind: "reply", text: expect.stringMatching(/not video\/mp4 files yet/) });
+  });
+
+  it("prefers the approved Brand graph, with per-atom Confidence and Sources", async () => {
+    const id = uniqueBrand("intent-ctx");
+    const graph: BrandGraph = {
+      version: 1,
+      brand: id,
+      brand_name: "Example",
+      generated_at: "2026-11-29T00:00:00.000Z",
+      atoms: [
+        { id: "a-faces", pillar: "expression", topic: "imagery", kind: "rule", statement: "Never show guests' faces.", entities: [], relationships: [], sources: ["slack:acme.slack.com/archives/C1/p1764000000000100"], confidence: 0.9, stability: "slow" },
+      ],
+    };
+    const written = await store.writeFile({ brand: id, path: GRAPH_PATH, content: JSON.stringify(graph), source: "test", author: "test" });
+    await store.writeFile({ brand: id, path: APPROVAL_PATH, content: JSON.stringify({ status: "approved", approved_at: "2026-11-29T01:00:00.000Z", approved_by: "costas", graph_version: written.version }), source: "test", author: "test" });
+    const service = testService(store);
+    const asked = await handleMessage(service, { ...mention("can we show guests faces?"), brand: id }, opts);
+    expect(asked).toMatchObject({ kind: "reply", text: expect.stringContaining("From the approved Brand:\n• Never show guests' faces.") });
+    expect(asked.kind === "reply" && asked.text).toContain("(90% confidence) [src: slack:acme.slack.com/archives/C1/p1764000000000100]");
+    const why = await handleMessage(service, { ...mention("why no guests faces?"), brand: id }, opts);
+    expect(why.kind === "reply" && why.text).toContain("*Confidence:* 90%");
+    expect(why.kind === "reply" && why.text).toContain("• slack: acme.slack.com/archives/C1/p1764000000000100");
   });
 
   it("a taste statement still becomes a Proposal for Change review", async () => {

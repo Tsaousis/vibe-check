@@ -72,8 +72,8 @@ export async function handleMessage(service: BrandService, msg: SlackMessage, op
   if (mentioned) {
     const intent = routeIntent(text, files);
     if (intent === "validate") return { kind: "reply", text: await validateContent(service, msg.brand, text, files, opts.download) };
-    if (opts.store && intent === "ask") return { kind: "reply", text: await answerQuestion(opts.store, msg.brand, text) };
-    if (opts.store && intent === "explain") return { kind: "reply", text: await explainRule(opts.store, msg.brand, text) };
+    if (opts.store && intent === "ask") return { kind: "reply", text: await answerQuestion(service, opts.store, msg.brand, text) };
+    if (opts.store && intent === "explain") return { kind: "reply", text: await explainRule(service, opts.store, msg.brand, text) };
   }
   if (!text || (!mentioned && tooShortForTaste(text))) return mentioned ? { kind: "reply", text: NOTHING_TO_ADD } : { kind: "ignore" };
 

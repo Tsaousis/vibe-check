@@ -26,8 +26,8 @@ import {
 
 const COMPILER_SOURCE = "onboarding:brand-compiler";
 const COMPILER_AUTHOR = "brand-compiler";
-const GRAPH_PATH = ".system/brand-graph.json";
-const PILLAR_LABELS: Record<BrandPillar, string> = {
+export const GRAPH_PATH = ".system/brand-graph.json";
+export const PILLAR_LABELS: Record<BrandPillar, string> = {
   dna: "DNA",
   strategy: "Strategy",
   identity: "Identity",
@@ -214,6 +214,12 @@ function pathFor(pillar: BrandPillar, topic: string, splitTopics: Set<string>): 
   return splitTopics.has(`${pillar}:${topic}`) ? `${pillar}/${slug(topic)}.md` : `${pillar}/README.md`;
 }
 
+/** The compiled File each atom is rendered into, keyed by atom id. */
+export function compiledPaths(atoms: BrandAtom[]): Map<string, string> {
+  const splits = topicSplits(atoms);
+  return new Map(atoms.map((atom) => [atom.id, pathFor(atom.pillar, atom.topic, splits)]));
+}
+
 export function resolveAtoms(
   atoms: BrandAtom[],
   resolution: Partial<AtomResolution> | undefined,
@@ -349,7 +355,7 @@ function stripVolatile(content: string) {
   return content.replace(/^updated:\s*.*$/m, "updated: <stable>");
 }
 
-function parseGraph(content: string | undefined): BrandGraph | null {
+export function parseGraph(content: string | undefined): BrandGraph | null {
   if (!content) return null;
   try {
     const parsed = JSON.parse(content) as BrandGraph;

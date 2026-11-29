@@ -1,0 +1,14 @@
+Halden typefaces (SYNTHETIC mock brand for Vibe Check)
+
+Display: Cormorant Garamond, weights 400, 600
+  Use: Headlines and the wordmark. SemiBold (600) for headlines, Regular (400) for pull quotes.
+  Licence: SIL Open Font License 1.1. Download: https://fonts.google.com/specimen/Cormorant+Garamond
+  Fallback: Georgia, serif
+
+Text: Karla, weights 400, 700
+  Use: Body copy, captions, buttons and labels. Bold (700) only for eyebrows and labels.
+  Licence: SIL Open Font License 1.1. Download: https://fonts.google.com/specimen/Karla
+  Fallback: Helvetica, Arial, sans-serif
+
+Never add a third typeface. The font files are not in this folder: install them from Google Fonts.
+Note: the Canva Brand Kit still lists Work Sans as the body font; that is out of date.

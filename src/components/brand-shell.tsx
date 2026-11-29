@@ -17,6 +17,7 @@ const NAV_TABS = [
   { label: "Context", suffix: "" },
   { label: "Change reviews", suffix: "/reviews" },
   { label: "Sources", suffix: "/sources" },
+  { label: "Skills", suffix: "/skills" },
   { label: "Clients", suffix: "/clients" },
   { label: "References", suffix: "/references" },
   { label: "Studio", suffix: "/studio" },

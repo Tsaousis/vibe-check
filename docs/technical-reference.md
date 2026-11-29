@@ -33,7 +33,8 @@ POST /api/mcp/<brand>
 | Tool | Input arguments | Returns | Purpose |
 | --- | --- | --- | --- |
 | `get_brand` | `max_rules?: number` (1–50, default 10) | Formatted summary: one-liner, colour tokens, typography, voice, top Rules with Sources, and available Skills | First call for any Client agent; compact essentials in one round-trip |
-| `get_skill` | `channel: "tiktok" \| "linkedin" \| "instagram"` | Contents of `skills/<brand>-<channel>/SKILL.md`, always suffixed with the `brand_police` requirement | Combines Brand Rules with the agent's generic Creation skill |
+| `list_skills` | *(none)* | Workflow, description, origin, path and Version for every Skill | Lets agents select and combine matching workflows |
+| `get_skill` | `workflow?: string`, `channel?: "tiktok" \| "linkedin" \| "instagram"` | The selected `SKILL.md`, always suffixed with the `brand_police` requirement | Loads a customer-authored, imported or generated workflow; `channel` remains a legacy shortcut |
 | `get_direction` | *(none)* | Contents of `direction/*.md` (`direction/now.md` first), suffixed with the `brand_police` requirement | Ensures content reflects what the Brand is pushing right now |
 | `get_references` | `goal: string`, `k?: number` (1–20, default 3) | Top `k` References ranked by `weight × fit` for `goal`, with `scope`, what to borrow, and what to avoid | Bounded external inspiration; Brand Rules always override References |
 | `ls` | `path?: string` | Newline-separated list of current File paths (filtered by optional prefix) | Qontext-style directory exploration of the Brand home |
@@ -154,9 +155,9 @@ Each Brand home is a Qontext-style tree of Markdown **Files** stored as immutabl
   references/
     <ref>.md                        # External References with weight (0–1), scope, borrow/avoid
   skills/
-    <brand>-tiktok/SKILL.md         # Agent Skill for TikTok (auto-regenerated on Rule changes)
-    <brand>-linkedin/SKILL.md       # Agent Skill for LinkedIn
-    <brand>-instagram/SKILL.md      # Agent Skill for Instagram
+    marketing/create-campaign/SKILL.md  # Customer-authored or imported workflow Skill
+    social/create-tiktok/SKILL.md       # Workflow path, independently versioned
+    <brand>-tiktok/SKILL.md             # Optional generated Brand Skill (legacy-compatible)
   taste-log/                        # Historical taste decisions
   assets/                           # Binary Assets on disk (logos, fonts, photos) + .meta/*.json sidecars
 ```
@@ -199,7 +200,9 @@ Supported `SourceKind` values:
 
 ### Agent Skills format
 
-Brand Skills under `skills/<brand>-<channel>/SKILL.md` follow the open Agent Skills convention (`name`, `description`, structured instructions). Whenever a **Proposal** is accepted via `brand-service.accept(...)`, affected Skills are regenerated (on `main` by the minimal Rule-section writer in `src/brand-service/skills.ts`; the Gemini Skill writer from PR #2 replaces it) so every connected Client agent immediately receives the updated Rules — always ending with the `brand_police` verification step.
+Skills follow the open Agent Skills convention (`name`, `description`, structured instructions) and are organized by workflow, such as `skills/marketing/create-campaign/SKILL.md`. The company authors a Skill in the library or imports a public GitHub SKILL.md; each save appends a File Version. Agents call `list_skills`, match descriptions to the task, and load one or more workflows with `get_skill`.
+
+Generated Brand Skills under the legacy `skills/<brand>-<channel>/SKILL.md` paths remain optional and resolve to workflows such as `social/create-tiktok`. Whenever a **Proposal** is accepted, affected generated Skills are regenerated so connected Client agents receive the approved Rules, always ending with the `brand_police` verification step.
 
 ---
 

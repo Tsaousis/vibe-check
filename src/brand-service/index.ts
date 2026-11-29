@@ -24,6 +24,7 @@ import { syncCanvaSource } from "./sync-canva";
 import { createSlackClient, type SlackClient } from "@/connectors/slack";
 import { slackConfig, slackSourceConfig } from "@/lib/env";
 import { retrieveBrandContext } from "./brand-context";
+import { getWorkflowSkill, listWorkflowSkills, saveWorkflowSkill } from "./workflow-skills";
 import type { BrandService } from "./types";
 
 export type * from "./types";
@@ -35,6 +36,8 @@ export { approvalState, ApprovalError, BRAND_GRAPH_PATH } from "./approve";
 export { getClientsDashboard, CLIENTS_EVENT_LIMIT } from "./clients-dashboard";
 export { APPROVAL_PATH, BRAND_CONTEXT_DEFAULT_LIMIT, BRAND_CONTEXT_MAX_LIMIT, brandContextSummary } from "./brand-context";
 export { seedClientsDemo, RetrievalLogNotEmptyError } from "./seed-clients-demo";
+export type { SaveWorkflowSkillInput, WorkflowSkill, WorkflowSkillOrigin } from "./workflow-skills";
+export { assertWorkflow, workflowSkillPath } from "./workflow-skills";
 
 export interface BrandServiceDeps {
   store: BrandStore;
@@ -172,6 +175,9 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
     syncFigma: (brand, target, options) => syncFigmaSource({ store, llm }, brand, target, options),
     syncCanva: (brand, options) => syncCanvaSource({ store, llm }, brand, options),
     sourceSyncStatus: (brand, kind) => connectedSourceSyncStatus(store, brand, kind),
+    listSkills: (brand) => listWorkflowSkills(store, brand),
+    saveSkill: (brand, input) => saveWorkflowSkill(store, brand, input),
+    getSkill: (brand, workflow) => getWorkflowSkill(store, brand, workflow),
 
     approve: (brand, opts) => approveBrand({ store, skillWriter }, brand, opts),
 

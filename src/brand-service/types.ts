@@ -180,6 +180,15 @@ export interface BrandService {
     brand: BrandId,
     kind: "notion" | "figma" | "canva",
   ): Promise<SourceSyncStatus>;
+  /** Lists customer-authored, imported, and generated Skills by workflow. */
+  listSkills(brand: BrandId): Promise<import("./workflow-skills").WorkflowSkill[]>;
+  /** Appends a new Version of a customer-authored or GitHub-imported workflow Skill. */
+  saveSkill(
+    brand: BrandId,
+    input: import("./workflow-skills").SaveWorkflowSkillInput,
+  ): Promise<{ skill: import("./workflow-skills").WorkflowSkill; version: FileVersion }>;
+  /** Resolves a workflow Skill, including legacy generated channel Skills. */
+  getSkill(brand: BrandId, workflow: string): Promise<import("@/domain").BrandFile | null>;
   /** Approves the Brand graph (blocked while Conflicts are open) and regenerates every Skill. */
   approve(brand: BrandId, opts?: { approvedBy?: string }): Promise<ApproveResult>;
   /** Task-relevant Rules and facts from the approved Brand graph only; logged to the Retrieval log. */

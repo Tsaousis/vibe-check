@@ -58,6 +58,7 @@ describe("MCP brand tools (Arbio fixture)", () => {
         "grep",
         "search",
         "get_brand",
+        "list_skills",
         "get_skill",
         "get_direction",
         "get_references",
@@ -97,6 +98,17 @@ describe("MCP brand tools (Arbio fixture)", () => {
     expect(out).toContain("9:16");
     const bad = await client.callTool({ name: "get_skill", arguments: { channel: "myspace" } });
     expect(bad.isError).toBe(true);
+  });
+
+  it("lists workflow Skills and loads one by workflow", async () => {
+    const { res, out } = await call("list_skills");
+    expect(res.isError).toBeFalsy();
+    expect(out).toContain("social/create-tiktok");
+    expect(out).toContain("[generated;");
+
+    const loaded = await call("get_skill", { workflow: "social/create-tiktok" });
+    expect(loaded.res.isError).toBeFalsy();
+    expect(loaded.out).toContain("name: arbio-tiktok");
   });
 
   it("get_direction returns what the Brand is pushing now", async () => {

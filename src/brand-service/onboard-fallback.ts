@@ -1,4 +1,5 @@
 import { getBrandStore, type BrandStore } from "@/brand-store";
+import { getLlm } from "@/ai";
 import { assertBrandId } from "@/brand-store/paths";
 import type { BrandId, FilePath, FileVersion } from "@/domain";
 import { formatSourceTag } from "@/domain";
@@ -708,7 +709,7 @@ export async function* onboardFallback(
   if (connectors.includes("notion") && options.targets?.notion) {
     yield { type: "log", message: `Reading Notion pages…`, source: "notion" };
     try {
-      for await (const ev of onboardNotion({ store }, brand, options.targets.notion)) {
+      for await (const ev of onboardNotion({ store, llm: getLlm() }, brand, options.targets.notion)) {
         if (signal?.aborted) return;
         if (ev.type === "file") protectedPaths.add(ev.path);
         if (ev.type !== "done") yield ev;

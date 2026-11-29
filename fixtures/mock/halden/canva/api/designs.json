@@ -1,0 +1,84 @@
+{
+  "items": [
+    {
+      "id": "DAGhLt01Room",
+      "title": "The Long Table / IG post / Room for one more",
+      "owner": {
+        "user_id": "oUA1sofieLnd",
+        "team_id": "OBAGx7Hh4lQ"
+      },
+      "thumbnail": {
+        "width": 376,
+        "height": 470,
+        "url": "https://document-export.canva.com/DAGhLt01Room/thumbnail/0001.png"
+      },
+      "urls": {
+        "edit_url": "https://www.canva.com/api/design/DAGhLt01Room/edit",
+        "view_url": "https://www.canva.com/api/design/DAGhLt01Room/view"
+      },
+      "created_at": 1794304920,
+      "updated_at": 1795537200,
+      "page_count": 1
+    },
+    {
+      "id": "DAGhLt02Help",
+      "title": "The Long Table / IG story / Plates for the second helping",
+      "owner": {
+        "user_id": "oUA1sofieLnd",
+        "team_id": "OBAGx7Hh4lQ"
+      },
+      "thumbnail": {
+        "width": 376,
+        "height": 668,
+        "url": "https://document-export.canva.com/DAGhLt02Help/thumbnail/0001.png"
+      },
+      "urls": {
+        "edit_url": "https://www.canva.com/api/design/DAGhLt02Help/edit",
+        "view_url": "https://www.canva.com/api/design/DAGhLt02Help/view"
+      },
+      "created_at": 1794388500,
+      "updated_at": 1795596060,
+      "page_count": 3
+    },
+    {
+      "id": "DAGhNl12Dec",
+      "title": "Letters from the studio / December header",
+      "owner": {
+        "user_id": "oUA1idaHlbrg",
+        "team_id": "OBAGx7Hh4lQ"
+      },
+      "thumbnail": {
+        "width": 376,
+        "height": 125,
+        "url": "https://document-export.canva.com/DAGhNl12Dec/thumbnail/0001.png"
+      },
+      "urls": {
+        "edit_url": "https://www.canva.com/api/design/DAGhNl12Dec/edit",
+        "view_url": "https://www.canva.com/api/design/DAGhNl12Dec/view"
+      },
+      "created_at": 1795185000,
+      "updated_at": 1795691100,
+      "page_count": 1
+    },
+    {
+      "id": "DAGhPinSoBwl",
+      "title": "Pinterest / Sø bowl, Sunday porridge",
+      "owner": {
+        "user_id": "oUA1sofieLnd",
+        "team_id": "OBAGx7Hh4lQ"
+      },
+      "thumbnail": {
+        "width": 376,
+        "height": 564,
+        "url": "https://document-export.canva.com/DAGhPinSoBwl/thumbnail/0001.png"
+      },
+      "urls": {
+        "edit_url": "https://www.canva.com/api/design/DAGhPinSoBwl/edit",
+        "view_url": "https://www.canva.com/api/design/DAGhPinSoBwl/view"
+      },
+      "created_at": 1790942400,
+      "updated_at": 1795007520,
+      "page_count": 1
+    }
+  ]
+}

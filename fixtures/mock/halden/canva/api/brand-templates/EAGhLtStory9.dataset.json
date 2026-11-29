@@ -1,0 +1,13 @@
+{
+  "dataset": {
+    "headline": {
+      "type": "text"
+    },
+    "maker": {
+      "type": "text"
+    },
+    "photo": {
+      "type": "image"
+    }
+  }
+}

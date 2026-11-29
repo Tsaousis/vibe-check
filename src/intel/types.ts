@@ -10,6 +10,7 @@ export type SourceKind =
   | "tiktok"
   | "brandbook"
   | "slack"
+  | "notion"
   | "ref"
   | "human"
   | "studio";

@@ -5,6 +5,7 @@
  * (with --replay and no URLs, the recording's own targets are read, e.g. `npm run notion -- halden --replay halden`).
  */
 import "../src/lib/load-env";
+import { getLlm } from "../src/ai";
 import { createBrandStore } from "../src/brand-store";
 import { importNotionWorkspace } from "../src/brand-service/notion";
 import { fetchNotionWorkspace, type NotionOptions } from "../src/connectors/notion";
@@ -39,7 +40,7 @@ if (recorder) opts.fetch = recorder.fetch;
 const store = createBrandStore();
 try {
   const ws = await fetchNotionWorkspace(targets, opts, (m) => console.log(m));
-  for await (const ev of importNotionWorkspace({ store }, brand, ws)) {
+  for await (const ev of importNotionWorkspace({ store, llm: getLlm() }, brand, ws)) {
     if (ev.type === "file") console.log(`wrote ${ev.path} v${ev.version}`);
     else if (ev.type === "log" || ev.type === "error") console.log(ev.message);
   }

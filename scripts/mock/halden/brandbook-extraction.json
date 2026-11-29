@@ -1,0 +1,260 @@
+{
+  "name": "Halden",
+  "summary": "Halden is a small ceramics and homeware studio in Copenhagen NV. Eight potters throw, glaze and fire stoneware tableware by hand: bowls, plates, cups and jugs meant for everyday use. The brand is calm, plain and warm, and it lets the clay and the table do the talking.",
+  "oneLine": {
+    "text": "Made slowly. Used daily.",
+    "page": "Halden-Brand-Guidelines.pdf#p1"
+  },
+  "colors": [
+    {
+      "name": "Kiln Black",
+      "hex": "#2B2724",
+      "role": "Primary: logo, text and headlines",
+      "page": "Halden-Brand-Guidelines.pdf#p5"
+    },
+    {
+      "name": "Raw Clay",
+      "hex": "#E8DDD0",
+      "role": "Primary background for product and social",
+      "page": "Halden-Brand-Guidelines.pdf#p5"
+    },
+    {
+      "name": "Glaze White",
+      "hex": "#F6F3EE",
+      "role": "Paper, packaging and page backgrounds",
+      "page": "Halden-Brand-Guidelines.pdf#p5"
+    },
+    {
+      "name": "Fjord",
+      "hex": "#3F6B70",
+      "role": "Secondary: the Sø glaze, links and campaign panels",
+      "page": "Halden-Brand-Guidelines.pdf#p5"
+    },
+    {
+      "name": "Ember",
+      "hex": "#C2673E",
+      "role": "Accent: at most one element per layout (price, call to action)",
+      "page": "Halden-Brand-Guidelines.pdf#p5"
+    },
+    {
+      "name": "Ash",
+      "hex": "#9C958C",
+      "role": "Neutral: captions, dividers and secondary text",
+      "page": "Halden-Brand-Guidelines.pdf#p5"
+    }
+  ],
+  "typefaces": [
+    {
+      "name": "Cormorant Garamond",
+      "use": "Headlines and the wordmark. SemiBold (600) for headlines, Regular (400) for pull quotes.",
+      "page": "Halden-Brand-Guidelines.pdf#p6"
+    },
+    {
+      "name": "Karla",
+      "use": "Body copy, captions, buttons and labels. Bold (700) only for eyebrows and labels.",
+      "page": "Halden-Brand-Guidelines.pdf#p6"
+    }
+  ],
+  "rules": [
+    {
+      "file": "voice/values.md",
+      "text": "We make stoneware for tables that get used every day, not for shelves.",
+      "page": "Halden-Brand-Guidelines.pdf#p2"
+    },
+    {
+      "file": "voice/values.md",
+      "text": "Use over display: A bowl is finished when someone eats from it. We design for the dishwasher, not the shelf.",
+      "page": "Halden-Brand-Guidelines.pdf#p2"
+    },
+    {
+      "file": "voice/values.md",
+      "text": "The hand shows: Every piece is thrown by hand. Small differences in glaze and edge are the point, not a flaw.",
+      "page": "Halden-Brand-Guidelines.pdf#p2"
+    },
+    {
+      "file": "voice/values.md",
+      "text": "Slow on purpose: Two firings, three weeks from clay to table. We would rather make fewer pieces well.",
+      "page": "Halden-Brand-Guidelines.pdf#p2"
+    },
+    {
+      "file": "voice/values.md",
+      "text": "Keep it local: Clay from Bornholm, kilns in Copenhagen NV, packaging without plastic.",
+      "page": "Halden-Brand-Guidelines.pdf#p2"
+    },
+    {
+      "file": "identity/logo.md",
+      "text": "Keep clear space equal to the height of the disc (x) on every side.",
+      "page": "Halden-Brand-Guidelines.pdf#p3"
+    },
+    {
+      "file": "identity/logo.md",
+      "text": "Minimum size: primary 24 px tall on screen and 10 mm in print; the mark alone 16 px.",
+      "page": "Halden-Brand-Guidelines.pdf#p3"
+    },
+    {
+      "file": "identity/logo.md",
+      "text": "Use Kiln Black on light backgrounds and Glaze White on Fjord, Kiln Black or photos.",
+      "page": "Halden-Brand-Guidelines.pdf#p4"
+    },
+    {
+      "file": "identity/logo.md",
+      "text": "Keep clear space equal to the height of the disc in the mark on every side.",
+      "page": "Halden-Brand-Guidelines.pdf#p4"
+    },
+    {
+      "file": "identity/logo.md",
+      "text": "Never set the logo smaller than 24 px tall (16 px for the mark alone).",
+      "page": "Halden-Brand-Guidelines.pdf#p4"
+    },
+    {
+      "file": "identity/logo.md",
+      "text": "Never recolour the logo in Ember, Ash or any colour outside the palette.",
+      "page": "Halden-Brand-Guidelines.pdf#p4"
+    },
+    {
+      "file": "identity/logo.md",
+      "text": "Never stretch, rotate, outline or add shadows to the logo.",
+      "page": "Halden-Brand-Guidelines.pdf#p4"
+    },
+    {
+      "file": "identity/logo.md",
+      "text": "Never retype the wordmark in another font; always use the supplied files.",
+      "page": "Halden-Brand-Guidelines.pdf#p4"
+    },
+    {
+      "file": "identity/logo.md",
+      "text": "Never place the logo on a busy part of a photo.",
+      "page": "Halden-Brand-Guidelines.pdf#p4"
+    },
+    {
+      "file": "identity/colors.md",
+      "text": "Let Raw Clay and Glaze White carry most of every layout; Kiln Black is for type and the logo.",
+      "page": "Halden-Brand-Guidelines.pdf#p5"
+    },
+    {
+      "file": "identity/colors.md",
+      "text": "Use Ember #C2673E as the only accent, for at most one element per layout, such as a price or a button.",
+      "page": "Halden-Brand-Guidelines.pdf#p5"
+    },
+    {
+      "file": "identity/colors.md",
+      "text": "Never use gradients, tints below 100% or colours outside this palette.",
+      "page": "Halden-Brand-Guidelines.pdf#p5"
+    },
+    {
+      "file": "identity/colors.md",
+      "text": "Set text in Kiln Black on light colours and Glaze White on Fjord or Kiln Black.",
+      "page": "Halden-Brand-Guidelines.pdf#p5"
+    },
+    {
+      "file": "identity/typography.md",
+      "text": "Use only Cormorant Garamond and Karla. Never add a third typeface.",
+      "page": "Halden-Brand-Guidelines.pdf#p6"
+    },
+    {
+      "file": "identity/typography.md",
+      "text": "Set headlines in Cormorant Garamond SemiBold, sentence case, never all caps.",
+      "page": "Halden-Brand-Guidelines.pdf#p6"
+    },
+    {
+      "file": "identity/typography.md",
+      "text": "Set body copy in Karla Regular, 16 px minimum on screen and 9 pt in print.",
+      "page": "Halden-Brand-Guidelines.pdf#p6"
+    },
+    {
+      "file": "identity/typography.md",
+      "text": "Only eyebrows and labels are in capitals: Karla Bold 12 px with 1.2 px letter spacing.",
+      "page": "Halden-Brand-Guidelines.pdf#p6"
+    },
+    {
+      "file": "identity/typography.md",
+      "text": "Never set body copy in Cormorant Garamond and never italicise Karla.",
+      "page": "Halden-Brand-Guidelines.pdf#p6"
+    },
+    {
+      "file": "identity/typography.md",
+      "text": "Left-align text. Centre only the wordmark and single campaign lines.",
+      "page": "Halden-Brand-Guidelines.pdf#p6"
+    },
+    {
+      "file": "voice/tone.md",
+      "text": "Write in British English (colour, grey, centre).",
+      "page": "Halden-Brand-Guidelines.pdf#p7"
+    },
+    {
+      "file": "voice/tone.md",
+      "text": "Use sentence case for every headline, button and subject line.",
+      "page": "Halden-Brand-Guidelines.pdf#p7"
+    },
+    {
+      "file": "voice/tone.md",
+      "text": "Never use exclamation marks.",
+      "page": "Halden-Brand-Guidelines.pdf#p7"
+    },
+    {
+      "file": "voice/tone.md",
+      "text": "Never use the words hygge, artisanal, curated, elevate, luxury or must-have.",
+      "page": "Halden-Brand-Guidelines.pdf#p7"
+    },
+    {
+      "file": "voice/tone.md",
+      "text": "Use Danish words only for product names (Sø, Eng, Mørk) and always keep the diacritics.",
+      "page": "Halden-Brand-Guidelines.pdf#p7"
+    },
+    {
+      "file": "voice/tone.md",
+      "text": "Write numbers as numerals: 3 weeks, 2 firings, 450 ml.",
+      "page": "Halden-Brand-Guidelines.pdf#p7"
+    },
+    {
+      "file": "voice/tone.md",
+      "text": "Name the potter when we know who made the piece.",
+      "page": "Halden-Brand-Guidelines.pdf#p7"
+    },
+    {
+      "file": "voice/tone.md",
+      "text": "Avoid these words: hygge, artisanal, curated, elevate, luxury, must-have, flawless, perfect.",
+      "page": "Halden-Brand-Guidelines.pdf#p7"
+    },
+    {
+      "file": "identity/imagery.md",
+      "text": "Shoot in natural daylight from the north window; no flash and no ring lights.",
+      "page": "Halden-Brand-Guidelines.pdf#p8"
+    },
+    {
+      "file": "identity/imagery.md",
+      "text": "Show pieces in use: food, coffee, flowers and tables that have been eaten at.",
+      "page": "Halden-Brand-Guidelines.pdf#p8"
+    },
+    {
+      "file": "identity/imagery.md",
+      "text": "Keep the clay texture and glaze drips visible; never retouch away the maker's marks.",
+      "page": "Halden-Brand-Guidelines.pdf#p8"
+    },
+    {
+      "file": "identity/imagery.md",
+      "text": "Grade muted and warm; never saturated, never filtered.",
+      "page": "Halden-Brand-Guidelines.pdf#p8"
+    },
+    {
+      "file": "identity/imagery.md",
+      "text": "Use Raw Clay or Glaze White for product shots, never pure white (#FFFFFF) seamless.",
+      "page": "Halden-Brand-Guidelines.pdf#p8"
+    },
+    {
+      "file": "identity/imagery.md",
+      "text": "Props are linen, wood and stone only: no plastic and no other brands' logos.",
+      "page": "Halden-Brand-Guidelines.pdf#p8"
+    },
+    {
+      "file": "identity/imagery.md",
+      "text": "Show people through their hands and their work, not their faces.",
+      "page": "Halden-Brand-Guidelines.pdf#p8"
+    },
+    {
+      "file": "identity/imagery.md",
+      "text": "Crop 4:5 for Instagram feed, 9:16 for Stories, 2:3 for Pinterest.",
+      "page": "Halden-Brand-Guidelines.pdf#p8"
+    }
+  ]
+}

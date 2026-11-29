@@ -1,5 +1,5 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { parseRules } from "@/domain";
+import type { Llm } from "@/ai";
 import { getConnector } from "@/connectors";
 import {
   NOTION_VERSION,
@@ -11,12 +11,11 @@ import {
   type NotionFetch,
 } from "@/connectors/notion";
 import { loadNotionRecording, notionRequestKey, replayNotionFetch, type NotionRecording } from "@/connectors/notion-recording";
-import { importNotionWorkspace, mergeNotionSection, onboardNotion, routeFor } from "@/brand-service/notion";
+import { importNotionWorkspace, onboardNotion } from "@/brand-service/notion";
 import type { OnboardEvent } from "@/brand-service";
 import { testService, testStore, uniqueBrand } from "./helpers";
 
 const store = testStore();
-const service = testService(store);
 afterAll(() => store.close());
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -27,6 +26,61 @@ const rec: NotionRecording = await loadNotionRecording("halden");
 const [VOICE_URL, DODONT_URL, CAMPAIGNS_URL] = rec.targets;
 const VOICE_ID = "4a1d0001-c0de-4e57-a1de-000000000001";
 const COLOUR_ID = "4a1d0005-c0de-4e57-a1de-000000000005";
+const COLOUR_URL = `https://www.notion.so/halden/Colour-clay-${COLOUR_ID.replace(/-/g, "")}`;
+
+function sourceKey(url: string) {
+  const parsed = new URL(url);
+  return `notion:${parsed.hostname.replace(/^www\./, "")}${parsed.pathname.replace(/\/+$/, "")}`;
+}
+
+function notionCompilerLlm(): Llm {
+  return {
+    async generate(request) {
+      if (request.task === "onboarding.atoms") {
+        return JSON.stringify({
+          brand_name: "Halden",
+          atoms: [
+            {
+              pillar: "expression",
+              topic: "voice",
+              kind: "rule",
+              statement: "Use calm, tactile language.",
+              entities: [],
+              relationships: [],
+              sources: [sourceKey(VOICE_URL)],
+              confidence: 1,
+              stability: "medium",
+            },
+            {
+              pillar: "identity",
+              topic: "colours",
+              kind: "rule",
+              statement: "Kiln White is the background colour.",
+              value: "#F2EEE6",
+              entities: ["Kiln White"],
+              relationships: [],
+              sources: [sourceKey(COLOUR_URL)],
+              confidence: 1,
+              stability: "medium",
+            },
+          ],
+        });
+      }
+      if (request.task === "onboarding.verify") {
+        const prompt = (Array.isArray(request.prompt) ? request.prompt : [{ text: request.prompt }])
+          .map((part) => part.text ?? "")
+          .join("\n");
+        const ids = [...prompt.matchAll(/"id":\s*"([^"]+)"/g)].map((match) => match[1]);
+        return JSON.stringify({ verdicts: ids.map((atom_id) => ({ atom_id, supported: true, reason: "Explicitly stated." })) });
+      }
+      if (request.task === "onboarding.resolve") return JSON.stringify({ groups: [] });
+      throw new Error(`Unexpected task ${request.task}`);
+    },
+  };
+}
+
+const compilerLlm = notionCompilerLlm();
+const service = testService(store, compilerLlm);
 
 async function collect(events: AsyncIterable<OnboardEvent>): Promise<OnboardEvent[]> {
   const out: OnboardEvent[] = [];
@@ -148,60 +202,40 @@ describe("Notion connector", () => {
 });
 
 describe("Notion import", () => {
-  it("routes headings and page titles to Files", () => {
-    expect(routeFor("Brand voice")).toBe("voice/tone.md");
-    expect(routeFor("Do and don't")).toBe("voice/tone.md");
-    expect(routeFor("What we value")).toBe("voice/values.md");
-    expect(routeFor("Palette")).toBe("identity/colors.md");
-    expect(routeFor("Campaigns")).toBe("direction/campaigns.md");
-    expect(routeFor("Misc", undefined)).toBeNull();
-  });
-
-  it("writes sourced Rules as new Versions and is a no-op on re-import", async () => {
+  it("compiles Notion pages into sourced five-pillar Files", async () => {
     const brand = uniqueBrand("notion");
     const ws = await fetchNotionWorkspace(rec.targets, { token: "t", fetch: replayNotionFetch(rec) });
-    const events = await collect(importNotionWorkspace({ store }, brand, ws, "2026-11-29"));
-    const written = events.filter((e) => e.type === "file").map((e) => (e as { path: string }).path).sort();
-    expect(written).toEqual(["direction/campaigns.md", "identity/colors.md", "identity/imagery.md", "identity/typography.md", "voice/tone.md", "voice/values.md"]);
+    const events = await collect(importNotionWorkspace({ store, llm: compilerLlm }, brand, ws, new Date("2026-11-29T12:00:00Z")));
+    const paths = events.filter((event) => event.type === "file").map((event) => (event as { path: string }).path);
+    expect(paths).toContain("expression/README.md");
+    expect(paths).toContain("expression/voice.md");
+    expect(paths).toContain("identity/README.md");
+    expect(paths).toContain("identity/colors.md");
+    expect(paths).toContain(".system/brand-graph.json");
+    expect(await store.readFile(brand, "voice/tone.md")).toBeNull();
 
-    const tone = (await store.readFile(brand, "voice/tone.md"))!;
-    expect(tone.source).toBe("notion");
-    const rules = parseRules(tone.content);
-    expect(rules.length).toBeGreaterThan(8);
-    for (const r of rules) expect(r.sources).toEqual([{ kind: "notion", detail: expect.stringMatching(/^https:\/\/www\.notion\.so\/halden\//) }]);
-    expect(rules[0].sources[0].detail).toBe(VOICE_URL);
-    expect(tone.content).toContain('Don\'t: Use discount language like "sale"');
-    expect(tone.content).toContain("- Never use exclamation marks.");
-    expect(tone.content).toContain('- Say "pieces", not "products".');
-    const colors = (await store.readFile(brand, "identity/colors.md"))!.content;
-    expect(colors).toContain(`- Kiln White: Hex #F2EEE6; Use Backgrounds. [src: notion:https://www.notion.so/halden/Colour-clay-${COLOUR_ID.replace(/-/g, "")}]`);
-    expect((await store.readFile(brand, "direction/campaigns.md"))!.content).toContain("Launch: 2026-12-05; Key message: Open studio weekend: watch the last firing of the year. [src: notion:");
+    const expression = (await store.readFile(brand, "expression/voice.md"))!;
+    expect(expression.source).toBe("onboarding:brand-compiler");
+    expect(expression.content).toContain("Use calm, tactile language.");
+    expect(expression.content).toContain(`[src: ${sourceKey(VOICE_URL)}]`);
 
-    const again = await collect(importNotionWorkspace({ store }, brand, ws, "2026-11-30"));
-    expect(again.filter((e) => e.type === "file")).toEqual([]);
-    expect((await store.fileHistory(brand, "voice/tone.md")).length).toBe(1);
-  });
+    const identity = (await store.readFile(brand, "identity/colors.md"))!.content;
+    expect(identity).toContain("Kiln White is the background colour. `#F2EEE6`");
+    expect(identity).toContain(`[src: ${sourceKey(COLOUR_URL)}]`);
 
-  it("merges into an existing File without touching the team's own Rules", async () => {
-    const brand = uniqueBrand("notion");
-    await store.writeFile({ brand, path: "voice/tone.md", content: "---\nupdated: 2026-01-01\n---\n\n# Tone\n\n- Keep it warm. [src: human]\n", source: "human", author: "test" });
-    const ws = await fetchNotionWorkspace([DODONT_URL], { token: "t", fetch: replayNotionFetch(rec) });
-    await collect(importNotionWorkspace({ store }, brand, ws, "2026-11-29"));
-    const tone = (await store.readFile(brand, "voice/tone.md"))!;
-    expect(tone.version).toBe(2);
-    expect(tone.content).toContain("- Keep it warm. [src: human]");
-    expect(tone.content).toContain("updated: 2026-11-29");
-    expect(tone.content.match(/<!-- notion:start -->/g)).toHaveLength(1);
-    const section = "<!-- notion:start -->\nnew\n<!-- notion:end -->";
-    const next = mergeNotionSection(tone.content, "voice/tone.md", section, "2026-12-01");
-    expect(next).toContain("- Keep it warm. [src: human]");
-    expect(next).toContain(section);
-    expect(next.match(/<!-- notion:start -->/g)).toHaveLength(1);
-    expect(mergeNotionSection(next, "voice/tone.md", section, "2026-12-02")).toBe(next);
+    const graph = JSON.parse((await store.readFile(brand, ".system/brand-graph.json"))!.content);
+    expect(graph.atoms).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ pillar: "expression", sources: [sourceKey(VOICE_URL)] }),
+        expect.objectContaining({ pillar: "identity", value: "#F2EEE6", sources: [sourceKey(COLOUR_URL)] }),
+      ]),
+    );
   });
 
   it("onboardNotion reports an error instead of throwing when nothing is readable", async () => {
-    const events = await collect(onboardNotion({ store, fetch: replayNotionFetch(rec) }, uniqueBrand("notion"), "not a url", { token: "t" }));
+    const events = await collect(
+      onboardNotion({ store, llm: compilerLlm, fetch: replayNotionFetch(rec) }, uniqueBrand("notion"), "not a url", { token: "t" }),
+    );
     expect(events.at(-1)).toMatchObject({ type: "error", source: "notion" });
   });
 
@@ -213,7 +247,7 @@ describe("Notion import", () => {
       throw new Error("network disabled in recorded mode");
     });
     const events = await collect(service.onboard(brand, "https://halden.example", { connectors: ["notion"], targets: { notion: rec.targets.join(" ") } }));
-    expect(events.filter((e) => e.type === "file").map((e) => (e as { path: string }).path)).toContain("voice/tone.md");
-    expect((await store.listFiles(brand, { prefix: "voice/" })).length).toBe(2);
+    expect(events.filter((e) => e.type === "file").map((e) => (e as { path: string }).path)).toContain("expression/README.md");
+    expect((await store.listFiles(brand, { prefix: "expression/" })).length).toBe(2);
   });
 });

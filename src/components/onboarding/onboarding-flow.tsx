@@ -51,7 +51,7 @@ const DEFAULT_CONFIG: SourceSelectionConfig = {
     figma: false,
     figmaUrl: "",
     slack: false,
-    slackChannel: "#brand",
+    slackChannel: "",
     brandbook: false,
     notion: false,
     notionUrls: "",
@@ -416,7 +416,9 @@ export function OnboardingFlow() {
           />
         )}
 
-        {step === "1d" && <ScreenMeetBrand state={runState} onStartOver={handleStartOver} />}
+        {step === "1d" && (
+          <ScreenMeetBrand state={runState} onStartOver={handleStartOver} onResolveConflicts={() => setStep("1c")} />
+        )}
       </main>
     </div>
   );

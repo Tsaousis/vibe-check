@@ -2,6 +2,7 @@ import type { McpTool } from "../types";
 import { brandPoliceTool } from "./brand-police";
 import { catTool } from "./cat";
 import { getBrandTool } from "./get-brand";
+import { getBrandContextTool } from "./get-brand-context";
 import { getDirectionTool } from "./get-direction";
 import { getReferencesTool } from "./get-references";
 import { getSkillTool } from "./get-skill";
@@ -14,6 +15,7 @@ import { searchTool } from "./search";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const tools: McpTool<any>[] = [
   getBrandTool,
+  getBrandContextTool,
   getSkillTool,
   getDirectionTool,
   getReferencesTool,

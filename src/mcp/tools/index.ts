@@ -6,6 +6,7 @@ import { getBrandContextTool } from "./get-brand-context";
 import { getDirectionTool } from "./get-direction";
 import { getReferencesTool } from "./get-references";
 import { getSkillTool } from "./get-skill";
+import { listSkillsTool } from "./list-skills";
 import { grepTool } from "./grep";
 import { lsTool } from "./ls";
 import { proposeChangeTool } from "./propose-change";
@@ -16,6 +17,7 @@ import { searchTool } from "./search";
 export const tools: McpTool<any>[] = [
   getBrandTool,
   getBrandContextTool,
+  listSkillsTool,
   getSkillTool,
   getDirectionTool,
   getReferencesTool,

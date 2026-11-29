@@ -58,6 +58,7 @@ Vibe Check is a **single Next.js (App Router) TypeScript application** with a co
   - **Assets**: stored on local disk at `ASSETS_DIR/<brand>/<path>` with sidecar metadata (original URL, fetch date, SHA-256) in `.meta/<path>.json`.
 - **`src/brand-service`**: Second seam called by the UI, Slack bot, MCP tools, and CLI scripts. Accepting a **Proposal** writes new File Versions and regenerates affected **Skills** in one step.
 - **Client agents create; Vibe Check never renders content itself**: Client agents bring their own **Creation skills** (e.g. Remotion for TikTok MP4s, `creation-skills/linkedin-post` for LinkedIn) and read this Brand's **Skills**, **Rules**, and **References** over MCP before calling `brand_police`.
+- **Workflow Skill library**: companies author SKILL.md files or import them from GitHub under paths such as `skills/marketing/create-campaign/SKILL.md`. Vibe Check stores every immutable Version, exposes descriptions through `list_skills`, and serves the selected workflow through `get_skill`. Generated Brand Skills are optional and coexist with customer-owned Skills.
 
 ---
 

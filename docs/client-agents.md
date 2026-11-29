@@ -12,7 +12,8 @@ A Client agent reads a Brand from its MCP endpoint and makes the content itself 
 | --- | --- | --- |
 | `get_brand` | `max_rules?` | One-liner, colour tokens, typography, voice, top Rules with Sources, list of Skills. Call first. |
 | `get_brand_context` | `task`, `limit?` (default 8, max 20), `pillars?` | Only when `.system/approval.json` approves the current `.system/brand-graph.json`: the task-relevant grounded atoms (Rules first), each with Sources, Confidence, pillar/topic and File path. Otherwise empty with the reason. |
-| `get_skill` | `channel`: `tiktok` \| `linkedin` \| `instagram` | This Brand's `skills/<brand>-<channel>/SKILL.md`, ending with the brand_police instruction. |
+| `list_skills` | none | Every available workflow with its description, origin, path and Version. |
+| `get_skill` | `workflow?`, legacy `channel?` | A customer-authored, imported or generated workflow Skill, ending with the brand_police instruction. |
 | `get_direction` | none | `direction/*.md` (what the Brand pushes now). |
 | `get_references` | `goal`, `k?` (default 3) | References ranked by weight x fit for the goal, with borrow/avoid. Simple ranking; proportional weighting comes with the References ticket. |
 | `ls` / `cat` | `path?` / `path`, `version?` | List Files / read one File (or an older Version). |

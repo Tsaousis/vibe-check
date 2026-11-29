@@ -8,6 +8,7 @@ import { createAgentSkillWriter } from "./agent-skills";
 import { onboardWebsite } from "./onboard";
 import { answerConflict } from "./answer-conflict";
 import { approveBrand } from "./approve";
+import { syncAcceptedProposal } from "./graph-sync";
 import { police } from "./police";
 import { scoutReferences } from "./scout-references";
 import { createStudioFeedbackProposal } from "./studio-feedback";
@@ -104,6 +105,7 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
           }),
         );
       }
+      written.push(...(await syncAcceptedProposal(store, brand, proposal, replaces, { author: opts.decidedBy ?? "human" })));
       const skillVersions = await skillWriter.regenerate(brand, proposal.affectedSkills, {
         proposal,
         source: `proposal:${proposalId}`,

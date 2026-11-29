@@ -220,6 +220,51 @@ export function compiledPaths(atoms: BrandAtom[]): Map<string, string> {
   return new Map(atoms.map((atom) => [atom.id, pathFor(atom.pillar, atom.topic, splits)]));
 }
 
+export interface AcceptedRule {
+  text: string;
+  /** Brand home path the Rule was written to, e.g. "expression/imagery.md". */
+  path?: string;
+  /** Source keys as `kind:detail`. */
+  sources: string[];
+  /** Rule text this one replaces. */
+  replaces?: string;
+}
+
+/**
+ * The Brand graph after a human accepted these Rules: replaced atoms are removed and each Rule
+ * becomes a rule atom under the pillar/topic of its path. Returns null when nothing changes.
+ */
+export function applyAcceptedRules(graph: BrandGraph, rules: AcceptedRule[], generatedAt: string): BrandGraph | null {
+  const replaced = new Set(rules.filter((r) => r.replaces).map((r) => normalizedStatement(r.replaces!)));
+  const kept = graph.atoms.filter((atom) => !replaced.has(normalizedStatement(atom.statement)));
+  const added: BrandAtom[] = [];
+  for (const rule of rules) {
+    const [first, file] = (rule.path ?? "").split("/");
+    const old = graph.atoms.find((atom) => rule.replaces && normalizedStatement(atom.statement) === normalizedStatement(rule.replaces));
+    const pillar = old?.pillar ?? (isPillar(first) ? first : undefined);
+    const statement = cleanText(rule.text);
+    if (!pillar || !statement || !rule.sources.length) continue;
+    const name = file?.replace(/\.md$/, "");
+    const topic = old?.topic ?? (name && name.toLowerCase() !== "readme" ? normalizedTopic(name) : "overview");
+    const atom: BrandAtom = {
+      pillar,
+      topic,
+      kind: "rule",
+      statement,
+      entities: old?.entities ?? [],
+      relationships: [],
+      sources: unique(rule.sources),
+      confidence: 1,
+      stability: old?.stability ?? "medium",
+      id: "",
+    };
+    atom.id = atomId(atom);
+    added.push(atom);
+  }
+  if (kept.length === graph.atoms.length && !added.length) return null;
+  return { ...graph, generated_at: generatedAt, atoms: dedupeExact([...kept, ...added]) };
+}
+
 export function resolveAtoms(
   atoms: BrandAtom[],
   resolution: Partial<AtomResolution> | undefined,
@@ -239,6 +284,8 @@ export function resolveAtoms(
     }
     selected.forEach((a) => conflictedIds.add(a.id));
     if (conflicts.length >= 3) continue;
+    // Both sides stay in the graph for Change Review; Files and Brand context leave them out while open.
+    resolved.push(...selected);
     const topic = selected[0].topic;
     conflicts.push({
       id: `c-${createHash("sha1").update(group.atom_ids.join("|")).digest("hex").slice(0, 8)}`,

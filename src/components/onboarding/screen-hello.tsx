@@ -93,7 +93,7 @@ export function ScreenHello({ initialFiles, initialWebsiteUrl, onContinue }: Scr
         <span>About two minutes</span>
       </div>
 
-      <h1 className="mt-6 max-w-4xl text-5xl font-semibold tracking-[-0.048em] text-[#1F232B] sm:text-[68px] sm:leading-[1.02]">
+      <h1 className="mt-6 max-w-4xl text-5xl font-medium tracking-[-0.048em] text-[#1F232B] sm:text-[68px] sm:leading-[1.02]">
         Bring everything that feels like you.
       </h1>
 
@@ -153,7 +153,7 @@ export function ScreenHello({ initialFiles, initialWebsiteUrl, onContinue }: Scr
                   <path d="M5 13.5v3.25A3.25 3.25 0 0 0 8.25 20h7.5A3.25 3.25 0 0 0 19 16.75V13.5" strokeLinecap="round" />
                 </svg>
               </span>
-              <p className="mt-5 text-[20px] font-semibold tracking-[-0.025em] text-[#1F232B]">
+              <p className="mt-5 text-[20px] font-medium tracking-[-0.025em] text-[#1F232B]">
                 Drop your brand folder here
               </p>
               <p className="mt-1.5 text-[14.5px] text-[#535862]">or click to choose files from your computer</p>
@@ -175,7 +175,7 @@ export function ScreenHello({ initialFiles, initialWebsiteUrl, onContinue }: Scr
                     </svg>
                   </span>
                   <div>
-                    <p className="text-[17px] font-semibold tracking-[-0.015em] text-[#1F232B]">
+                    <p className="text-[17px] font-medium tracking-[-0.015em] text-[#1F232B]">
                       {files.length} {files.length === 1 ? "file" : "files"} ready
                     </p>
                     <p className="text-[12.5px] text-[#535862]">{formatBytes(totalBytes)} total</p>
@@ -219,7 +219,7 @@ export function ScreenHello({ initialFiles, initialWebsiteUrl, onContinue }: Scr
           )}
         </div>
 
-        <div className="mx-auto mt-6 flex max-w-[600px] items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#A4A7AE]">
+        <div className="mx-auto mt-6 flex max-w-[600px] items-center gap-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#A4A7AE]">
           <span className="h-px flex-1 bg-black/[0.08]" />
           <span>Or add your website</span>
           <span className="h-px flex-1 bg-black/[0.08]" />

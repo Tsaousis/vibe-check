@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { WallPayload } from "@/lib/wall";
 import { BrandReelPlayer } from "./brand-reel-player";
+import { ProductMark } from "@/components/product-mark";
 
 interface MultiBrandWallProps {
   initialData: WallPayload;
@@ -76,8 +77,7 @@ export function MultiBrandWall({ initialData }: MultiBrandWallProps) {
               </Link>
               <span className="h-3.5 w-px bg-white/12" />
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-white" />
-                <span className="text-sm font-medium tracking-tight text-white">Vibe Check</span>
+                <ProductMark inverted />
                 <span className="rounded-full border border-white/12 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/55">
                   Multi-brand wall
                 </span>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getBrandStore } from "@/brand-store";
+import { ProductMark } from "@/components/product-mark";
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +13,8 @@ export default async function Home() {
     <main className="min-h-screen bg-[#FAFAFA] text-[#1F232B]">
       <nav className="border-b border-[#E9EAEB] bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 lg:px-10">
-          <Link href="/" className="flex items-center gap-3 font-semibold tracking-[-0.02em]">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1F232B] text-sm text-white">V</span>
-            <span>Vibe Check</span>
+          <Link href="/" aria-label="Vibe Check home">
+            <ProductMark />
           </Link>
           <div className="hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[#535862] sm:flex">
             <span className="h-2 w-2 rounded-full bg-[#0099FF]" />
@@ -26,10 +26,10 @@ export default async function Home() {
       <section className="mx-auto grid max-w-[1280px] gap-14 px-6 pb-20 pt-16 lg:grid-cols-[0.86fr_1.14fr] lg:px-10 lg:pb-28 lg:pt-24">
         <div className="flex flex-col justify-center">
           <p className="font-mono text-xs uppercase tracking-[0.1em] text-[#117595]">Brand as software</p>
-          <h1 className="mt-6 max-w-xl text-5xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-7xl">
-            One Brand.<br />Every agent.
+          <h1 className="mt-6 max-w-xl text-5xl font-medium leading-[1.04] tracking-[-0.04em] text-black sm:text-6xl">
+            One Brand.<br /><span className="text-[#A4A7AE]">– every agent.</span>
           </h1>
-          <p className="mt-7 max-w-lg text-lg leading-8 text-[#535862]">
+          <p className="mt-7 max-w-lg text-lg font-light leading-8 text-[#535862]">
             Turn scattered Brand knowledge into one living system that every AI agent can read, follow, and improve.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
@@ -47,7 +47,7 @@ export default async function Home() {
           <div className="flex items-center justify-between border-b border-[#E9EAEB] pb-5">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#535862]">Compiled Brand context</p>
-              <p className="mt-2 text-lg font-semibold tracking-[-0.025em]">qontext / brand</p>
+              <p className="mt-2 text-lg font-medium tracking-[-0.025em]">qontext / brand</p>
             </div>
             <span className="rounded-md bg-[#E8F6FF] px-2.5 py-1 font-mono text-[10px] uppercase text-[#117595]">v1 · approved</span>
           </div>
@@ -83,7 +83,7 @@ export default async function Home() {
           <div className="flex items-end justify-between gap-6">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#535862]">Brand homes</p>
-              <h2 className="mt-3 text-2xl font-semibold tracking-[-0.035em]">Your source of truth.</h2>
+              <h2 className="mt-3 text-2xl font-medium tracking-[-0.035em]">Your source of truth.</h2>
             </div>
             <span className="font-mono text-[11px] text-[#535862]">{brands.length} live</span>
           </div>
@@ -92,7 +92,7 @@ export default async function Home() {
               <li key={brand}>
                 <Link href={`/brands/${brand}`} className="group flex items-center justify-between rounded-xl border border-[#E9EAEB] bg-[#FAFAFA] p-5 transition hover:border-[#0099FF] hover:bg-white">
                   <div>
-                    <p className="text-base font-semibold capitalize tracking-[-0.02em]">{brand}</p>
+                    <p className="text-base font-medium capitalize tracking-[-0.02em]">{brand}</p>
                     <p className="mt-1 font-mono text-[10px] uppercase text-[#535862]">Context · Skills · Sources</p>
                   </div>
                   <span className="text-[#535862] transition group-hover:translate-x-1 group-hover:text-[#0099FF]">→</span>

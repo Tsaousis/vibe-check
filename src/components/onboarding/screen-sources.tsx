@@ -103,7 +103,7 @@ export function ScreenSources({
           </svg>
           {brandFiles.length ? "Brand files added" : "Website added"}
         </div>
-        <h1 className="mt-4 text-[40px] font-semibold leading-[1.06] tracking-[-0.042em] text-[#1F232B] sm:text-[52px]">
+        <h1 className="mt-4 text-[40px] font-medium leading-[1.06] tracking-[-0.042em] text-[#1F232B] sm:text-[52px]">
           Add more context.
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-[17px] leading-relaxed text-[#535862]">
@@ -122,7 +122,7 @@ export function ScreenSources({
             </svg>
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-semibold text-[#1F232B]">{packageName}</p>
+            <p className="truncate text-[15px] font-medium text-[#1F232B]">{packageName}</p>
             <p className="mt-0.5 text-[12.5px] text-[#535862]">
               {brandbookFile ? "Brand guide found and ready to read" : "Assets ready; add a website or published guide for written Rules"}
             </p>
@@ -144,7 +144,7 @@ export function ScreenSources({
               </svg>
             </span>
             <div>
-              <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-[#1F232B]">Website</h2>
+              <h2 className="text-[19px] font-medium tracking-[-0.02em] text-[#1F232B]">Website</h2>
               <p className="mt-1 text-[13px] leading-relaxed text-[#535862]">
                 We stay on your domain and read a small set of key public pages.
               </p>
@@ -223,7 +223,7 @@ export function ScreenSources({
 
         <div className="apple-glass rounded-[28px] p-6 sm:p-7">
           <div>
-            <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-[#1F232B]">Connect your workspace</h2>
+            <h2 className="text-[19px] font-medium tracking-[-0.02em] text-[#1F232B]">Connect your workspace</h2>
             <p className="mt-1 text-[13px] text-[#535862]">Pull from the tools where your Brand already lives.</p>
           </div>
 
@@ -250,7 +250,7 @@ export function ScreenSources({
                       {connector.mark}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[13.5px] font-semibold text-[#1F232B]">{connector.name}</p>
+                      <p className="text-[13.5px] font-medium text-[#1F232B]">{connector.name}</p>
                       <p className="truncate text-[11.5px] text-[#535862]">{connector.detail}</p>
                     </div>
                   </div>
@@ -260,7 +260,7 @@ export function ScreenSources({
                       if (connected) return;
                       setActiveConnector(connector.id);
                     }}
-                    className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-semibold ${
+                    className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-medium ${
                       connected ? "bg-[#34C759]/12 text-[#248A3D]" : "bg-[#1F232B] text-white hover:bg-black"
                     }`}
                   >
@@ -275,7 +275,7 @@ export function ScreenSources({
 
       <div className="apple-glass mt-6 flex flex-col items-start justify-between gap-4 rounded-[22px] px-6 py-4 sm:flex-row sm:items-center">
         <div className="min-w-0">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#535862]">Ready to build</div>
+          <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#535862]">Ready to build</div>
           <p className="mt-0.5 max-w-2xl text-[14px] font-medium tracking-[-0.01em] text-[#1F232B]">
             {buildReadSummary(summaryConfig)}
           </p>
@@ -314,7 +314,7 @@ export function ScreenSources({
                   {active.mark}
                 </span>
                 <div>
-                  <h3 className="text-[18px] font-semibold text-[#1F232B]">Connect {active.name}</h3>
+                  <h3 className="text-[18px] font-medium text-[#1F232B]">Connect {active.name}</h3>
                   <p className="mt-0.5 text-[12px] text-[#535862]">Read-only access during onboarding</p>
                 </div>
               </div>

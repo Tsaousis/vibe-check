@@ -23,6 +23,7 @@ import { ScreenBuilding } from "./screen-building";
 import { ScreenHello } from "./screen-hello";
 import { ScreenMeetBrand } from "./screen-meet-brand";
 import { ScreenSources } from "./screen-sources";
+import { ProductMark } from "@/components/product-mark";
 
 type StepId = "1a" | "1b" | "1c" | "1d";
 
@@ -348,12 +349,9 @@ export function OnboardingFlow() {
         <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between px-5 sm:px-8">
           <Link
             href="/"
-            className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.02em] text-[#1F232B] transition-opacity hover:opacity-75"
+            className="flex items-center gap-2 text-[15px] font-medium tracking-[-0.02em] text-[#1F232B] transition-opacity hover:opacity-75"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#1F232B] text-[12px] font-bold text-white shadow-[inset_0_-2px_0_#0099FF]">
-              V
-            </span>
-            <span>Vibe Check</span>
+            <ProductMark />
           </Link>
 
           <nav aria-label="Onboarding steps" className="hidden items-center gap-1.5 sm:flex">

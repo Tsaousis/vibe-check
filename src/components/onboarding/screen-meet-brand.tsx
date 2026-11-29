@@ -106,12 +106,12 @@ export function ScreenMeetBrand({ state, onStartOver, onResolveConflicts }: Scre
             </div>
           )}
 
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#34C759]/12 px-3.5 py-1 text-[12.5px] font-semibold text-[#248A3D]">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#34C759]/12 px-3.5 py-1 text-[12.5px] font-medium text-[#248A3D]">
             <span>✓</span>
             <span>Brand home live · {state.summary.totalFiles} Files</span>
           </div>
 
-          <h1 className="mt-5 text-5xl font-semibold tracking-[-0.04em] text-[#1F232B] sm:text-[60px] sm:leading-[1.04]">
+          <h1 className="mt-5 text-5xl font-medium tracking-[-0.04em] text-[#1F232B] sm:text-[60px] sm:leading-[1.04]">
             Meet {state.brandName}.
           </h1>
 
@@ -128,8 +128,8 @@ export function ScreenMeetBrand({ state, onStartOver, onResolveConflicts }: Scre
                 className="animate-apple-pop rounded-[22px] border border-black/[0.06] bg-[#FAFAFA]/90 p-5"
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#535862]">{pillar.label}</span>
-                  <span className="text-2xl font-semibold tabular-nums tracking-tight text-[#1F232B]">{pillar.count}</span>
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-[#535862]">{pillar.label}</span>
+                  <span className="text-2xl font-medium tabular-nums tracking-tight text-[#1F232B]">{pillar.count}</span>
                 </div>
                 <div className="mt-1 text-[12px] text-[#535862]">{pillar.count === 1 ? "File" : "Files"}</div>
                 <p className="mt-3 text-[12px] leading-relaxed text-[#535862]">{pillar.detail}</p>
@@ -141,7 +141,7 @@ export function ScreenMeetBrand({ state, onStartOver, onResolveConflicts }: Scre
           <div className="mx-auto mt-8 max-w-2xl rounded-[22px] border border-black/[0.06] bg-white/90 p-5 text-left">
             {blockers.length > 0 ? (
               <div>
-                <p className="text-[15px] font-semibold text-[#1F232B]">
+                <p className="text-[15px] font-medium text-[#1F232B]">
                   Settle {blockers.length} open Conflict{blockers.length > 1 ? "s" : ""} before approving
                 </p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-[#535862]">
@@ -156,7 +156,7 @@ export function ScreenMeetBrand({ state, onStartOver, onResolveConflicts }: Scre
             ) : (
               <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-[#1F232B]">
+                  <p className="text-[15px] font-medium text-[#1F232B]">
                     {alreadyApproved ? "Brand approved" : "Approve this Brand"}
                   </p>
                   <p
@@ -213,7 +213,7 @@ export function ScreenMeetBrand({ state, onStartOver, onResolveConflicts }: Scre
             <div className="animate-apple-pop mx-auto mt-6 max-w-xl rounded-[22px] border border-black/[0.07] bg-white/95 p-5 text-left shadow-[0_12px_36px_rgba(0,0,0,0.06)]">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-[15px] font-semibold text-[#1F232B]">Share {state.brandName} with your team</h3>
+                  <h3 className="text-[15px] font-medium text-[#1F232B]">Share {state.brandName} with your team</h3>
                   <p className="mt-0.5 text-[13px] text-[#535862]">
                     Send the Brand home or the five-minute new-joiner README.
                   </p>
@@ -230,7 +230,7 @@ export function ScreenMeetBrand({ state, onStartOver, onResolveConflicts }: Scre
 
               <div className="mt-4 space-y-3">
                 <div>
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-[#535862]">
+                  <label className="text-[11px] font-medium uppercase tracking-wider text-[#535862]">
                     Team invite link (Brand home)
                   </label>
                   <div className="mt-1 flex items-center gap-2">
@@ -251,7 +251,7 @@ export function ScreenMeetBrand({ state, onStartOver, onResolveConflicts }: Scre
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-[#535862]">
+                  <label className="text-[11px] font-medium uppercase tracking-wider text-[#535862]">
                     New-joiner README share link
                   </label>
                   <div className="mt-1 flex items-center gap-2">

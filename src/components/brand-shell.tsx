@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { ProductMark } from "@/components/product-mark";
 
 interface BrandShellProps {
   brand: string;
@@ -57,15 +58,9 @@ export function BrandShell({ brand, brands, pendingCount = 0, children }: BrandS
           <div className="relative z-40 flex h-14 w-full min-w-0 items-center gap-2.5 lg:h-auto lg:w-auto">
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight text-neutral-950 transition-opacity hover:opacity-70"
+              className="flex shrink-0 items-center gap-2 text-sm font-medium tracking-tight text-neutral-950 transition-opacity hover:opacity-70"
             >
-              <span
-                className="flex h-5 w-5 items-center justify-center rounded-lg bg-[#1F232B] font-mono text-[10px] font-semibold text-white"
-                aria-hidden="true"
-              >
-                V
-              </span>
-              <span className="hidden sm:inline">Vibe Check</span>
+              <ProductMark compact />
             </Link>
 
             <span className="text-neutral-300" aria-hidden="true">
@@ -100,7 +95,7 @@ export function BrandShell({ brand, brands, pendingCount = 0, children }: BrandS
                   aria-label="Switch Brand"
                   className="absolute left-0 z-50 mt-1.5 w-56 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg"
                 >
-                  <div className="border-b border-neutral-100 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                  <div className="border-b border-neutral-100 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-400">
                     Brands
                   </div>
                   <ul className="max-h-64 overflow-y-auto py-1">
@@ -177,7 +172,7 @@ export function BrandShell({ brand, brands, pendingCount = 0, children }: BrandS
                 >
                   {tab.label}
                   {tab.suffix === "/reviews" && pendingCount > 0 && (
-                    <span className="ml-1.5 rounded-md bg-[#0099FF] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#1F232B]">
+                    <span className="ml-1.5 rounded-md bg-[#0099FF] px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-[#1F232B]">
                       {pendingCount}
                     </span>
                   )}

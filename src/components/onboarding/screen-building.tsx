@@ -27,7 +27,7 @@ const SOURCE_PILL_COLORS: Record<string, string> = {
   identity: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
   voice: "bg-teal-50 text-teal-700 border-teal-200/70",
   references: "bg-orange-50 text-orange-700 border-orange-200/70",
-  skills: "bg-blue-50 text-[#0071E3] border-blue-200/70",
+  skills: "bg-blue-50 text-[#0099FF] border-blue-200/70",
   conflict: "bg-amber-50 text-amber-800 border-amber-200/70",
   asset: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
   done: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
@@ -59,10 +59,10 @@ function ConflictCard({
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[#248A3D]">
               Settled · Head of Brand
             </div>
-            <p className="mt-1 text-[13.5px] font-medium leading-snug text-[#1D1D1F]">{item.answerLabel}</p>
+            <p className="mt-1 text-[13.5px] font-medium leading-snug text-[#1F232B]">{item.answerLabel}</p>
             <div className="mt-1.5 flex flex-wrap gap-1">
               {item.question.affectedPaths.map((p) => (
-                <span key={p} className="rounded-md bg-white/80 px-1.5 py-0.5 font-mono text-[10.5px] text-[#6E6E73]">
+                <span key={p} className="rounded-md bg-white/80 px-1.5 py-0.5 font-mono text-[10.5px] text-[#535862]">
                   {p}
                 </span>
               ))}
@@ -78,19 +78,19 @@ function ConflictCard({
   return (
     <div className="animate-apple-pop rounded-[20px] border border-black/[0.08] bg-white/95 p-4 shadow-[0_6px_20px_rgba(0,0,0,0.04)]">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0071E3]">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0099FF]">
           Question {index + 1}
         </span>
         <div className="flex flex-wrap gap-1">
           {item.question.affectedPaths.map((p) => (
-            <span key={p} className="rounded-md bg-black/[0.04] px-1.5 py-0.5 font-mono text-[10.5px] text-[#6E6E73]">
+            <span key={p} className="rounded-md bg-black/[0.04] px-1.5 py-0.5 font-mono text-[10.5px] text-[#535862]">
               {p}
             </span>
           ))}
         </div>
       </div>
 
-      <p className="mt-2 text-[13.5px] font-medium leading-snug text-[#1D1D1F]">{item.question.question}</p>
+      <p className="mt-2 text-[13.5px] font-medium leading-snug text-[#1F232B]">{item.question.question}</p>
       {item.error && (
         <p role="alert" className="mt-1.5 text-[12px] font-medium text-[#D70015]">
           {item.error}
@@ -104,10 +104,10 @@ function ConflictCard({
             type="button"
             disabled={busy}
             onClick={() => onAnswer({ optionId: opt.id, answerLabel: opt.label })}
-            className="group flex flex-col items-start rounded-2xl border border-black/[0.08] bg-[#FBFBFD] px-3.5 py-2.5 text-left transition-all hover:border-[#0071E3] hover:bg-[#0071E3]/[0.04] active:scale-[0.99] disabled:opacity-50"
+            className="group flex flex-col items-start rounded-2xl border border-black/[0.08] bg-[#FAFAFA] px-3.5 py-2.5 text-left transition-all hover:border-[#0099FF] hover:bg-[#0099FF]/[0.04] active:scale-[0.99] disabled:opacity-50"
           >
-            <span className="text-[13px] font-medium text-[#1D1D1F] group-hover:text-[#0071E3]">{opt.label}</span>
-            <span className="mt-0.5 font-mono text-[10.5px] text-[#86868B]">
+            <span className="text-[13px] font-medium text-[#1F232B] group-hover:text-[#0099FF]">{opt.label}</span>
+            <span className="mt-0.5 font-mono text-[10.5px] text-[#535862]">
               [src: {opt.source.kind}:{opt.source.detail.replace(/^https?:\/\//, "").slice(0, 34)}]
             </span>
           </button>
@@ -120,7 +120,7 @@ function ConflictCard({
             type="button"
             disabled={busy}
             onClick={() => setShowCustom(true)}
-            className="text-[12px] font-medium text-[#6E6E73] hover:text-[#0071E3]"
+            className="text-[12px] font-medium text-[#535862] hover:text-[#0099FF]"
           >
             + Write your own rule
           </button>
@@ -138,7 +138,7 @@ function ConflictCard({
               value={customText}
               onChange={(e) => setCustomText(e.target.value)}
               placeholder="e.g. Never use exclamation marks."
-              className="min-w-0 flex-1 rounded-xl border border-black/[0.1] bg-white px-2.5 py-1.5 text-[12.5px] focus:border-[#0071E3] focus:outline-none"
+              className="min-w-0 flex-1 rounded-xl border border-black/[0.1] bg-white px-2.5 py-1.5 text-[12.5px] focus:border-[#0099FF] focus:outline-none"
             />
             <button
               type="submit"
@@ -184,17 +184,17 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
       {/* Header + customer-facing onboarding progress */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[#6E6E73]">
+          <div className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[#535862]">
             <span
               className={`h-2 w-2 rounded-full ${
-                isDone ? "bg-[#34C759]" : isError ? "bg-[#FF3B30]" : "animate-pulse bg-[#0071E3]"
+                isDone ? "bg-[#34C759]" : isError ? "bg-[#FF3B30]" : "animate-pulse bg-[#0099FF]"
               }`}
             />
             <span>
               {isDone ? "Brand home ready" : isError ? "Onboarding stopped" : `Building ${state.brandName}’s Brand home…`}
             </span>
           </div>
-          <h1 className="mt-1 text-3xl font-semibold tracking-[-0.035em] text-[#1D1D1F] sm:text-[38px]">
+          <h1 className="mt-1 text-3xl font-semibold tracking-[-0.035em] text-[#1F232B] sm:text-[38px]">
             {isDone
               ? `We know ${state.brandName}.`
               : isError
@@ -215,15 +215,15 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
                       completed
                         ? "bg-[#34C759] text-white"
                         : active
-                          ? "bg-[#0071E3] text-white shadow-[0_0_0_4px_rgba(0,113,227,0.16)]"
-                          : "bg-black/[0.06] text-[#86868B]"
+                          ? "bg-[#0099FF] text-[#1F232B] shadow-[0_0_0_4px_rgba(0,153,255,0.16)]"
+                          : "bg-black/[0.06] text-[#535862]"
                     }`}
                   >
                     {completed ? "✓" : idx + 1}
                   </span>
                   <span
                     className={`text-[13px] font-medium transition-colors ${
-                      completed || active ? "text-[#1D1D1F]" : "text-[#86868B]"
+                      completed || active ? "text-[#1F232B]" : "text-[#535862]"
                     }`}
                   >
                     {stage.label}
@@ -234,7 +234,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
           </div>
           <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06]">
             <div
-              className="h-full rounded-full bg-[#0071E3] transition-all duration-500 ease-out"
+              className="h-full rounded-full bg-[#0099FF] transition-all duration-500 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -248,11 +248,11 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
           <div className="flex items-center justify-between border-b border-black/[0.05] pb-3">
             <div className="flex items-center gap-2">
               <span
-                className={`h-2 w-2 rounded-full ${isDone ? "bg-[#34C759]" : isError ? "bg-[#FF3B30]" : "animate-pulse bg-[#0071E3]"}`}
+                className={`h-2 w-2 rounded-full ${isDone ? "bg-[#34C759]" : isError ? "bg-[#FF3B30]" : "animate-pulse bg-[#0099FF]"}`}
               />
-              <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">Live log</h2>
+              <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#1F232B]">Live log</h2>
             </div>
-            <span className="rounded-full bg-black/[0.045] px-2.5 py-0.5 text-[11.5px] font-medium tabular-nums text-[#6E6E73]">
+            <span className="rounded-full bg-black/[0.045] px-2.5 py-0.5 text-[11.5px] font-medium tabular-nums text-[#535862]">
               {state.logs.length} events
             </span>
           </div>
@@ -260,7 +260,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
           <div className="apple-scroll mt-3 flex-1 space-y-2.5 overflow-y-auto pr-1">
             {state.logs.map((entry) => {
               const pillStyle =
-                SOURCE_PILL_COLORS[entry.source ?? "web"] ?? "bg-black/[0.04] text-[#6E6E73] border-black/[0.06]";
+                SOURCE_PILL_COLORS[entry.source ?? "web"] ?? "bg-black/[0.04] text-[#535862] border-black/[0.06]";
               const dotColor =
                 entry.kind === "error"
                   ? "bg-[#FF3B30]"
@@ -268,7 +268,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
                     ? "bg-[#34C759]"
                     : entry.kind === "conflict"
                       ? "bg-[#FF9500]"
-                      : "bg-[#0071E3]";
+                      : "bg-[#0099FF]";
 
               return (
                 <div
@@ -286,10 +286,10 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
                         </span>
                       )}
                       {entry.path && (
-                        <span className="truncate font-mono text-[11px] text-[#6E6E73]">{entry.path}</span>
+                        <span className="truncate font-mono text-[11px] text-[#535862]">{entry.path}</span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-[13px] leading-snug text-[#1D1D1F]">{entry.message}</p>
+                    <p className="mt-0.5 text-[13px] leading-snug text-[#1F232B]">{entry.message}</p>
                   </div>
                 </div>
               );
@@ -301,19 +301,19 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
         {/* CENTRE COLUMN: Live Brand Discovery Canvas */}
         <div className="apple-glass flex h-[480px] flex-col rounded-[24px] p-5 lg:col-span-5 lg:h-[540px]">
           <div className="flex items-center justify-between border-b border-black/[0.05] pb-3">
-            <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">Brand discovery</h2>
-            <span className="text-[12px] text-[#6E6E73]">
+            <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#1F232B]">Brand discovery</h2>
+            <span className="text-[12px] text-[#535862]">
               {state.swatches.length} colours · {state.fonts.length} fonts · {state.files.length} Files
             </span>
           </div>
 
           <div className="apple-scroll mt-4 flex-1 space-y-4 overflow-y-auto pr-1">
             {/* Logo Showcase */}
-            <div className="rounded-[20px] border border-black/[0.055] bg-[#FBFBFD] p-4">
+            <div className="rounded-[20px] border border-black/[0.055] bg-[#FAFAFA] p-4">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">Logo</span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#535862]">Logo</span>
                 {state.logos.length > 0 && (
-                  <span className="font-mono text-[11px] text-[#86868B]">{state.logos[0].path}</span>
+                  <span className="font-mono text-[11px] text-[#535862]">{state.logos[0].path}</span>
                 )}
               </div>
               {state.logos.length > 0 ? (
@@ -326,7 +326,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
                       className="max-h-12 max-w-full object-contain"
                     />
                   </div>
-                  <div className="flex h-20 items-center justify-center rounded-2xl bg-[#1D1D1F] p-3">
+                  <div className="flex h-20 items-center justify-center rounded-2xl bg-[#1F232B] p-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={state.logos[0].url}
@@ -336,19 +336,19 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
                   </div>
                 </div>
               ) : (
-                <div className="mt-3 flex h-20 items-center justify-center rounded-2xl border border-dashed border-black/[0.08] bg-white/60 text-[13px] text-[#A1A1A6]">
+                <div className="mt-3 flex h-20 items-center justify-center rounded-2xl border border-dashed border-black/[0.08] bg-white/60 text-[13px] text-[#A4A7AE]">
                   Scanning for wordmark and logo Assets…
                 </div>
               )}
             </div>
 
             {/* Colour Palette Swatches */}
-            <div className="rounded-[20px] border border-black/[0.055] bg-[#FBFBFD] p-4">
+            <div className="rounded-[20px] border border-black/[0.055] bg-[#FAFAFA] p-4">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#535862]">
                   Colour palette
                 </span>
-                {copiedHex && <span className="text-[11px] font-medium text-[#0071E3]">Copied {copiedHex}</span>}
+                {copiedHex && <span className="text-[11px] font-medium text-[#0099FF]">Copied {copiedHex}</span>}
               </div>
               {state.swatches.length > 0 ? (
                 <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -365,8 +365,8 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
                         style={{ backgroundColor: swatch.hex }}
                       />
                       <div className="px-2.5 py-2">
-                        <div className="truncate text-[12.5px] font-semibold text-[#1D1D1F]">{swatch.name}</div>
-                        <div className="font-mono text-[11px] text-[#86868B] group-hover:text-[#0071E3]">
+                        <div className="truncate text-[12.5px] font-semibold text-[#1F232B]">{swatch.name}</div>
+                        <div className="font-mono text-[11px] text-[#535862] group-hover:text-[#0099FF]">
                           {swatch.hex}
                         </div>
                       </div>
@@ -383,8 +383,8 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
             </div>
 
             {/* Typography Specimens */}
-            <div className="rounded-[20px] border border-black/[0.055] bg-[#FBFBFD] p-4">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">Typography</span>
+            <div className="rounded-[20px] border border-black/[0.055] bg-[#FAFAFA] p-4">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#535862]">Typography</span>
               {state.fonts.length > 0 ? (
                 <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {state.fonts.map((font, idx) => (
@@ -394,7 +394,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
                       className="animate-apple-pop flex items-center gap-3.5 rounded-2xl border border-black/[0.06] bg-white p-3.5"
                     >
                       <span
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5F5F7] text-2xl font-semibold tracking-tight text-[#1D1D1F]"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5F5F5] text-2xl font-semibold tracking-tight text-[#1F232B]"
                         style={{
                           fontFamily: /mono/i.test(font.name)
                             ? `"${font.name}", var(--apple-font-mono)`
@@ -404,8 +404,8 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
                         Aa
                       </span>
                       <div className="min-w-0">
-                        <div className="truncate text-[14px] font-semibold text-[#1D1D1F]">{font.name}</div>
-                        <div className="truncate text-[12px] text-[#86868B]">{font.role ?? "Brand typeface"}</div>
+                        <div className="truncate text-[14px] font-semibold text-[#1F232B]">{font.name}</div>
+                        <div className="truncate text-[12px] text-[#535862]">{font.role ?? "Brand typeface"}</div>
                       </div>
                     </div>
                   ))}
@@ -417,8 +417,8 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
 
             {/* Discovered Photos / Imagery (shown once photos arrive) */}
             {state.photos.length > 0 && (
-              <div className="rounded-[20px] border border-black/[0.055] bg-[#FBFBFD] p-4">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
+              <div className="rounded-[20px] border border-black/[0.055] bg-[#FAFAFA] p-4">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#535862]">
                   Imagery & references
                 </span>
                 <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -445,8 +445,8 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
         {/* RIGHT COLUMN: Conflict questions (at most 3) */}
         <div className="apple-glass flex h-[480px] flex-col rounded-[24px] p-5 lg:col-span-3 lg:h-[540px]">
           <div className="flex items-center justify-between border-b border-black/[0.05] pb-3">
-            <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">Quick questions</h2>
-            <span className="rounded-full bg-black/[0.045] px-2.5 py-0.5 text-[11.5px] font-medium text-[#6E6E73]">
+            <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#1F232B]">Quick questions</h2>
+            <span className="rounded-full bg-black/[0.045] px-2.5 py-0.5 text-[11.5px] font-medium text-[#535862]">
               {state.conflicts.length === 0
                 ? "Max 3"
                 : openConflicts === 0
@@ -457,14 +457,14 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
 
           <div className="apple-scroll mt-3 flex-1 space-y-3 overflow-y-auto pr-1">
             {state.conflicts.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-black/[0.07] bg-[#FBFBFD]/70 p-5 text-center">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-black/[0.04] text-[#86868B]">
+              <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-black/[0.07] bg-[#FAFAFA]/70 p-5 text-center">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-black/[0.04] text-[#535862]">
                   <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
                     <path d="M12 18h.01M9.1 9a3 3 0 1 1 5.4 1.8c-.7.9-1.5 1.3-2 2.2-.2.4-.5.9-.5 1.5" strokeLinecap="round" />
                   </svg>
                 </div>
-                <p className="mt-3 text-[13.5px] font-medium text-[#1D1D1F]">Only where Sources disagree</p>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-[#86868B]">
+                <p className="mt-3 text-[13.5px] font-medium text-[#1F232B]">Only where Sources disagree</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[#535862]">
                   When two Sources conflict, a one-tap question appears right here — never more than three.
                 </p>
               </div>
@@ -487,10 +487,10 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
         {isDone ? (
           <div className="animate-apple-pop apple-glass flex w-full flex-col items-start justify-between gap-3 rounded-[22px] px-6 py-3.5 sm:flex-row sm:items-center">
             <div>
-              <p className="text-[15px] font-semibold text-[#1D1D1F]">
+              <p className="text-[15px] font-semibold text-[#1F232B]">
                 {state.brandName}’s Brand home is ready — {state.summary.totalFiles} Files built.
               </p>
-              <p className="text-[13px] text-[#6E6E73]">
+              <p className="text-[13px] text-[#535862]">
                 {openConflicts > 0
                   ? `${openConflicts} optional question${openConflicts > 1 ? "s" : ""} left above — settle them before approving.`
                   : "Every Conflict settled and every Rule carries its Source."}
@@ -511,7 +511,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
             className="animate-apple-pop apple-glass flex w-full flex-col items-start justify-between gap-3 rounded-[22px] border border-[#FF3B30]/25 px-6 py-3.5 sm:flex-row sm:items-center"
           >
             <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-[#1D1D1F]">Onboarding didn’t finish.</p>
+              <p className="text-[15px] font-semibold text-[#1F232B]">Onboarding didn’t finish.</p>
               <p className="text-[13px] text-[#D70015]">{state.errorMessage ?? "Something went wrong."}</p>
             </div>
             <div className="flex shrink-0 gap-2">
@@ -524,7 +524,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
             </div>
           </div>
         ) : (
-          <div className="flex w-full items-center justify-between px-1 text-[13px] text-[#86868B]">
+          <div className="flex w-full items-center justify-between px-1 text-[13px] text-[#535862]">
             <span>Files are versioned append-only with Source tags on every Rule.</span>
             <span className="tabular-nums">{state.files.length} Files written so far</span>
           </div>

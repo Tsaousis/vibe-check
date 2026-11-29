@@ -102,6 +102,7 @@ describe("MCP role boundary", () => {
       "x-vibe-scopes": "brand:write",
     });
     expect(names).toContain("propose_change");
+    expect(names).not.toContain("get_brand");
     expect(names).not.toContain("decide_change");
   });
 

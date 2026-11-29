@@ -27,7 +27,8 @@ export function createBrandMcpServer(ctx: McpToolContext): McpServer {
   );
 
   for (const tool of tools) {
-    if (tool.requiredPermission && !can(ctx.principal, tool.requiredPermission)) continue;
+    const requiredPermission = tool.requiredPermission ?? "brand:read";
+    if (!can(ctx.principal, requiredPermission)) continue;
     server.registerTool(
       tool.name,
       { title: tool.title, description: tool.description, inputSchema: tool.inputSchema },
@@ -35,8 +36,8 @@ export function createBrandMcpServer(ctx: McpToolContext): McpServer {
         let summary: string;
         let score: number | undefined;
         try {
-          if (tool.requiredPermission && !can(ctx.principal, tool.requiredPermission)) {
-            summary = `forbidden: ${tool.requiredPermission} required for ${ctx.principal.role}`;
+          if (!can(ctx.principal, requiredPermission)) {
+            summary = `forbidden: ${requiredPermission} required for ${ctx.principal.role}`;
             await logSafely(ctx, tool.name, args, summary);
             return errorText(summary);
           }

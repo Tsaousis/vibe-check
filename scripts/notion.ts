@@ -1,5 +1,5 @@
 /**
- * Imports Notion pages and databases (shared with the integration) into a Brand home.
+ * Imports Notion pages and databases readable with NOTION_TOKEN into a Brand home.
  *   npm run notion -- <brand> <notion-url-or-id>... [--record <name>] [--replay <name>]
  * --record saves the live API responses to fixtures/recordings/notion/<name>.json; --replay uses one instead of the API
  * (with --replay and no URLs, the recording's own targets are read, e.g. `npm run notion -- halden --replay halden`).

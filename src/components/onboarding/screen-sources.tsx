@@ -170,7 +170,7 @@ export function ScreenSources({
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <div className="text-[15px] font-medium tracking-[-0.01em] text-[#1D1D1F]">Notion</div>
-                    <div className="text-[12.5px] text-[#86868B]">Read brand wiki pages & campaign databases shared with the integration</div>
+                    <div className="text-[12.5px] text-[#86868B]">Read brand wiki pages & campaign databases with your NOTION_TOKEN</div>
                   </div>
                   <IosSwitch
                     checked={config.connectors.notion}

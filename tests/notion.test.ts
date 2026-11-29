@@ -57,11 +57,15 @@ describe("Notion connector", () => {
     expect(splitNotionTargets(`${VOICE_URL}  ${DODONT_URL}\n`)).toEqual([VOICE_URL, DODONT_URL]);
   });
 
-  it("sends the bearer token and Notion-Version header, and needs NOTION_TOKEN", async () => {
+  it("sends either token kind as Bearer with the Notion-Version header, and needs NOTION_TOKEN", async () => {
     const { fetch, calls } = spyFetch();
-    await fetchNotionWorkspace([VOICE_URL], { token: "secret_t", fetch, maxPages: 1 });
+    await fetchNotionWorkspace([VOICE_URL], { token: "secret_internal", fetch, maxPages: 1 });
     expect(calls[0].url).toBe(`https://api.notion.com/v1/pages/${VOICE_ID}`);
-    expect(calls[0].headers).toMatchObject({ authorization: "Bearer secret_t", "notion-version": NOTION_VERSION });
+    expect(calls[0].headers).toMatchObject({ authorization: "Bearer secret_internal", "notion-version": "2026-03-11" });
+    expect(NOTION_VERSION).toBe("2026-03-11");
+    vi.stubEnv("NOTION_TOKEN", " ntn_personal_access_token\n");
+    await fetchNotionWorkspace([VOICE_URL], { fetch, maxPages: 1 });
+    expect(calls.at(-1)!.headers.authorization).toBe("Bearer ntn_personal_access_token");
     vi.stubEnv("NOTION_TOKEN", "");
     await expect(fetchNotionWorkspace([VOICE_URL], { fetch })).rejects.toThrow(/NOTION_TOKEN/);
   });
@@ -108,7 +112,7 @@ describe("Notion connector", () => {
     expect(ws.pages).toHaveLength(1);
     const missing = await fetchNotionWorkspace(["0".repeat(32)], { token: "t", fetch });
     expect(missing.pages).toEqual([]);
-    expect(missing.skipped.join("\n")).toMatch(/share it with the integration/);
+    expect(missing.skipped.join("\n")).toMatch(/share it via ••• > Connections/);
   });
 
   it("converts rich text and blocks to Markdown", async () => {

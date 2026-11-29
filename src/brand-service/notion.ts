@@ -217,7 +217,7 @@ export async function* importNotionWorkspace(deps: NotionImportDeps, brand: Bran
   const { store } = deps;
   for (const s of ws.skipped) yield { type: "log", message: `Notion: skipped ${s}`, source: NOTION_SOURCE };
   if (!ws.pages.length) {
-    yield { type: "error", message: "Notion: no readable pages (are they shared with the integration?)", source: NOTION_SOURCE };
+    yield { type: "error", message: "Notion: no readable pages (check the URLs; with an internal connection token, share the pages with the connection)", source: NOTION_SOURCE };
     yield { type: "done", brand, files: [] };
     return;
   }

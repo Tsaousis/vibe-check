@@ -714,7 +714,7 @@ export async function* onboardFallback(
   }
 
   if (connectors.includes("notion") && options.targets?.notion) {
-    yield { type: "log", message: `Reading Notion pages shared with the integration…`, source: "notion" };
+    yield { type: "log", message: `Reading Notion pages…`, source: "notion" };
     try {
       for await (const ev of onboardNotion({ store }, brand, options.targets.notion)) {
         if (signal?.aborted) return;

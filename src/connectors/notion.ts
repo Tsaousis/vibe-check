@@ -3,8 +3,9 @@ import { notionToken } from "@/lib/env";
 import type { Connector, ConnectorInput, ConnectorLog } from "./types";
 
 /**
- * Notion REST connector (internal integration token). Reads pages and databases shared with
- * the integration, walks their child blocks (paginated, bounded depth and size) and turns them
+ * Notion REST connector. NOTION_TOKEN is either a personal access token (acts as the user, reads
+ * whatever the user can see) or an internal connection token (reads pages shared with the
+ * connection); both are sent as `Authorization: Bearer`. Reads pages and databases, walks their child blocks (paginated, bounded depth and size) and turns them
  * into Markdown. Never interprets taste: it returns a NotionWorkspace (structured) and RawSources.
  */
 
@@ -77,7 +78,7 @@ export interface NotionWorkspace {
 
 const DEFAULTS = { maxPages: 25, maxDepth: 3, maxBlocksPerPage: 400, maxRowsPerDatabase: 25, maxChildPageDepth: 1 };
 const MAX_RETRIES = 3;
-const SHARE_HINT = "share it with the integration in Notion (••• > Connections)";
+const SHARE_HINT = "check the token's user can open it, or for an internal connection share it via ••• > Connections";
 
 export class NotionApiError extends Error {
   constructor(
@@ -405,7 +406,7 @@ class NotionApi {
 /** Reads the given pages and databases (plus child pages and rows, within the limits). */
 export async function fetchNotionWorkspace(targets: string[], opts: NotionOptions = {}, log: ConnectorLog = () => {}): Promise<NotionWorkspace> {
   const token = opts.token ?? notionToken();
-  if (!token) throw new Error("NOTION_TOKEN is not set (Notion internal integration token)");
+  if (!token) throw new Error("NOTION_TOKEN is not set (Notion personal access token or internal connection token)");
   if (!targets.length) throw new Error("No Notion page or database URL given");
   const limits = { ...DEFAULTS, ...Object.fromEntries(Object.entries(opts).filter(([, v]) => typeof v === "number")) } as typeof DEFAULTS;
   const api = new NotionApi(token, opts.fetch ?? ((url, init) => fetch(url, init)), opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms))));

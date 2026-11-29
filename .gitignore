@@ -11,3 +11,7 @@ data/
 coverage/
 .DS_Store
 npm-debug.log*
+
+# mock data generator caches
+scripts/mock/.fonts/
+__pycache__/

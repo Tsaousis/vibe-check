@@ -1,0 +1,16 @@
+{
+  "dataset": {
+    "headline": {
+      "type": "text"
+    },
+    "product_line": {
+      "type": "text"
+    },
+    "eyebrow": {
+      "type": "text"
+    },
+    "photo": {
+      "type": "image"
+    }
+  }
+}

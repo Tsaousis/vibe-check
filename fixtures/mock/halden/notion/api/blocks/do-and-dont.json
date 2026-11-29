@@ -1,0 +1,2164 @@
+{
+  "object": "list",
+  "results": [
+    {
+      "object": "block",
+      "id": "689da412-b22e-5606-ad4c-5e51425b4cdb",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "callout",
+      "callout": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "The short list. If something here disagrees with the brand book, ask Ida.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "The short list. If something here disagrees with the brand book, ask Ida.",
+            "href": null
+          }
+        ],
+        "icon": {
+          "type": "emoji",
+          "emoji": "✅"
+        },
+        "color": "gray_background"
+      }
+    },
+    {
+      "object": "block",
+      "id": "e3596075-6434-5825-ac6f-c9900afd4d6a",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Do",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Do",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "d424528f-009f-5c75-ac10-f73160e7d0a2",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Show the piece in use, on a real table.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Show the piece in use, on a real table.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "96fd9066-16d9-5b30-8188-b194d5159252",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Name the potter who made it.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Name the potter who made it.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "76f336cc-fa21-5a97-9d69-a480f9acf4de",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Keep one Ember element per layout, at most.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Keep one Ember element per layout, at most.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "906b5408-d4d3-58d4-b99c-2a818b587dc3",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Leave space: let Raw Clay breathe around the product.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Leave space: let Raw Clay breathe around the product.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "91914b04-b349-57aa-9f67-1257f3e14b11",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Write like you would speak to a customer in the shop on Jægersborggade.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Write like you would speak to a customer in the shop on Jægersborggade.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "5c65a374-3098-559e-8df2-8598cd1c5de4",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Don't",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Don't",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "26aaf34d-b1e9-5b1c-b730-f533d60b0563",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never show faces. Hands, tables and pots only.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never show faces. Hands, tables and pots only.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "076c40e3-e447-50a8-992c-ff03bdef3a08",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never use emoji, in any channel.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never use emoji, in any channel.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "ec83283d-78cd-5cb4-b7f1-cb012f892ef3",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never use the word hygge.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never use the word hygge.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "d475b004-7d48-594e-b617-106bb310ff38",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "No discounts language like 'SALE' or 'last chance'; seconds are 'seconds'.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "No discounts language like 'SALE' or 'last chance'; seconds are 'seconds'.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "d3f5dc4d-451a-5feb-b298-af01becfecca",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "No pure white backgrounds and no stock photos.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "No pure white backgrounds and no stock photos.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "e93eecee-e44b-5175-a0f2-666a39a71eeb",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never put the logo in Ember.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never put the logo in Ember.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "4483ae5d-e1fa-5ba2-98e5-86c6dfbc1396",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Colours",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Colours",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "b9942aa6-fe8f-5100-902b-dc4a8ab50db6",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Kiln Black",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Kiln Black",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": " ",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": " ",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "#2B2724",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": true,
+              "color": "default"
+            },
+            "plain_text": "#2B2724",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Primary: logo, text and headlines",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Primary: logo, text and headlines",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "4e4081ff-3f4f-56dc-9b8f-269c0bfd1e8f",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Raw Clay",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Raw Clay",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": " ",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": " ",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "#E8DDD0",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": true,
+              "color": "default"
+            },
+            "plain_text": "#E8DDD0",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Primary background for product and social",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Primary background for product and social",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "c0d07f1a-6439-5520-828a-d21436d14261",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Glaze White",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Glaze White",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": " ",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": " ",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "#F6F3EE",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": true,
+              "color": "default"
+            },
+            "plain_text": "#F6F3EE",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Paper, packaging and page backgrounds",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Paper, packaging and page backgrounds",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "ddcb0b45-9b2e-5fe7-bcbe-1bf59336dd51",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Fjord",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Fjord",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": " ",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": " ",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "#3F6B70",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": true,
+              "color": "default"
+            },
+            "plain_text": "#3F6B70",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Secondary: the Sø glaze, links and campaign panels",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Secondary: the Sø glaze, links and campaign panels",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "18ac6326-7c92-566a-b4ea-e0d1b7d09b8b",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Ember",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Ember",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": " ",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": " ",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "#C2673E",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": true,
+              "color": "default"
+            },
+            "plain_text": "#C2673E",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Accent: at most one element per layout (price, call to action)",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Accent: at most one element per layout (price, call to action)",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "2c571392-5566-5d35-a958-89d5f224c63a",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Ash",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Ash",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": " ",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": " ",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "#9C958C",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": true,
+              "color": "default"
+            },
+            "plain_text": "#9C958C",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Neutral: captions, dividers and secondary text",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Neutral: captions, dividers and secondary text",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "f175f1e2-1e8a-565b-964b-2b6f64005db9",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Type",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Type",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "f155151b-d152-57e4-89c0-7d361a40964e",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Cormorant Garamond",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Cormorant Garamond",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Headlines and the wordmark. SemiBold (600) for headlines, Regular (400) for pull quotes.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Headlines and the wordmark. SemiBold (600) for headlines, Regular (400) for pull quotes.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "fd4fbfa5-e150-57d3-8b81-d52c3cc93e1d",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Karla",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Karla",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Body copy, captions, buttons and labels. Bold (700) only for eyebrows and labels.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Body copy, captions, buttons and labels. Bold (700) only for eyebrows and labels.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "a5949bfa-78d5-533d-ab49-7c665818acf1",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Photos",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Photos",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "ff72f369-667c-52b0-ae25-6665c9ef4d77",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Shoot in natural daylight from the north window; no flash and no ring lights.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Shoot in natural daylight from the north window; no flash and no ring lights.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "2186f718-3bdd-5f07-a8b7-8512aacac8b9",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Show pieces in use: food, coffee, flowers and tables that have been eaten at.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Show pieces in use: food, coffee, flowers and tables that have been eaten at.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "5cce0198-6c32-5238-97a2-2dfa4e0f0ab4",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Keep the clay texture and glaze drips visible; never retouch away the maker's marks.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Keep the clay texture and glaze drips visible; never retouch away the maker's marks.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "db5194f0-5fef-59cc-8ac5-6211b8d1d7a1",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Grade muted and warm; never saturated, never filtered.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Grade muted and warm; never saturated, never filtered.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "46e64ee6-d2fe-58a9-a430-2eb8dc033721",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Use Raw Clay or Glaze White for product shots, never pure white (#FFFFFF) seamless.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Use Raw Clay or Glaze White for product shots, never pure white (#FFFFFF) seamless.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "3d568fdd-648e-59be-8652-dae8f2839d00",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Props are linen, wood and stone only: no plastic and no other brands' logos.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Props are linen, wood and stone only: no plastic and no other brands' logos.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "1262af2f-8643-5597-af49-2baa82b0230c",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Show people through their hands and their work, not their faces.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Show people through their hands and their work, not their faces.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "cbaa675d-af44-5764-93eb-8098ceb88cef",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Crop 4:5 for Instagram feed, 9:16 for Stories, 2:3 for Pinterest.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Crop 4:5 for Instagram feed, 9:16 for Stories, 2:3 for Pinterest.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "d485073d-163a-5077-b444-a965ec336f7e",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Logo",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Logo",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "4da0adbf-bf07-53ff-9f16-e9ade3c040e8",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Use Kiln Black on light backgrounds and Glaze White on Fjord, Kiln Black or photos.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Use Kiln Black on light backgrounds and Glaze White on Fjord, Kiln Black or photos.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "4544d30c-b982-5471-957e-4e1929bf9a5f",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Keep clear space equal to the height of the disc in the mark on every side.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Keep clear space equal to the height of the disc in the mark on every side.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "76f29d14-0f10-51e6-96d0-b196cc118ae4",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never set the logo smaller than 24 px tall (16 px for the mark alone).",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never set the logo smaller than 24 px tall (16 px for the mark alone).",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "b7da9256-b90e-5276-93a2-2f882457bf69",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never recolour the logo in Ember, Ash or any colour outside the palette.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never recolour the logo in Ember, Ash or any colour outside the palette.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "4e6b01e4-a792-5aa0-85f0-14c989bb88f9",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never stretch, rotate, outline or add shadows to the logo.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never stretch, rotate, outline or add shadows to the logo.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "6d734ff2-cf2d-5e68-b35a-c941046c7f6b",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never retype the wordmark in another font; always use the supplied files.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never retype the wordmark in another font; always use the supplied files.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "dcf6362c-df7a-513e-abb9-a7aab6b6a02b",
+      "parent": {
+        "type": "page_id",
+        "page_id": "82426872-1c62-58f8-bb49-0870130d9e84"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never place the logo on a busy part of a photo.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never place the logo on a busy part of a photo.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    }
+  ],
+  "next_cursor": null,
+  "has_more": false,
+  "type": "block",
+  "block": {},
+  "request_id": "4507aee4-f642-5650-8828-4ec7133d60ac"
+}

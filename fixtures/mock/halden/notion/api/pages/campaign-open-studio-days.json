@@ -1,0 +1,161 @@
+{
+  "object": "page",
+  "id": "15654eb0-d992-55e8-ad9b-522bff9e303e",
+  "created_time": "2025-09-02T08:14:00.000Z",
+  "last_edited_time": "2026-11-24T15:42:00.000Z",
+  "created_by": {
+    "object": "user",
+    "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+  },
+  "last_edited_by": {
+    "object": "user",
+    "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+  },
+  "cover": null,
+  "icon": {
+    "type": "emoji",
+    "emoji": "📌"
+  },
+  "parent": {
+    "type": "database_id",
+    "database_id": "39ab9c6a-7bf0-55b9-88f5-ed3049fdf54e"
+  },
+  "archived": false,
+  "in_trash": false,
+  "properties": {
+    "Name": {
+      "id": "title",
+      "type": "title",
+      "title": [
+        {
+          "type": "text",
+          "text": {
+            "content": "Open Studio Days",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "Open Studio Days",
+          "href": null
+        }
+      ]
+    },
+    "Status": {
+      "id": "a%3Bst",
+      "type": "select",
+      "select": {
+        "id": "549a8a00",
+        "name": "Planned",
+        "color": "blue"
+      }
+    },
+    "Season": {
+      "id": "Ss%3Dn",
+      "type": "select",
+      "select": {
+        "id": "f9af23d4",
+        "name": "SS27",
+        "color": "default"
+      }
+    },
+    "Dates": {
+      "id": "D%7Bt%5E",
+      "type": "date",
+      "date": {
+        "start": "2027-03-12",
+        "end": "2027-03-14",
+        "time_zone": null
+      }
+    },
+    "Channels": {
+      "id": "chNl",
+      "type": "multi_select",
+      "multi_select": [
+        {
+          "id": "83161640",
+          "name": "Instagram",
+          "color": "pink"
+        },
+        {
+          "id": "0a63737d",
+          "name": "Newsletter",
+          "color": "yellow"
+        },
+        {
+          "id": "2f34fe5a",
+          "name": "Shop window",
+          "color": "orange"
+        }
+      ]
+    },
+    "Owner": {
+      "id": "0wnr",
+      "type": "people",
+      "people": [
+        {
+          "object": "user",
+          "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf",
+          "name": "Ida Halberg",
+          "type": "person",
+          "person": {
+            "email": "ida@halden.example"
+          }
+        }
+      ]
+    },
+    "Key message": {
+      "id": "kMsg",
+      "type": "rich_text",
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "Come and get clay on your sleeves.",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "Come and get clay on your sleeves.",
+          "href": null
+        }
+      ]
+    },
+    "Hashtag": {
+      "id": "h%23tg",
+      "type": "rich_text",
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "#haldenopenstudio",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "#haldenopenstudio",
+          "href": null
+        }
+      ]
+    }
+  },
+  "url": "https://www.notion.so/haldenstudio/Open-Studio-Days-15654eb0d99255e8ad9b522bff9e303e",
+  "public_url": null
+}

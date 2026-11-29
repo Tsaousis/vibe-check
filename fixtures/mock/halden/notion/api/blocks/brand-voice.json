@@ -1,0 +1,2144 @@
+{
+  "object": "list",
+  "results": [
+    {
+      "object": "block",
+      "id": "a3bbade1-27a1-5856-8356-f4219347e260",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "callout",
+      "callout": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "How Halden sounds. Owner: ",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "How Halden sounds. Owner: ",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "Ida Halberg",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Ida Halberg",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ". Read this before writing anything public.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ". Read this before writing anything public.",
+            "href": null
+          }
+        ],
+        "icon": {
+          "type": "emoji",
+          "emoji": "🗣️"
+        },
+        "color": "gray_background"
+      }
+    },
+    {
+      "object": "block",
+      "id": "7aa32b86-867c-5643-ae88-1c2bfdc18cdb",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "paragraph",
+      "paragraph": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Calm, plain, warm, a little dry. We sound like a potter talking across the table, not a shop.",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Calm, plain, warm, a little dry. We sound like a potter talking across the table, not a shop.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "287c6dba-6565-597d-a073-8b33ab224ba9",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Principles",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Principles",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "df04b949-ab66-5215-a5ab-fdabb231702b",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "numbered_list_item",
+      "numbered_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Say it plainly",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Say it plainly",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Short sentences, everyday words.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Short sentences, everyday words.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "bc38de3b-055c-517e-88a6-b74423581adc",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "numbered_list_item",
+      "numbered_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Talk about use",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Talk about use",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Describe what the piece does on a Tuesday, not what it says about you.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Describe what the piece does on a Tuesday, not what it says about you.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "d330f46a-6b7c-59d7-a1d7-c0693e81f3df",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "numbered_list_item",
+      "numbered_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Warm, not sweet",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Warm, not sweet",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Kind and direct. No exclamation marks, no superlatives.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Kind and direct. No exclamation marks, no superlatives.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "efeedef2-82f5-50d4-a81b-0f96a5c4ec30",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "numbered_list_item",
+      "numbered_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "A little dry",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "A little dry",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ": Gentle humour is welcome, never at the customer's expense.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ": Gentle humour is welcome, never at the customer's expense.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "63482d5b-861f-535b-b888-facb9a847030",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Say this, not that",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Say this, not that",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "3242b0ca-0576-5fbd-898e-256411b8fc7c",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": true,
+      "archived": false,
+      "in_trash": false,
+      "type": "table",
+      "table": {
+        "table_width": 3,
+        "has_column_header": true,
+        "has_row_header": false
+      },
+      "children": [
+        {
+          "object": "block",
+          "id": "a6233ee5-617a-56f8-b7ee-95136cb98a8f",
+          "parent": {
+            "type": "block_id",
+            "block_id": "3242b0ca-0576-5fbd-898e-256411b8fc7c"
+          },
+          "type": "table_row",
+          "table_row": {
+            "cells": [
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Principle",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Principle",
+                  "href": null
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "We say",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "We say",
+                  "href": null
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "We don't say",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "We don't say",
+                  "href": null
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "object": "block",
+          "id": "5c418dff-6b6f-53cf-963d-8e25085a386f",
+          "parent": {
+            "type": "block_id",
+            "block_id": "3242b0ca-0576-5fbd-898e-256411b8fc7c"
+          },
+          "type": "table_row",
+          "table_row": {
+            "cells": [
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Say it plainly",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Say it plainly",
+                  "href": null
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "We fire it twice.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "We fire it twice.",
+                  "href": null
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Our artisanal double-firing process elevates every piece.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Our artisanal double-firing process elevates every piece.",
+                  "href": null
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "object": "block",
+          "id": "4be4d57d-f734-5ae9-9a7d-691f8fb7fd6c",
+          "parent": {
+            "type": "block_id",
+            "block_id": "3242b0ca-0576-5fbd-898e-256411b8fc7c"
+          },
+          "type": "table_row",
+          "table_row": {
+            "cells": [
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Talk about use",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Talk about use",
+                  "href": null
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Big enough for soup, small enough to hold in one hand.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Big enough for soup, small enough to hold in one hand.",
+                  "href": null
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "A statement piece for the discerning home.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "A statement piece for the discerning home.",
+                  "href": null
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "object": "block",
+          "id": "61a3cf50-4a63-5084-897d-8e4491210f07",
+          "parent": {
+            "type": "block_id",
+            "block_id": "3242b0ca-0576-5fbd-898e-256411b8fc7c"
+          },
+          "type": "table_row",
+          "table_row": {
+            "cells": [
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Warm, not sweet",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Warm, not sweet",
+                  "href": null
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "This one took three tries. We like it.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "This one took three tries. We like it.",
+                  "href": null
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Our most perfect bowl ever!!",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Our most perfect bowl ever!!",
+                  "href": null
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "object": "block",
+          "id": "b10e3a81-c825-5eb0-93ef-64d59a1f6576",
+          "parent": {
+            "type": "block_id",
+            "block_id": "3242b0ca-0576-5fbd-898e-256411b8fc7c"
+          },
+          "type": "table_row",
+          "table_row": {
+            "cells": [
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "A little dry",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "A little dry",
+                  "href": null
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Dishwasher safe. Toddler safe is up to you.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Dishwasher safe. Toddler safe is up to you.",
+                  "href": null
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "LOL, oops, we did it again",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "LOL, oops, we did it again",
+                  "href": null
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "object": "block",
+      "id": "c7ce50a1-1f2e-580b-86e5-08e6524eb00a",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Rules",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Rules",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "a828a2dc-137e-565e-8611-3db14f18a9ae",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Write in British English (colour, grey, centre).",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Write in British English (colour, grey, centre).",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "872b349f-d835-5ae1-a6ca-cb191b955ef0",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Use sentence case for every headline, button and subject line.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Use sentence case for every headline, button and subject line.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "2228205f-e59b-54d7-bf50-b4d1e0310687",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never use exclamation marks.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never use exclamation marks.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "72218c13-7e9b-5acc-a65c-ad8a5e603be0",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never use the words hygge, artisanal, curated, elevate, luxury or must-have.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never use the words hygge, artisanal, curated, elevate, luxury or must-have.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "bdb6dc45-3c0a-5130-b011-03014d640dc1",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Use Danish words only for product names (Sø, Eng, Mørk) and always keep the diacritics.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Use Danish words only for product names (Sø, Eng, Mørk) and always keep the diacritics.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "7335aab1-85d5-54a0-903d-e141d38137a1",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Write numbers as numerals: 3 weeks, 2 firings, 450 ml.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Write numbers as numerals: 3 weeks, 2 firings, 450 ml.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "83a5d96e-4b24-585f-84f8-fb172439fa11",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Name the potter when we know who made the piece.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Name the potter when we know who made the piece.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "8d975f2c-b4be-53c0-b7c5-4b42564d5a05",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Never use emoji.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Never use emoji.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "c44fe6cd-c16b-57fa-bf13-87cb144eecfc",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Words",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Words",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "fec950d4-4bfb-5830-945a-358b63f92a0e",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "paragraph",
+      "paragraph": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Use: ",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Use: ",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "stoneware, glaze, thrown by hand, studio, table, everyday, seconds",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "stoneware, glaze, thrown by hand, studio, table, everyday, seconds",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "a6abf08d-a352-5409-98c3-171825265ca6",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "paragraph",
+      "paragraph": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Avoid: ",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Avoid: ",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "hygge, artisanal, curated, elevate, luxury, must-have, flawless, perfect",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "hygge, artisanal, curated, elevate, luxury, must-have, flawless, perfect",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "1d4946b1-76b0-5659-b2af-294bd582f960",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Channel notes",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Channel notes",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "cf550dbe-154d-517c-9830-17daa02bdc86",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_3",
+      "heading_3": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Instagram",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Instagram",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "9884f340-b0db-509e-bc76-70eedd8b9a10",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "3 feed posts a week (Monday, Wednesday, Friday), 4:5 crop, Stories most days.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "3 feed posts a week (Monday, Wednesday, Friday), 4:5 crop, Stories most days.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "4adb03f5-a303-59c7-a8f6-ac259e29cfeb",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Captions: 1-2 plain sentences, then one line of product detail (name, glaze, size).",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Captions: 1-2 plain sentences, then one line of product detail (name, glaze, size).",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "65252d47-4455-5cb8-8dbc-7f0475deb893",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "At most 3 hashtags; always #haldenstudio, plus the campaign hashtag when one is live.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "At most 3 hashtags; always #haldenstudio, plus the campaign hashtag when one is live.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "f4442174-7e00-515d-94e1-447d7a3313ae",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Stories: Karla on Raw Clay or Fjord panels, no stickers, no GIFs.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Stories: Karla on Raw Clay or Fjord panels, no stickers, no GIFs.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "487b3781-d851-5f6a-9be8-6d8b68f8df94",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_3",
+      "heading_3": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Newsletter: Letters from the studio",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Newsletter: Letters from the studio",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "6af7b7e8-d159-5478-b661-23885c68530b",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Monthly, first Sunday at 09:00 CET.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Monthly, first Sunday at 09:00 CET.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "7a2aad85-d2f3-5ee9-acf2-a7d85f6d60e9",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "150-250 words, one photo, one link.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "150-250 words, one photo, one link.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "4ff5a701-9df9-5dae-a2e8-a6688bbae432",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Subject line in sentence case, 45 characters maximum, no emoji.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Subject line in sentence case, 45 characters maximum, no emoji.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "cda3d1d8-480c-5757-961c-6ad5798185c5",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Signed 'Ida and the studio'.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Signed 'Ida and the studio'.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "cf556f5a-41b0-5d23-8b70-f49ac1351d2c",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_3",
+      "heading_3": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Pinterest",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Pinterest",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "520f2c3b-d5b1-5387-a242-6ffae2aca7c2",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "2:3 pins of pieces in use; no text overlays except the product name.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "2:3 pins of pieces in use; no text overlays except the product name.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "13441826-8749-58a3-838b-7b023f1394d8",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Pin title is the product plus its use, e.g. 'Sø bowl, Sunday porridge'.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Pin title is the product plus its use, e.g. 'Sø bowl, Sunday porridge'.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "83014fd7-aeeb-542b-a0cf-769bd004dea4",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Boards follow the ranges: Sø, Eng, Mørk, and the live campaign.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Boards follow the ranges: Sø, Eng, Mørk, and the live campaign.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "0b482b45-00a4-57f2-8b58-f053cf661e36",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "divider",
+      "divider": {}
+    },
+    {
+      "object": "block",
+      "id": "36804113-1e10-5121-8cbe-d8ec060bd500",
+      "parent": {
+        "type": "page_id",
+        "page_id": "14ef08d1-8e9e-5aaf-96fd-8516506d08ce"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "quote",
+      "quote": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Made slowly. Used daily.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Made slowly. Used daily.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    }
+  ],
+  "next_cursor": null,
+  "has_more": false,
+  "type": "block",
+  "block": {},
+  "request_id": "b3343ad1-93c1-53f3-90a1-d95f2c0667b1"
+}

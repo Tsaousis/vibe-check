@@ -1,0 +1,53 @@
+{
+  "object": "page",
+  "id": "82426872-1c62-58f8-bb49-0870130d9e84",
+  "created_time": "2025-09-02T08:14:00.000Z",
+  "last_edited_time": "2026-11-24T15:42:00.000Z",
+  "created_by": {
+    "object": "user",
+    "id": "ce41f3fd-320b-5cf8-bcc7-ecd1580b974a"
+  },
+  "last_edited_by": {
+    "object": "user",
+    "id": "ce41f3fd-320b-5cf8-bcc7-ecd1580b974a"
+  },
+  "cover": null,
+  "icon": {
+    "type": "emoji",
+    "emoji": "✅"
+  },
+  "parent": {
+    "type": "page_id",
+    "page_id": "16456ad3-e31b-5a30-8af9-963c2cf427db"
+  },
+  "archived": false,
+  "in_trash": false,
+  "properties": {
+    "title": {
+      "id": "title",
+      "type": "title",
+      "title": [
+        {
+          "type": "text",
+          "text": {
+            "content": "Do and don't",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "Do and don't",
+          "href": null
+        }
+      ]
+    }
+  },
+  "url": "https://www.notion.so/haldenstudio/Do-and-don-t-824268721c6258f8bb490870130d9e84",
+  "public_url": null,
+  "request_id": "b480d856-00d4-5e69-818c-4154117ec81d"
+}

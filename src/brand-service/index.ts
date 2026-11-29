@@ -11,6 +11,7 @@ import { police } from "./police";
 import { scoutReferences } from "./scout-references";
 import { createStudioFeedbackProposal } from "./studio-feedback";
 import { importBrandbook } from "./import-brandbook";
+import { retrieveBrandContext } from "./brand-context";
 import type { BrandService } from "./types";
 
 export type * from "./types";
@@ -19,6 +20,7 @@ export type { StudioFeedbackInput } from "./studio-feedback";
 export { createStudioFeedbackProposal } from "./studio-feedback";
 export { recordProposal } from "./record";
 export { getClientsDashboard, CLIENTS_EVENT_LIMIT } from "./clients-dashboard";
+export { APPROVAL_PATH, BRAND_CONTEXT_DEFAULT_LIMIT, BRAND_CONTEXT_MAX_LIMIT, brandContextSummary } from "./brand-context";
 export { seedClientsDemo, RetrievalLogNotEmptyError } from "./seed-clients-demo";
 
 export interface BrandServiceDeps {
@@ -126,6 +128,8 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
     police: (brand, kind, content, opts) => police(deps, brand, kind, content, opts),
 
     scoutReferences: (brand, opts) => scoutReferences(deps, brand, opts),
+
+    brandContext: (brand, task, opts) => retrieveBrandContext(deps, brand, task, opts),
   };
 }
 

@@ -15,7 +15,7 @@ const pillars: { id: BrandPillar; label: string }[] = [
   { id: "activation", label: "Activation" },
 ];
 const clients = ["Claude", "Cursor", "n8n", "MCP"];
-const tiktokBrands = new Set(["arbio", "deel", "telli", "qontext"]);
+const tiktokBrands = ["arbio", "deel", "telli", "qontext"];
 
 export default async function Home() {
   const store = getBrandStore();
@@ -125,7 +125,7 @@ export default async function Home() {
           </ul>
         </div>
       </section>
-      <TikTokDemo brands={brands.filter((brand) => tiktokBrands.has(brand))} />
+      <TikTokDemo brands={tiktokBrands} />
     </main>
   );
 }

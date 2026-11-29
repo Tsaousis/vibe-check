@@ -36,9 +36,6 @@ export default async function Home() {
             <Link href="/onboarding" className="inline-flex items-center gap-3 rounded-lg bg-[#1F232B] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#30353F]">
               Build your Brand home <span aria-hidden="true">→</span>
             </Link>
-            <Link href="/wall" className="inline-flex items-center rounded-lg border border-[#D5D7DA] bg-white px-5 py-3 text-sm font-medium transition hover:border-[#A4A7AE]">
-              View live Brands
-            </Link>
           </div>
         </div>
 

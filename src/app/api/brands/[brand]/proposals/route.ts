@@ -7,7 +7,7 @@ import { assertBrandId, getBrandStore } from "@/brand-store";
 export const dynamic = "force-dynamic";
 
 const ProposeBody = z.object({
-  trigger: z.enum(["slack", "studio", "reference", "client_agent", "onboarding", "human"]).default("human"),
+  trigger: z.enum(["slack", "source_sync", "studio", "reference", "client_agent", "onboarding", "human"]).default("human"),
   text: z.string().min(1),
   source: z.object({
     kind: z.enum(SOURCE_KINDS),

@@ -97,6 +97,8 @@ Open:
 - Context view (telli): http://localhost:3000/brands/telli
 - Per-Brand MCP endpoint: `http://localhost:3000/api/mcp/<brand>`
 
+The hackathon MCP endpoint is intentionally unauthenticated. A production deployment should put it behind OAuth and the company's SSO, map the authenticated identity to Brand roles and scopes, and authorize each Brand, Source, File, and tool call. This lets an authorized senior Brand owner approve or automate permitted changes without giving every employee the same access.
+
 ### 3. Demo reset (one command, offline)
 
 Before any demo run or recording, restore the exact clean demo state — drops the ClickHouse database and local Assets, then re-seeds **telli** and **Arbio** only (leaving **Qontext** absent so it can be onboarded live):
@@ -187,6 +189,8 @@ The same app reads Slack (read-only) as a **Source**: every message, thread repl
 | `npm run demo:reset` | Drops DB + Assets and re-seeds `telli` + `arbio` only (`qontext` absent for live onboarding) |
 | `npm run slack` | Starts the Slack Curator bot in Socket Mode |
 | `npm run slack:sync [brand]` | Backfills, then incrementally syncs, Slack into unreviewed Source records |
+| `npm run sources:sync -- <brand> <notion\|figma\|canva> [target]` | Runs one cursor-backed connector sync |
+| `npm run sources:watch -- <brand> <notion\|figma\|canva> [target]` | Keeps polling a connector (`SOURCE_SYNC_INTERVAL_MS`, default 60 seconds) |
 | `npm run tunnel [-- port]` | Opens a `cloudflared` quick tunnel and prints per-Brand MCP URLs |
 | `npm run mcp:smoke -- [url]` | Runs a real MCP client against an endpoint and verifies Brand tools |
 | `npm run events -- [brand] [limit]` | Prints latest Retrieval log events from ClickHouse |
@@ -255,6 +259,22 @@ In the onboarding UI, toggle **Notion** and paste one or more URLs (space-separa
 `src/connectors/canva.ts` reads designs, PNG exports, brand templates, and uploaded-image references through the Canva Connect API. `src/brand-service/canva.ts` stores exports and thumbnails as Assets, measures prominent colours mechanically, and compiles the resulting raw Sources through the same grounded five-pillar compiler. Canva does not expose Brand Kit colours, fonts, or logos through this API, so measured colours stay explicitly observational.
 
 Create an Outside Canva app with `design:meta:read`, `design:content:read`, `asset:read`, and `brandtemplate:meta:read`, set `CANVA_CLIENT_ID` and `CANVA_CLIENT_SECRET`, then run `npm run canva:auth`. The local onboarding UI accepts design URLs or a search query; `npm run canva -- halden --query halden --replay halden` runs the synthetic offline fixture.
+
+### Continuous connected-Source sync
+
+Notion, Figma, and Canva can be polled continuously with `npm run sources:watch`. The first run records a baseline. Later new, changed, or removed provider items append immutable `source_records` Versions and open Change Reviews; they never mutate approved Brand Files directly. Temporary export URLs are excluded from change detection, so a refreshed Canva or Figma download URL does not create a false review.
+
+Every run appends a `source_sync_runs` report with counts, skipped and failed items, Change Review ids, the saved cursor, last successful sync, and actionable retry details. Run one remote sync with:
+
+```http
+POST /api/brands/<brand>/sources/<notion|figma|canva>/sync
+Authorization: Bearer <SOURCE_SYNC_SECRET>
+Content-Type: application/json
+
+{"target":"<page, database, file, design, or search query>"}
+```
+
+`GET` on the same URL returns current sync health. Local requests need no bearer secret. A scheduler or provider webhook relay can call the `POST` endpoint; if the payload omits its target after the baseline, the saved cursor scope is reused.
 
 ---
 

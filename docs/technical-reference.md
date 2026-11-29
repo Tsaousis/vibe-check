@@ -20,6 +20,7 @@ POST /api/mcp/<brand>
 ```
 
 - **Client attribution**: pass `?client=<name>` (or HTTP header `x-vibe-client: <name>`) to tag the Client agent in the Retrieval log; otherwise the request `User-Agent` is recorded.
+- **Authentication boundary**: the hackathon endpoint has no authentication. Production should use OAuth with company SSO, map the authenticated identity to roles and scopes, and enforce authorization per Brand, Source, File, and tool. Human approval remains the default for Brand changes; policy may allow authorized senior roles to auto-approve narrowly scoped changes.
 - **Automatic Retrieval log**: every tool call (including failures) writes one immutable row to ClickHouse `events` (`ts`, `brand`, `client`, `tool`, `args`, `result_summary`, `score`).
 - **Server instructions** (`src/mcp/server.ts`): every MCP session begins with instructions requiring the Client agent to:
   1. Call `get_brand` first, then `get_skill(channel)`, `get_direction`, and `get_references(goal)`.
@@ -112,7 +113,21 @@ Every `brand_police` invocation is written to ClickHouse `events` with `tool = "
 
 ---
 
-## 3. Brand Home Layout & Source Tags
+## 3. Continuous Source Sync
+
+Slack has event-driven and cursor-based incremental ingestion. Notion, Figma, and Canva use the same append-only Source contracts through cursor-based polling:
+
+1. The first run records the provider scope and stable Source ids as a baseline.
+2. Later runs compare content and stable Asset metadata, ignoring expiring download URLs.
+3. New, changed, and removed items append `source_records` Versions.
+4. Changed evidence is sent to the Curator and may open a pending Change Review.
+5. Brand Files remain untouched until an authorized human accepts that review.
+
+`POST /api/brands/{brand}/sources/{kind}/sync` runs a sync for `notion`, `figma`, or `canva`; `GET` returns `SourceSyncStatus`. Remote calls require `Authorization: Bearer <SOURCE_SYNC_SECRET>`. The long-running `sources:watch` CLI polls every `SOURCE_SYNC_INTERVAL_MS`.
+
+Each `SourceSyncRun` records status, counts, skipped and failed items, Change Review ids, cursor, retryability, and the next retry time. Failed runs preserve the previous checkpoint.
+
+## 4. Brand Home Layout & Source Tags
 
 Each Brand home is a Qontext-style tree of Markdown **Files** stored as immutable **Versions** in ClickHouse `file_versions`, paired with binary **Assets** on disk.
 
@@ -188,7 +203,7 @@ Brand Skills under `skills/<brand>-<channel>/SKILL.md` follow the open Agent Ski
 
 ---
 
-## 4. Storage Architecture & Vocabulary
+## 5. Storage Architecture & Vocabulary
 
 - **Vocabulary ([`GLOSSARY.md`](../GLOSSARY.md))**: Strict domain terms are used across code, UI, MCP tools, and docs (*Brand*, *Brand home*, *File*, *Version*, *Rule*, *Source*, *Confidence*, *Conflict*, *Asset*, *Reference*, *Exemplary work*, *Proposal*, *Change review*, *Curator*, *Client agent*, *Skill*, *Creation skill*, *brand-police*, *Verdict*, *Retrieval log*).
 - **Append-only ClickHouse ([`docs/adr/0001-clickhouse-append-only-brand-store.md`](adr/0001-clickhouse-append-only-brand-store.md))**:

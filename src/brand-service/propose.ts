@@ -11,7 +11,7 @@ import type { ProposeInput } from "./types";
  * doesn't state taste (small talk), so callers can stay quiet.
  */
 export async function propose(
-  deps: BrandServiceDeps,
+  deps: Pick<BrandServiceDeps, "store" | "llm">,
   brand: BrandId,
   trigger: ProposalTrigger,
   input: ProposeInput,

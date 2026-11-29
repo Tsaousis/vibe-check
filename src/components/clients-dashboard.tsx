@@ -272,7 +272,7 @@ export function ClientsDashboard({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight text-neutral-950">Clients</h1>
+              <h1 className="text-xl font-semibold tracking-tight text-neutral-950">Agents</h1>
               <span className="rounded-full border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-600">
                 MCP
               </span>
@@ -382,7 +382,7 @@ export function ClientsDashboard({
         </div>
 
         <div className="rounded-xl border border-neutral-200 bg-white px-4 py-3.5">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Avg brand-police</div>
+          <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Avg Brand check</div>
           <div className="mt-1.5 flex items-baseline gap-2">
             {summary.avgScore7d !== null ? (
               <>
@@ -715,8 +715,8 @@ export function ClientsDashboard({
                 <p className="text-xs font-medium text-neutral-700">No off-brand issues caught in the last 7 days</p>
                 <p className="mt-1 text-xs text-neutral-500">
                   {data.offBrandStats.totalChecks > 0
-                    ? `All ${data.offBrandStats.totalChecks} brand-police checks passed cleanly.`
-                    : "When brand-police flags Rule violations, the top recurring issues rank here."}
+                    ? `All ${data.offBrandStats.totalChecks} Brand checks passed cleanly.`
+                    : "When a Brand check flags Rule violations, the top recurring issues rank here."}
                 </p>
               </div>
             ) : (

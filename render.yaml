@@ -1,0 +1,53 @@
+# Render Blueprint: one free web service runs the Next.js app, the MCP endpoints and the Slack Curator bot.
+# ClickHouse Cloud holds the Brand homes; Assets live in Google Drive (the free instance has no persistent disk).
+services:
+  - type: web
+    name: vibe-check
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:render
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VIBE_LOCAL_OWNER
+        value: "1"
+      - key: CLICKHOUSE_URL
+        sync: false
+      - key: CLICKHOUSE_USER
+        sync: false
+      - key: CLICKHOUSE_PASSWORD
+        sync: false
+      - key: CLICKHOUSE_DATABASE
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: SLACK_BOT_TOKEN
+        sync: false
+      - key: SLACK_APP_TOKEN
+        sync: false
+      - key: SLACK_SIGNING_SECRET
+        sync: false
+      - key: SLACK_BRAND
+        sync: false
+      - key: SLACK_WATCH_CHANNELS
+        sync: false
+      - key: FIGMA_TOKEN
+        sync: false
+      - key: NOTION_TOKEN
+        sync: false
+      - key: GOOGLE_DRIVE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_DRIVE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_DRIVE_FOLDER
+        sync: false
+      - key: GOOGLE_DRIVE_REFRESH_TOKEN
+        sync: false

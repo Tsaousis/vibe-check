@@ -325,6 +325,10 @@ Content-Type: application/json
 
 ---
 
+## Hosting on Render (free tier)
+
+`render.yaml` describes one free Render web service (`npm run start:render`: migrate, then the Next.js app with MCP plus the Slack Curator bot in the same process). It uses ClickHouse Cloud for Brand homes and Google Drive for Assets (`GOOGLE_DRIVE_*`), because the free instance has no persistent disk. Free services sleep after 15 minutes without traffic, which also stops the Slack bot; `.github/workflows/keep-awake.yml` pings the service every 10 minutes (set the `RENDER_URL` repository variable if the URL differs). `VIBE_LOCAL_OWNER=1` lets every visitor approve Proposals; remove it to require `VIBE_AUTH_TOKENS`. Run only one Slack bot per Slack app: stop local `npm run slack` while Render runs it.
+
 ## Environment variables
 
 See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `GOOGLE_DRIVE_*`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `NOTION_TOKEN`, `CANVA_*`, `SOURCE_SYNC_SECRET`, `SOURCE_SYNC_INTERVAL_MS`, `VIBE_AUTH_TOKENS`, `VIBE_AUTH_PROXY_SECRET`, `AIKIDO_*`, `VIBE_RECORDED_FIXTURES`). Optional, not in the example: `VIBE_LOCAL_OWNER`, `BRAND_POLICE_FILE_ROOTS`, `FFMPEG_PATH`, `FFPROBE_PATH`. `.env`, `.env.local`, and `.canva-token.json` are gitignored; never commit secrets.

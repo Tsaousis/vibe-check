@@ -122,6 +122,8 @@ export interface SourceSelectionConfig {
     slack: boolean;
     slackChannel: string;
     brandbook: boolean;
+    notion: boolean;
+    notionUrls: string;
   };
 }
 
@@ -895,6 +897,9 @@ export function buildReadSummary(config: SourceSelectionConfig): string {
   }
   if (config.connectors.canva) {
     parts.push(config.connectors.canvaTarget.trim() ? "your chosen Canva designs" : "your recent Canva designs");
+  }
+  if (config.connectors.notion) {
+    parts.push(config.connectors.notionUrls.trim() ? "your Notion pages" : "Notion (add a page URL)");
   }
   if (config.connectors.slack) {
     const ch = config.connectors.slackChannel.trim() || "#brand";

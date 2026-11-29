@@ -164,6 +164,10 @@ export async function POST(req: Request) {
   if (connectors.includes("canva") && !isLocalRequest(req)) {
     return Response.json({ error: "Canva import is only available from the local app (http://localhost)." }, { status: 403 });
   }
+  // Same for Notion: it reads with the server's NOTION_TOKEN.
+  if (connectors.includes("notion") && !isLocalRequest(req)) {
+    return Response.json({ error: "Notion import is only available from the local app (http://localhost)." }, { status: 403 });
+  }
 
   const service = getBrandService();
   const abort = new AbortController();

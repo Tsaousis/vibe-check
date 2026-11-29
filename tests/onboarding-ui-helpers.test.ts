@@ -225,6 +225,8 @@ describe("OnboardEvent state reduction", () => {
         slack: true,
         slackChannel: "#brand",
         brandbook: false,
+        notion: false,
+        notionUrls: "",
       },
     };
     expect(buildReadSummary(cfg)).toBe(

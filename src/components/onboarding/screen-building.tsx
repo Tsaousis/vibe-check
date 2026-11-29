@@ -22,6 +22,7 @@ const SOURCE_PILL_COLORS: Record<string, string> = {
   brandbook: "bg-violet-50 text-violet-700 border-violet-200/70",
   figma: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200/70",
   canva: "bg-cyan-50 text-cyan-700 border-cyan-200/70",
+  notion: "bg-stone-100 text-stone-700 border-stone-200/80",
   slack: "bg-amber-50 text-amber-800 border-amber-200/70",
   instagram: "bg-rose-50 text-rose-700 border-rose-200/70",
   tiktok: "bg-neutral-100 text-neutral-700 border-neutral-200/80",

@@ -1,0 +1,2398 @@
+{
+  "_note": "SYNTHETIC: hand-written Notion API responses (Notion-Version 2026-03-11) for the fictional brand Halden, a Copenhagen ceramics/homeware studio (slug `halden`). Not recorded from a real workspace; ids, URLs and content are invented.",
+  "targets": [
+    "https://www.notion.so/halden/Brand-voice-4a1d0001c0de4e57a1de000000000001",
+    "https://www.notion.so/halden/Do-and-don-t-4a1d0002c0de4e57a1de000000000002?pvs=4",
+    "https://www.notion.so/halden/4a1d0003c0de4e57a1de000000000003?v=4a1d0063c0de4e57a1de000000000063"
+  ],
+  "responses": {
+    "GET /v1/pages/4a1d0001-c0de-4e57-a1de-000000000001": {
+      "status": 200,
+      "json": {
+        "object": "page",
+        "id": "4a1d0001-c0de-4e57-a1de-000000000001",
+        "created_time": "2026-11-20T09:00:00.000Z",
+        "last_edited_time": "2026-11-20T09:00:00.000Z",
+        "in_trash": false,
+        "is_locked": false,
+        "parent": {
+          "type": "workspace",
+          "workspace": true
+        },
+        "url": "https://www.notion.so/halden/Brand-voice-4a1d0001c0de4e57a1de000000000001",
+        "public_url": null,
+        "icon": null,
+        "cover": null,
+        "properties": {
+          "title": {
+            "id": "title",
+            "type": "title",
+            "title": [
+              {
+                "type": "text",
+                "text": {
+                  "content": "Brand voice",
+                  "link": null
+                },
+                "annotations": {
+                  "bold": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false,
+                  "code": false,
+                  "color": "default"
+                },
+                "plain_text": "Brand voice",
+                "href": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "GET /v1/blocks/4a1d0001-c0de-4e57-a1de-000000000001/children?page_size=100": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [
+          {
+            "object": "block",
+            "id": "4a1d0064-c0de-4e57-a1de-000000000064",
+            "type": "heading_1",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "heading_1": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "How Halden sounds",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "How Halden sounds",
+                  "href": null
+                }
+              ],
+              "is_toggleable": false,
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0065-c0de-4e57-a1de-000000000065",
+            "type": "paragraph",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "paragraph": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Halden is a small ceramics studio in Nordhavn, Copenhagen. We write the way we throw: slowly, by hand, with nothing extra.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Halden is a small ceramics studio in Nordhavn, Copenhagen. We write the way we throw: slowly, by hand, with nothing extra.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0066-c0de-4e57-a1de-000000000066",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Write short, plain sentences. One idea per sentence.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Write short, plain sentences. One idea per sentence.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0067-c0de-4e57-a1de-000000000067",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Name the material: ",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Name the material: ",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "stoneware",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": true,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "stoneware",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": ", ",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": ", ",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "porcelain",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": true,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "porcelain",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": ", ",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": ", ",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "ash glaze",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": true,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "ash glaze",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": ". Never \"premium materials\".",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": ". Never \"premium materials\".",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0069-c0de-4e57-a1de-000000000069",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": true,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Speak as \"we\" (the studio) and to \"you\"; never \"customers\" or \"users\".",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Speak as \"we\" (the studio) and to \"you\"; never \"customers\" or \"users\".",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d006a-c0de-4e57-a1de-00000000006a",
+            "type": "numbered_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "numbered_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Lead with the object, then the person who made it.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Lead with the object, then the person who made it.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d006b-c0de-4e57-a1de-00000000006b",
+            "type": "callout",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "callout": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Every piece is made in Nordhavn. Say so when it matters, not in every line.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Every piece is made in Nordhavn. Say so when it matters, not in every line.",
+                  "href": null
+                }
+              ],
+              "icon": {
+                "type": "emoji",
+                "emoji": "🏺"
+              },
+              "color": "gray_background"
+            }
+          }
+        ],
+        "next_cursor": "4a1d0001-c0de-4e57-a1de-000000000001:1",
+        "has_more": true,
+        "type": "block",
+        "block": {}
+      }
+    },
+    "GET /v1/blocks/4a1d0069-c0de-4e57-a1de-000000000069/children?page_size=100": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [
+          {
+            "object": "block",
+            "id": "4a1d0068-c0de-4e57-a1de-000000000068",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Say \"pieces\", not \"products\".",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Say \"pieces\", not \"products\".",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "type": "block",
+        "block": {}
+      }
+    },
+    "GET /v1/blocks/4a1d0001-c0de-4e57-a1de-000000000001/children?page_size=100&start_cursor=4a1d0001-c0de-4e57-a1de-000000000001:1": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [
+          {
+            "object": "block",
+            "id": "4a1d006c-c0de-4e57-a1de-00000000006c",
+            "type": "heading_2",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "heading_2": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "What we value",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "What we value",
+                  "href": null
+                }
+              ],
+              "is_toggleable": false,
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d006d-c0de-4e57-a1de-00000000006d",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Slowness over seasons: we release when the kiln is ready, not when the calendar says so.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Slowness over seasons: we release when the kiln is ready, not when the calendar says so.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d006e-c0de-4e57-a1de-00000000006e",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Repair over replace: we mend chipped Halden pieces for free, with ",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Repair over replace: we mend chipped Halden pieces for free, with ",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "kintsugi",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": true,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "kintsugi",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "-style gold seams.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "-style gold seams.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d006f-c0de-4e57-a1de-00000000006f",
+            "type": "heading_2",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "heading_2": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Words we use",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Words we use",
+                  "href": null
+                }
+              ],
+              "is_toggleable": false,
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0074-c0de-4e57-a1de-000000000074",
+            "type": "table",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": true,
+            "in_trash": false,
+            "table": {
+              "table_width": 2,
+              "has_column_header": true,
+              "has_row_header": false
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0076-c0de-4e57-a1de-000000000076",
+            "type": "toggle",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": true,
+            "in_trash": false,
+            "toggle": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Write numbers as digits: 4 mugs, 2 glazes.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Write numbers as digits: 4 mugs, 2 glazes.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0077-c0de-4e57-a1de-000000000077",
+            "type": "image",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "image": {
+              "type": "external",
+              "external": {
+                "url": "https://images.example.com/halden/ash-glaze-bowls.jpg"
+              },
+              "caption": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Ash glaze bowls in studio light",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Ash glaze bowls in studio light",
+                  "href": null
+                }
+              ]
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0005-c0de-4e57-a1de-000000000005",
+            "type": "child_page",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": true,
+            "in_trash": false,
+            "child_page": {
+              "title": "Colour & clay"
+            }
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "type": "block",
+        "block": {}
+      }
+    },
+    "GET /v1/blocks/4a1d0074-c0de-4e57-a1de-000000000074/children?page_size=100": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [
+          {
+            "object": "block",
+            "id": "4a1d0070-c0de-4e57-a1de-000000000070",
+            "type": "table_row",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "table_row": {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Say",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Say",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Instead of",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Instead of",
+                    "href": null
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0071-c0de-4e57-a1de-000000000071",
+            "type": "table_row",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "table_row": {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "glaze",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "glaze",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "finish",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "finish",
+                    "href": null
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0072-c0de-4e57-a1de-000000000072",
+            "type": "table_row",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "table_row": {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "pieces",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "pieces",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "products",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "products",
+                    "href": null
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0073-c0de-4e57-a1de-000000000073",
+            "type": "table_row",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "table_row": {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "studio",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "studio",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "brand",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "brand",
+                    "href": null
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "type": "block",
+        "block": {}
+      }
+    },
+    "GET /v1/blocks/4a1d0076-c0de-4e57-a1de-000000000076/children?page_size=100": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [
+          {
+            "object": "block",
+            "id": "4a1d0075-c0de-4e57-a1de-000000000075",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Except at the start of a sentence.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Except at the start of a sentence.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "type": "block",
+        "block": {}
+      }
+    },
+    "GET /v1/pages/4a1d0002-c0de-4e57-a1de-000000000002": {
+      "status": 200,
+      "json": {
+        "object": "page",
+        "id": "4a1d0002-c0de-4e57-a1de-000000000002",
+        "created_time": "2026-11-20T09:00:00.000Z",
+        "last_edited_time": "2026-11-20T09:00:00.000Z",
+        "in_trash": false,
+        "is_locked": false,
+        "parent": {
+          "type": "workspace",
+          "workspace": true
+        },
+        "url": "https://www.notion.so/halden/Do-and-don-t-4a1d0002c0de4e57a1de000000000002",
+        "public_url": null,
+        "icon": null,
+        "cover": null,
+        "properties": {
+          "title": {
+            "id": "title",
+            "type": "title",
+            "title": [
+              {
+                "type": "text",
+                "text": {
+                  "content": "Do and don't",
+                  "link": null
+                },
+                "annotations": {
+                  "bold": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false,
+                  "code": false,
+                  "color": "default"
+                },
+                "plain_text": "Do and don't",
+                "href": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "GET /v1/blocks/4a1d0002-c0de-4e57-a1de-000000000002/children?page_size=100": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [
+          {
+            "object": "block",
+            "id": "4a1d0084-c0de-4e57-a1de-000000000084",
+            "type": "paragraph",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "paragraph": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "A one-page cheat sheet for anyone writing or shooting for Halden, including agencies and AI agents.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "A one-page cheat sheet for anyone writing or shooting for Halden, including agencies and AI agents.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0085-c0de-4e57-a1de-000000000085",
+            "type": "heading_2",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "heading_2": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Do",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Do",
+                  "href": null
+                }
+              ],
+              "is_toggleable": false,
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0086-c0de-4e57-a1de-000000000086",
+            "type": "to_do",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "to_do": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Show the maker's hand: fingerprints, throwing lines, glaze drips.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Show the maker's hand: fingerprints, throwing lines, glaze drips.",
+                  "href": null
+                }
+              ],
+              "checked": true,
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0087-c0de-4e57-a1de-000000000087",
+            "type": "to_do",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "to_do": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Mention care in plain words: dishwasher-safe or not, oven-safe or not.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Mention care in plain words: dishwasher-safe or not, oven-safe or not.",
+                  "href": null
+                }
+              ],
+              "checked": false,
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0088-c0de-4e57-a1de-000000000088",
+            "type": "heading_2",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "heading_2": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Don't",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Don't",
+                  "href": null
+                }
+              ],
+              "is_toggleable": false,
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0089-c0de-4e57-a1de-000000000089",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Use discount language like \"sale\", \"deal\" or \"% off\".",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Use discount language like \"sale\", \"deal\" or \"% off\".",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d008a-c0de-4e57-a1de-00000000008a",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Never use exclamation marks.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Never use exclamation marks.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d008b-c0de-4e57-a1de-00000000008b",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Call anything \"handmade\" unless it was thrown and glazed in our studio.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Call anything \"handmade\" unless it was thrown and glazed in our studio.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d008c-c0de-4e57-a1de-00000000008c",
+            "type": "heading_3",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "heading_3": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Imagery",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Imagery",
+                  "href": null
+                }
+              ],
+              "is_toggleable": false,
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d008d-c0de-4e57-a1de-00000000008d",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Props that compete with the piece: no flowers, no food styling.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Props that compete with the piece: no flowers, no food styling.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "type": "block",
+        "block": {}
+      }
+    },
+    "GET /v1/databases/4a1d0003-c0de-4e57-a1de-000000000003": {
+      "status": 200,
+      "json": {
+        "object": "database",
+        "id": "4a1d0003-c0de-4e57-a1de-000000000003",
+        "title": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Campaigns",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Campaigns",
+            "href": null
+          }
+        ],
+        "description": [],
+        "parent": {
+          "type": "workspace",
+          "workspace": true
+        },
+        "is_inline": false,
+        "in_trash": false,
+        "is_locked": false,
+        "created_time": "2026-11-20T09:00:00.000Z",
+        "last_edited_time": "2026-11-20T09:00:00.000Z",
+        "data_sources": [
+          {
+            "id": "4a1d0004-c0de-4e57-a1de-000000000004",
+            "name": "Campaigns"
+          }
+        ],
+        "icon": null,
+        "cover": null,
+        "url": "https://www.notion.so/halden/Campaigns-4a1d0003c0de4e57a1de000000000003",
+        "public_url": null
+      }
+    },
+    "POST /v1/data_sources/4a1d0004-c0de-4e57-a1de-000000000004/query {\"page_size\":23}": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [
+          {
+            "object": "page",
+            "id": "4a1d0006-c0de-4e57-a1de-000000000006",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "in_trash": false,
+            "is_locked": false,
+            "parent": {
+              "type": "data_source_id",
+              "data_source_id": "4a1d0004-c0de-4e57-a1de-000000000004",
+              "database_id": "4a1d0003-c0de-4e57-a1de-000000000003"
+            },
+            "url": "https://www.notion.so/halden/winter-kiln-opening-4a1d0006c0de4e57a1de000000000006",
+            "public_url": null,
+            "icon": null,
+            "cover": null,
+            "properties": {
+              "Name": {
+                "id": "title",
+                "type": "title",
+                "title": [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Winter Kiln Opening",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Winter Kiln Opening",
+                    "href": null
+                  }
+                ]
+              },
+              "Status": {
+                "id": "st",
+                "type": "status",
+                "status": {
+                  "id": "s",
+                  "name": "Live",
+                  "color": "green"
+                }
+              },
+              "Channel": {
+                "id": "ch",
+                "type": "multi_select",
+                "multi_select": [
+                  {
+                    "id": "Instagram",
+                    "name": "Instagram",
+                    "color": "default"
+                  },
+                  {
+                    "id": "Newsletter",
+                    "name": "Newsletter",
+                    "color": "default"
+                  }
+                ]
+              },
+              "Launch": {
+                "id": "la",
+                "type": "date",
+                "date": {
+                  "start": "2026-12-05",
+                  "end": null,
+                  "time_zone": null
+                }
+              },
+              "Key message": {
+                "id": "km",
+                "type": "rich_text",
+                "rich_text": [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Open studio weekend: watch the last firing of the year.",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Open studio weekend: watch the last firing of the year.",
+                    "href": null
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "object": "page",
+            "id": "4a1d0007-c0de-4e57-a1de-000000000007",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "in_trash": false,
+            "is_locked": false,
+            "parent": {
+              "type": "data_source_id",
+              "data_source_id": "4a1d0004-c0de-4e57-a1de-000000000004",
+              "database_id": "4a1d0003-c0de-4e57-a1de-000000000003"
+            },
+            "url": "https://www.notion.so/halden/ash-glaze-series-4a1d0007c0de4e57a1de000000000007",
+            "public_url": null,
+            "icon": null,
+            "cover": null,
+            "properties": {
+              "Name": {
+                "id": "title",
+                "type": "title",
+                "title": [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Ash Glaze Series",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Ash Glaze Series",
+                    "href": null
+                  }
+                ]
+              },
+              "Status": {
+                "id": "st",
+                "type": "status",
+                "status": {
+                  "id": "s",
+                  "name": "Planned",
+                  "color": "green"
+                }
+              },
+              "Channel": {
+                "id": "ch",
+                "type": "multi_select",
+                "multi_select": [
+                  {
+                    "id": "Instagram",
+                    "name": "Instagram",
+                    "color": "default"
+                  }
+                ]
+              },
+              "Launch": {
+                "id": "la",
+                "type": "date",
+                "date": {
+                  "start": "2027-02-14",
+                  "end": null,
+                  "time_zone": null
+                }
+              },
+              "Key message": {
+                "id": "km",
+                "type": "rich_text",
+                "rich_text": [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Twelve bowls glazed with ash from our own wood stove.",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Twelve bowls glazed with ash from our own wood stove.",
+                    "href": null
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "next_cursor": "campaigns:2",
+        "has_more": true,
+        "type": "page_or_data_source",
+        "page_or_data_source": {}
+      }
+    },
+    "GET /v1/blocks/4a1d0006-c0de-4e57-a1de-000000000006/children?page_size=100": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [
+          {
+            "object": "block",
+            "id": "4a1d008e-c0de-4e57-a1de-00000000008e",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Show the kiln being opened, not finished product shots.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Show the kiln being opened, not finished product shots.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "type": "block",
+        "block": {}
+      }
+    },
+    "GET /v1/blocks/4a1d0007-c0de-4e57-a1de-000000000007/children?page_size=100": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [],
+        "next_cursor": null,
+        "has_more": false,
+        "type": "block",
+        "block": {}
+      }
+    },
+    "POST /v1/data_sources/4a1d0004-c0de-4e57-a1de-000000000004/query {\"page_size\":21,\"start_cursor\":\"campaigns:2\"}": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [
+          {
+            "object": "page",
+            "id": "4a1d0008-c0de-4e57-a1de-000000000008",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "in_trash": false,
+            "is_locked": false,
+            "parent": {
+              "type": "data_source_id",
+              "data_source_id": "4a1d0004-c0de-4e57-a1de-000000000004",
+              "database_id": "4a1d0003-c0de-4e57-a1de-000000000003"
+            },
+            "url": "https://www.notion.so/halden/repair-days-4a1d0008c0de4e57a1de000000000008",
+            "public_url": null,
+            "icon": null,
+            "cover": null,
+            "properties": {
+              "Name": {
+                "id": "title",
+                "type": "title",
+                "title": [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Repair Days",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Repair Days",
+                    "href": null
+                  }
+                ]
+              },
+              "Status": {
+                "id": "st",
+                "type": "status",
+                "status": {
+                  "id": "s",
+                  "name": "Done",
+                  "color": "green"
+                }
+              },
+              "Channel": {
+                "id": "ch",
+                "type": "multi_select",
+                "multi_select": [
+                  {
+                    "id": "In-store",
+                    "name": "In-store",
+                    "color": "default"
+                  }
+                ]
+              },
+              "Launch": {
+                "id": "la",
+                "type": "date",
+                "date": {
+                  "start": "2026-10-10",
+                  "end": "2026-10-12",
+                  "time_zone": null
+                }
+              },
+              "Key message": {
+                "id": "km",
+                "type": "rich_text",
+                "rich_text": [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Bring your chipped Halden piece; we mend it for free.",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Bring your chipped Halden piece; we mend it for free.",
+                    "href": null
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "type": "page_or_data_source",
+        "page_or_data_source": {}
+      }
+    },
+    "GET /v1/blocks/4a1d0008-c0de-4e57-a1de-000000000008/children?page_size=100": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [],
+        "next_cursor": null,
+        "has_more": false,
+        "type": "block",
+        "block": {}
+      }
+    },
+    "GET /v1/pages/4a1d0005-c0de-4e57-a1de-000000000005": {
+      "status": 200,
+      "json": {
+        "object": "page",
+        "id": "4a1d0005-c0de-4e57-a1de-000000000005",
+        "created_time": "2026-11-20T09:00:00.000Z",
+        "last_edited_time": "2026-11-20T09:00:00.000Z",
+        "in_trash": false,
+        "is_locked": false,
+        "parent": {
+          "type": "page_id",
+          "page_id": "4a1d0001-c0de-4e57-a1de-000000000001"
+        },
+        "url": "https://www.notion.so/halden/Colour-clay-4a1d0005c0de4e57a1de000000000005",
+        "public_url": null,
+        "icon": null,
+        "cover": null,
+        "properties": {
+          "title": {
+            "id": "title",
+            "type": "title",
+            "title": [
+              {
+                "type": "text",
+                "text": {
+                  "content": "Colour & clay",
+                  "link": null
+                },
+                "annotations": {
+                  "bold": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false,
+                  "code": false,
+                  "color": "default"
+                },
+                "plain_text": "Colour & clay",
+                "href": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "GET /v1/blocks/4a1d0005-c0de-4e57-a1de-000000000005/children?page_size=100": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [
+          {
+            "object": "block",
+            "id": "4a1d0078-c0de-4e57-a1de-000000000078",
+            "type": "heading_2",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "heading_2": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Palette",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Palette",
+                  "href": null
+                }
+              ],
+              "is_toggleable": false,
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d007d-c0de-4e57-a1de-00000000007d",
+            "type": "table",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": true,
+            "in_trash": false,
+            "table": {
+              "table_width": 3,
+              "has_column_header": true,
+              "has_row_header": false
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d007e-c0de-4e57-a1de-00000000007e",
+            "type": "heading_2",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "heading_2": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Typography",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Typography",
+                  "href": null
+                }
+              ],
+              "is_toggleable": false,
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d007f-c0de-4e57-a1de-00000000007f",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Headlines in ",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Headlines in ",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Canela Light",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": true,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Canela Light",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": ", sentence case.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": ", sentence case.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0080-c0de-4e57-a1de-000000000080",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Body text in ",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Body text in ",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Söhne",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": true,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Söhne",
+                  "href": null
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "content": ", 16 px minimum.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": ", 16 px minimum.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0081-c0de-4e57-a1de-000000000081",
+            "type": "heading_2",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "heading_2": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Photography",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Photography",
+                  "href": null
+                }
+              ],
+              "is_toggleable": false,
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0082-c0de-4e57-a1de-000000000082",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Daylight only, from the studio's north windows.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Daylight only, from the studio's north windows.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d0083-c0de-4e57-a1de-000000000083",
+            "type": "bulleted_list_item",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "bulleted_list_item": {
+              "rich_text": [
+                {
+                  "type": "text",
+                  "text": {
+                    "content": "Hands at work are welcome; faces are never the subject.",
+                    "link": null
+                  },
+                  "annotations": {
+                    "bold": false,
+                    "italic": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "code": false,
+                    "color": "default"
+                  },
+                  "plain_text": "Hands at work are welcome; faces are never the subject.",
+                  "href": null
+                }
+              ],
+              "color": "default"
+            }
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "type": "block",
+        "block": {}
+      }
+    },
+    "GET /v1/blocks/4a1d007d-c0de-4e57-a1de-00000000007d/children?page_size=100": {
+      "status": 200,
+      "json": {
+        "object": "list",
+        "results": [
+          {
+            "object": "block",
+            "id": "4a1d0079-c0de-4e57-a1de-000000000079",
+            "type": "table_row",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "table_row": {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Name",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Name",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Hex",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Hex",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Use",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Use",
+                    "href": null
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d007a-c0de-4e57-a1de-00000000007a",
+            "type": "table_row",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "table_row": {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Kiln White",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Kiln White",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "#F2EEE6",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "#F2EEE6",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Backgrounds",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Backgrounds",
+                    "href": null
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d007b-c0de-4e57-a1de-00000000007b",
+            "type": "table_row",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "table_row": {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Clay",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Clay",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "#B86B4B",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "#B86B4B",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Accent, at most one per layout",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Accent, at most one per layout",
+                    "href": null
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "object": "block",
+            "id": "4a1d007c-c0de-4e57-a1de-00000000007c",
+            "type": "table_row",
+            "created_time": "2026-11-20T09:00:00.000Z",
+            "last_edited_time": "2026-11-20T09:00:00.000Z",
+            "has_children": false,
+            "in_trash": false,
+            "table_row": {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Nordhavn Blue",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Nordhavn Blue",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "#2E4A5C",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "#2E4A5C",
+                    "href": null
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "Text and headlines",
+                      "link": null
+                    },
+                    "annotations": {
+                      "bold": false,
+                      "italic": false,
+                      "strikethrough": false,
+                      "underline": false,
+                      "code": false,
+                      "color": "default"
+                    },
+                    "plain_text": "Text and headlines",
+                    "href": null
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false,
+        "type": "block",
+        "block": {}
+      }
+    }
+  }
+}

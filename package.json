@@ -14,6 +14,7 @@
     "figma": "tsx scripts/figma.ts",
     "canva": "tsx scripts/canva.ts",
     "canva:auth": "tsx scripts/canva-auth.ts",
+    "notion": "tsx scripts/notion.ts",
     "test": "vitest run",
     "tunnel": "bash scripts/tunnel.sh",
     "mcp:smoke": "tsx scripts/mcp-smoke.ts",

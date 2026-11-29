@@ -48,6 +48,11 @@ export function canvaConfig() {
   };
 }
 
+/** Notion personal access token or internal connection token, both Bearer (empty when not configured). */
+export function notionToken(): string {
+  return (process.env.NOTION_TOKEN || "").trim();
+}
+
 export function slackConfig() {
   return {
     botToken: process.env.SLACK_BOT_TOKEN ?? "",

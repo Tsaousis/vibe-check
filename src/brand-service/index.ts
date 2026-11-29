@@ -4,6 +4,7 @@ import { getBrandStore, type BrandStore } from "@/brand-store";
 import { canvaTargetOptions } from "@/connectors/canva";
 import { onboardCanva } from "./canva";
 import { onboardFigma } from "./figma";
+import { onboardNotion } from "./notion";
 import { buildChanges, propose } from "./propose";
 import type { SkillWriter } from "./skills";
 import { createAgentSkillWriter } from "./agent-skills";
@@ -56,6 +57,10 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
       }
       if (!options.research && connectors.length === 1 && connectors[0] === "canva") {
         yield* onboardCanva({ store }, brand, canvaTargetOptions(options.targets?.canva));
+        return;
+      }
+      if (!options.research && connectors.length === 1 && connectors[0] === "notion" && options.targets?.notion) {
+        yield* onboardNotion({ store }, brand, options.targets.notion);
         return;
       }
       yield* onboardWebsite(deps, brand, url, options);

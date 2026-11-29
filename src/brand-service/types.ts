@@ -84,6 +84,45 @@ export interface BrandbookImportInput {
   maxPages?: number;
 }
 
+/** `.system/approval.json`: a human approved this Brand graph generation for Client agents. */
+export interface BrandApproval {
+  status: "approved";
+  approved_at: string;
+  approved_by: string;
+  /** File Version of `.system/brand-graph.json` that was approved. */
+  graph_version?: number;
+  /** `generated_at` of the approved Brand graph. */
+  graph_generated_at?: string;
+}
+
+/** One grounded atom from the approved Brand graph, with its Sources and where it lives in the Brand home. */
+export interface BrandContextAtom {
+  id: string;
+  pillar: "dna" | "strategy" | "identity" | "expression" | "activation";
+  topic: string;
+  kind: "fact" | "rule" | "example" | "relationship";
+  statement: string;
+  value?: string;
+  path: string;
+  sources: RuleSource[];
+  confidence: number;
+  stability: "slow" | "medium" | "fast";
+  score: number;
+}
+
+export interface BrandContext {
+  brand: BrandId;
+  task: string;
+  approved: boolean;
+  /** Why nothing was returned when `approved` is false. */
+  reason?: string;
+  approval?: BrandApproval;
+  limit: number;
+  /** Relevant atoms before the limit. */
+  total: number;
+  atoms: BrandContextAtom[];
+}
+
 /**
  * brand-service: the second seam. The UI, Slack bot, MCP tools and onboarding call this for
  * workflows and mutations, never the agents directly; plain reads may use brand-store.
@@ -101,4 +140,6 @@ export interface BrandService {
   reject(brand: BrandId, proposalId: string, opts?: { decidedBy?: string; reason?: string }): Promise<Proposal>;
   police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string; log?: boolean }): Promise<PoliceResult>;
   scoutReferences(brand: BrandId, opts?: { category?: string; k?: number }): Promise<ScoutedReference[]>;
+  /** Task-relevant Rules and facts from the approved Brand graph only; logged to the Retrieval log. */
+  brandContext(brand: BrandId, task: string, opts?: { limit?: number; pillars?: BrandContextAtom["pillar"][]; client?: string; log?: boolean }): Promise<BrandContext>;
 }

@@ -11,3 +11,4 @@ export { answerConflict, readConflicts, CONFLICTS_PATH, MAX_QUESTIONS, type Conf
 export { BRAND_FILES } from "./render";
 export { GRAPH_PATH, PILLAR_LABELS, compiledPaths, parseGraph, type BrandGraph } from "./compiler";
 export type { BrandAtom, BrandPillar } from "./compiler-schema";
+export { APPROVAL_PATH, approvedGraph, parseApproval, type ApprovedGraph, type GraphApproval } from "./approval";

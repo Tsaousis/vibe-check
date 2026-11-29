@@ -1,9 +1,12 @@
 import type { BrandService } from "@/brand-service";
+import type { BrandStore } from "@/brand-store";
 import type { BrandId, Proposal, Rule } from "@/domain";
 import { decidedBlocks, proposalBlocks, type SlackBlock } from "./blocks";
+import { answerQuestion, explainRule, routeIntent, validateContent, type SlackFile } from "./intents";
 
 /**
- * Slack-free core of the Curator bot: message -> Proposal -> Change review.
+ * Slack-free core of the Curator bot. Mentions are routed to an answer, a brand-police check, a Rule
+ * explanation, or (by default) message -> Proposal -> Change review.
  * bot.ts wires these to @slack/bolt; tests call them directly.
  */
 
@@ -20,6 +23,8 @@ export interface SlackMessage {
   /** Our bot user id, to detect mentions. */
   botUserId?: string;
   date?: Date;
+  /** Files shared with the message (images can be checked against the Brand). */
+  files?: SlackFile[];
 }
 
 export type FlowResult =
@@ -35,6 +40,10 @@ export interface SlackReply {
 export interface FlowOptions {
   /** Whether untagged messages in this channel are read. */
   isWatched: (channelName: string) => boolean;
+  /** Reads the Brand home to answer questions and explain Rules; without it every mention is taste to propose. */
+  store?: BrandStore;
+  /** Downloads a shared Slack file (bot token, files:read). */
+  download?: (url: string) => Promise<Uint8Array>;
 }
 
 export const NOTHING_TO_ADD =
@@ -59,6 +68,13 @@ export async function handleMessage(service: BrandService, msg: SlackMessage, op
   const mentioned = isMention(msg.text, msg.botUserId);
   if (!mentioned && !opts.isWatched(msg.channelName)) return { kind: "ignore" };
   const text = mentioned ? stripMention(msg.text, msg.botUserId) : msg.text.trim();
+  const files = msg.files ?? [];
+  if (mentioned) {
+    const intent = routeIntent(text, files);
+    if (intent === "validate") return { kind: "reply", text: await validateContent(service, msg.brand, text, files, opts.download) };
+    if (opts.store && intent === "ask") return { kind: "reply", text: await answerQuestion(service, opts.store, msg.brand, text) };
+    if (opts.store && intent === "explain") return { kind: "reply", text: await explainRule(service, opts.store, msg.brand, text) };
+  }
   if (!text || (!mentioned && tooShortForTaste(text))) return mentioned ? { kind: "reply", text: NOTHING_TO_ADD } : { kind: "ignore" };
 
   const date = (msg.date ?? new Date()).toISOString().slice(0, 10);

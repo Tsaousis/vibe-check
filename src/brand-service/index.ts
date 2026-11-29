@@ -12,6 +12,9 @@ import { police } from "./police";
 import { scoutReferences } from "./scout-references";
 import { createStudioFeedbackProposal } from "./studio-feedback";
 import { importBrandbook } from "./import-brandbook";
+import { slackSyncStatus, syncSlackSource } from "./sync-slack";
+import { createSlackClient, type SlackClient } from "@/connectors/slack";
+import { slackConfig, slackSourceConfig } from "@/lib/env";
 import { retrieveBrandContext } from "./brand-context";
 import type { BrandService } from "./types";
 
@@ -31,6 +34,8 @@ export interface BrandServiceDeps {
   research: Research;
   /** Regenerates Skills on accept; defaults to the agent Skill writer (rule-section writer as fallback). */
   skillWriter?: SkillWriter;
+  /** Read-only Slack access for the Slack Source; absent when SLACK_BOT_TOKEN is not set. */
+  slack?: SlackClient;
 }
 
 export class NotImplementedError extends Error {
@@ -132,6 +137,21 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
 
     scoutReferences: (brand, opts) => scoutReferences(deps, brand, opts),
 
+    syncSlack: (brand, { propose: curate = slackSourceConfig().propose, ...opts } = {}) =>
+      syncSlackSource(deps, brand, {
+        ...opts,
+        propose: curate
+          ? (source) =>
+              propose(deps, brand, "slack", {
+                text: source.text,
+                source: { kind: "slack", detail: source.url.replace(/^https?:\/\//, "") },
+                context: { trigger: "slack · Source sync", permalink: source.url },
+              })
+          : undefined,
+      }),
+
+    slackSyncStatus: (brand) => slackSyncStatus(deps, brand),
+
     approve: (brand, opts) => approveBrand({ store, skillWriter }, brand, opts),
 
     brandContext: (brand, task, opts) => retrieveBrandContext(deps, brand, task, opts),
@@ -155,5 +175,6 @@ export function getBrandService(): BrandService {
     store: getBrandStore(),
     llm: getLlm(),
     research: getResearch(),
+    slack: slackConfig().botToken ? createSlackClient(slackConfig().botToken) : undefined,
   }));
 }

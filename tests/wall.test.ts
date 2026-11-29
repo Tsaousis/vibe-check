@@ -115,6 +115,18 @@ function createMemoryBrandStore(): BrandStore {
         .filter((e) => e.brand === brand && (!opts?.tool || e.tool === opts.tool))
         .slice(0, opts?.limit ?? 100);
     },
+    async appendSourceRecords() {},
+    async listSourceRecords() {
+      return [];
+    },
+    async saveSourceCursor() {},
+    async readSourceCursor() {
+      return null;
+    },
+    async appendSourceSyncRun() {},
+    async listSourceSyncRuns() {
+      return [];
+    },
     async close() {},
   };
 }

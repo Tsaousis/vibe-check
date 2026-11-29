@@ -142,6 +142,15 @@ npm run events -- arbio 10
 
 When someone states taste in Slack (e.g. `"@vibecheck bro, we don't do it this way. No faces of guests, and no alcohol. Ever."`), the **Curator** (Gemini) replies in-thread with a **Proposal** (*"Add these 2 rules?"*) and **Yes / Edit / No** buttons. Tapping **Yes** writes new File Versions, regenerates affected Skills, and replies *"Live. Skills regenerated (...)"*. Untagged messages in watched channels are monitored too; small talk is ignored. Decisions made in the web Change reviews UI sync back to Slack within ~5 seconds.
 
+A mention is routed by what it asks for; anything else is taste for the Curator:
+
+| Mention | What happens |
+| --- | --- |
+| `@vibecheck what accent colour do we use?` | Answers with the matching Rules, their File, Confidence and `[src: …]` tags; says so when the Brand home has no answer |
+| `@vibecheck check: <caption>` / a link / an attached image | Runs brand-police and replies with the Verdict, score and issues (Rule, File, Source, fix) |
+| `@vibecheck why no hotel lobbies?` | Explains the Rule: its File and Version, every Source, the File's Confidence and who last changed it |
+| `@vibecheck no faces of guests. Ever.` | Proposal with Yes / Edit / No; Yes goes through Change review and regenerates only the affected Skills |
+
 The bot runs in **Socket Mode** (no public webhook needed):
 
 1. Go to https://api.slack.com/apps → **Create New App → From a manifest** → paste [`slack/manifest.yml`](slack/manifest.yml) → install to your workspace.
@@ -150,6 +159,17 @@ The bot runs in **Socket Mode** (no public webhook needed):
 4. Optional: `SLACK_BRAND` (default `arbio`) and `SLACK_WATCH_CHANNELS` (default `marketing`; comma-separated or `*`).
 5. Create `#marketing` in Slack and run `/invite @vibecheck`.
 6. Run `npm run dev` in terminal 1 and `npm run slack` in terminal 2.
+
+### Slack as a Brand Source
+
+The same app reads Slack (read-only) as a **Source**: every message, thread reply and shared file (text and PDF content) in the channels it is a member of, with author, time, channel and permalink. Records are stored as read in `source_records` and stay **unreviewed**: they feed the onboarding compiler, where Rules cite each conversation as `[src: slack:<workspace>.slack.com/archives/<channel>/p<ts>]`, and never become Rules on their own.
+
+- **Scope**: `SLACK_SOURCE_CHANNELS` (default `*` = every channel the app is in; names or ids) minus `SLACK_SOURCE_EXCLUDE` (admin exclusions). Onboarding can narrow it with `targets.slack` / `targets.slackExclude`.
+- **Setup backfill**: selecting Slack in onboarding (or `npm run slack:sync [brand]`) backfills full history the first time.
+- **Keep syncing**: later runs read only what is new since the saved cursor (new messages, and new replies in threads active in the last 30 days). Set `SLACK_SOURCE_SYNC_MINUTES` to sync on an interval while `npm run slack` runs.
+- **Change reviews**: `SLACK_SOURCE_PROPOSE=1` sends conversations with new activity to the Curator (max 10 per sync); taste opens a Proposal, nothing goes live without Yes.
+- **Status**: every sync is appended to `source_sync_runs` with `status` (`ok` / `partial` / `failed`), counts (new, changed, unchanged, skipped, failed), the Change reviews it opened, the saved checkpoint, and an error with `retryable`, `retryAt` and the `action` to take. `BrandService.slackSyncStatus(brand)` returns the last run, last successful sync and next retry. A channel that fails keeps its checkpoint, so the next sync retries it.
+- **Scopes**: `channels:read`, `groups:read`, `channels:history`, `groups:history`, `users:read`, `files:read` (reinstall the app after adding `files:read`).
 
 ---
 
@@ -166,6 +186,7 @@ The bot runs in **Socket Mode** (no public webhook needed):
 | `npm run seed [brand...]` | Seeds fixture Brand homes idempotently (new Version only on change) |
 | `npm run demo:reset` | Drops DB + Assets and re-seeds `telli` + `arbio` only (`qontext` absent for live onboarding) |
 | `npm run slack` | Starts the Slack Curator bot in Socket Mode |
+| `npm run slack:sync [brand]` | Backfills, then incrementally syncs, Slack into unreviewed Source records |
 | `npm run tunnel [-- port]` | Opens a `cloudflared` quick tunnel and prints per-Brand MCP URLs |
 | `npm run mcp:smoke -- [url]` | Runs a real MCP client against an endpoint and verifies Brand tools |
 | `npm run events -- [brand] [limit]` | Prints latest Retrieval log events from ClickHouse |

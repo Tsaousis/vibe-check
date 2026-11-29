@@ -10,6 +10,8 @@ import type {
   ProposalEvent,
   RetrievalEvent,
   SearchHit,
+  SourceRecord,
+  SourceSyncRun,
   WriteFileInput,
 } from "@/domain";
 
@@ -60,6 +62,17 @@ export interface BrandStore {
   /** Appends several Retrieval log events in one insert. */
   logEvents(events: (Omit<RetrievalEvent, "ts"> & { ts?: string })[]): Promise<void>;
   listEvents(brand: BrandId, opts?: { limit?: number; tool?: string }): Promise<RetrievalEvent[]>;
+
+  /** Raw Source records (Slack messages...), stored as read and always unreviewed. */
+  appendSourceRecords(records: SourceRecord[]): Promise<void>;
+  /** Latest read of each record of a kind, oldest said first. */
+  listSourceRecords(brand: BrandId, kind: SourceRecord["kind"], opts?: { limit?: number; ids?: string[] }): Promise<SourceRecord[]>;
+  /** Incremental sync position of a connector for a Brand (latest saved wins). */
+  saveSourceCursor(brand: BrandId, kind: SourceRecord["kind"], cursor: Record<string, unknown>): Promise<void>;
+  readSourceCursor(brand: BrandId, kind: SourceRecord["kind"]): Promise<Record<string, unknown> | null>;
+  /** Sync run history of a connector (observability), newest first. */
+  appendSourceSyncRun(run: SourceSyncRun): Promise<void>;
+  listSourceSyncRuns(brand: BrandId, kind: SourceRecord["kind"], opts?: { limit?: number; status?: SourceSyncRun["status"][] }): Promise<SourceSyncRun[]>;
 
   close(): Promise<void>;
 }

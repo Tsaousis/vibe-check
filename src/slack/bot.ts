@@ -3,6 +3,7 @@ import type { BrandService } from "@/brand-service";
 import type { BrandStore } from "@/brand-store";
 import type { BrandId, Proposal } from "@/domain";
 import { ACTIONS, EDIT_VIEW, editModal, editedTexts, type SlackBlock } from "./blocks";
+import { createSlackClient } from "@/connectors/slack";
 import { decideEdit, decideNo, decideYes, handleMessage, isMention, syncedReply } from "./flow";
 
 export interface SlackBotConfig {
@@ -27,6 +28,7 @@ export function createSlackBot(cfg: SlackBotConfig) {
   const posted = new Map<string, Posted>();
   const names = new Map<string, string>();
   let botUserId: string | undefined;
+  const files = createSlackClient(cfg.botToken);
 
   async function userName(id: string): Promise<string> {
     if (names.has(id)) return names.get(id)!;
@@ -58,7 +60,16 @@ export function createSlackBot(cfg: SlackBotConfig) {
   }
 
   app.message(async ({ message, client, logger }) => {
-    const m = message as { subtype?: string; bot_id?: string; text?: string; user?: string; channel: string; ts: string; thread_ts?: string };
+    const m = message as {
+      subtype?: string;
+      bot_id?: string;
+      text?: string;
+      user?: string;
+      channel: string;
+      ts: string;
+      thread_ts?: string;
+      files?: { name?: string; mimetype?: string; url_private_download?: string; url_private?: string }[];
+    };
     if ((m.subtype && m.subtype !== "thread_broadcast" && m.subtype !== "file_share") || m.bot_id || !m.user || !m.text) return;
     try {
       const result = await handleMessage(
@@ -74,8 +85,12 @@ export function createSlackBot(cfg: SlackBotConfig) {
           threadTs: m.thread_ts,
           botUserId,
           date: new Date(Number(m.ts) * 1000),
+          files: (m.files ?? []).flatMap((f) => {
+            const url = f.url_private_download ?? f.url_private;
+            return url ? [{ name: f.name ?? "file", mimetype: f.mimetype ?? "", url }] : [];
+          }),
         },
-        { isWatched },
+        { isWatched, store: cfg.store, download: (url) => files.download(url) },
       );
       if (result.kind === "ignore") return;
       const thread_ts = m.thread_ts ?? m.ts;

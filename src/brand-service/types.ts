@@ -8,6 +8,8 @@ import type {
   Proposal,
   ProposalTrigger,
   RuleSource,
+  SourceSyncRun,
+  SourceSyncStatus,
 } from "@/domain";
 
 export interface OnboardOptions {
@@ -24,9 +26,12 @@ export interface OnboardOptions {
   };
   /** Connector ids to run ("Connect my sources"). */
   connectors?: string[];
-  /** Extra connector targets (brand-book URL or PDF path, Slack channel...). */
+  /** Extra connector targets (brand-book URL or PDF path, `slack` channels, `slackExclude`...). */
   targets?: Record<string, string>;
 }
+
+/** Outcome of one Slack sync run (see SourceSyncRun): counts, channels, skips, failures, Change reviews, checkpoint. */
+export type SlackSyncSummary = SourceSyncRun;
 
 export interface ConflictQuestion {
   id: string;
@@ -160,6 +165,10 @@ export interface BrandService {
   reject(brand: BrandId, proposalId: string, opts?: { decidedBy?: string; reason?: string }): Promise<Proposal>;
   police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string; log?: boolean }): Promise<PoliceResult>;
   scoutReferences(brand: BrandId, opts?: { category?: string; k?: number }): Promise<ScoutedReference[]>;
+  /** Backfills, then incrementally syncs, Slack into unreviewed raw Source records (read-only on Slack). */
+  syncSlack(brand: BrandId, opts?: { scope?: import("@/connectors/slack").SlackScope; propose?: boolean }): Promise<SlackSyncSummary>;
+  /** Sync health: last run, last successful sync, checkpoint, actionable error and next retry. */
+  slackSyncStatus(brand: BrandId): Promise<SourceSyncStatus>;
   /** Approves the Brand graph (blocked while Conflicts are open) and regenerates every Skill. */
   approve(brand: BrandId, opts?: { approvedBy?: string }): Promise<ApproveResult>;
   /** Task-relevant Rules and facts from the approved Brand graph only; logged to the Retrieval log. */

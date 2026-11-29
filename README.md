@@ -167,6 +167,8 @@ The same app reads Slack (read-only) as a **Source**: every message, thread repl
 - **Scope**: `SLACK_SOURCE_CHANNELS` (default `*` = every channel the app is in; names or ids) minus `SLACK_SOURCE_EXCLUDE` (admin exclusions). Onboarding can narrow it with `targets.slack` / `targets.slackExclude`.
 - **Setup backfill**: selecting Slack in onboarding (or `npm run slack:sync [brand]`) backfills full history the first time.
 - **Keep syncing**: later runs read only what is new since the saved cursor (new messages, and new replies in threads active in the last 30 days). Set `SLACK_SOURCE_SYNC_MINUTES` to sync on an interval while `npm run slack` runs.
+- **Change reviews**: `SLACK_SOURCE_PROPOSE=1` sends conversations with new activity to the Curator (max 10 per sync); taste opens a Proposal, nothing goes live without Yes.
+- **Status**: every sync is appended to `source_sync_runs` with `status` (`ok` / `partial` / `failed`), counts (new, changed, unchanged, skipped, failed), the Change reviews it opened, the saved checkpoint, and an error with `retryable`, `retryAt` and the `action` to take. `BrandService.slackSyncStatus(brand)` returns the last run, last successful sync and next retry. A channel that fails keeps its checkpoint, so the next sync retries it.
 - **Scopes**: `channels:read`, `groups:read`, `channels:history`, `groups:history`, `users:read`, `files:read` (reinstall the app after adding `files:read`).
 
 ---

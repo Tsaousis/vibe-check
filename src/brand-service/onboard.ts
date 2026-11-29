@@ -22,6 +22,8 @@ export async function* onboardWebsite(deps: BrandServiceDeps, brand: BrandId, ur
       const logs: string[] = [];
       const sync = await syncSlackSource(deps, brand, { scope: slackScopeFromTargets(options.targets), log: (m) => logs.push(m) });
       for (const message of logs) yield { type: "log", message, source: "slack" };
+      if (sync.status === "failed") throw new Error(`${sync.error?.message ?? "sync failed"}. ${sync.error?.action ?? ""}`.trim());
+      for (const f of sync.failed) yield { type: "log", message: `Slack: could not read ${f.item} (${f.error.action})`, source: "slack" };
       const sources = await slackRawSources(deps.store, brand, sync.channels.map((c) => c.id));
       extraSources.push(...sources.map((s) => ({ brand, kind: "slack" as const, url: s.url, fetched_at: s.fetched_at, text: s.text, assets: [] })));
       yield { type: "log", message: `Slack: ${sources.length} conversations from ${sync.channels.length} channels (unreviewed Sources)`, source: "slack" };

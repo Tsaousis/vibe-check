@@ -19,7 +19,12 @@ if (syncMinutes > 0) {
   const sync = () =>
     service
       .syncSlack(cfg.brand)
-      .then((s) => console.log(`Slack Source sync: ${s.records} new records from ${s.channels.length} channels`))
+      .then((s) =>
+        console.log(
+          `Slack Source sync ${s.status}: ${s.counts.new} new, ${s.counts.changed} changed, ${s.counts.failed} failed from ${s.channels.length} channels` +
+            (s.error ? ` (${s.error.code}: ${s.error.action})` : ""),
+        ),
+      )
       .catch((e) => console.error("Slack Source sync failed", e));
   await sync();
   sourceTimer = setInterval(sync, syncMinutes * 60_000);

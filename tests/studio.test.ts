@@ -160,6 +160,10 @@ function createMemoryBrandStore(): BrandStore {
     async readSourceCursor() {
       return null;
     },
+    async appendSourceSyncRun() {},
+    async listSourceSyncRuns() {
+      return [];
+    },
     async close() {},
   };
 }

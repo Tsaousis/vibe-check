@@ -8,6 +8,8 @@ import type {
   Proposal,
   ProposalTrigger,
   RuleSource,
+  SourceSyncRun,
+  SourceSyncStatus,
 } from "@/domain";
 
 export interface OnboardOptions {
@@ -28,12 +30,8 @@ export interface OnboardOptions {
   targets?: Record<string, string>;
 }
 
-/** Outcome of one Slack sync: channels read (backfilled = first read), channels skipped, new records stored. */
-export interface SlackSyncSummary {
-  channels: { id: string; name: string; backfilled: boolean }[];
-  skipped: { channel: string; reason: string }[];
-  records: number;
-}
+/** Outcome of one Slack sync run (see SourceSyncRun): counts, channels, skips, failures, Change reviews, checkpoint. */
+export type SlackSyncSummary = SourceSyncRun;
 
 export interface ConflictQuestion {
   id: string;
@@ -148,7 +146,9 @@ export interface BrandService {
   police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string; log?: boolean }): Promise<PoliceResult>;
   scoutReferences(brand: BrandId, opts?: { category?: string; k?: number }): Promise<ScoutedReference[]>;
   /** Backfills, then incrementally syncs, Slack into unreviewed raw Source records (read-only on Slack). */
-  syncSlack(brand: BrandId, opts?: { scope?: import("@/connectors/slack").SlackScope }): Promise<SlackSyncSummary>;
+  syncSlack(brand: BrandId, opts?: { scope?: import("@/connectors/slack").SlackScope; propose?: boolean }): Promise<SlackSyncSummary>;
+  /** Sync health: last run, last successful sync, checkpoint, actionable error and next retry. */
+  slackSyncStatus(brand: BrandId): Promise<SourceSyncStatus>;
   /** Task-relevant Rules and facts from the approved Brand graph only; logged to the Retrieval log. */
   brandContext(brand: BrandId, task: string, opts?: { limit?: number; pillars?: BrandContextAtom["pillar"][]; client?: string; log?: boolean }): Promise<BrandContext>;
 }

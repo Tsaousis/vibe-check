@@ -54,5 +54,7 @@ export function slackSourceConfig() {
     exclude: channelList(process.env.SLACK_SOURCE_EXCLUDE || ""),
     /** Minutes between incremental syncs while the bot runs; 0 = off. */
     syncMinutes: Math.max(0, Number(process.env.SLACK_SOURCE_SYNC_MINUTES || 0) || 0),
+    /** Send new Slack activity to the Curator so taste opens Proposals for Change review. */
+    propose: /^(1|true|yes)$/i.test(process.env.SLACK_SOURCE_PROPOSE || ""),
   };
 }

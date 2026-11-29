@@ -31,3 +31,16 @@ CREATE TABLE IF NOT EXISTS source_cursors
 )
 ENGINE = MergeTree
 ORDER BY (brand, kind, ts);
+
+CREATE TABLE IF NOT EXISTS source_sync_runs
+(
+    brand       LowCardinality(String),
+    kind        LowCardinality(String),
+    run_id      String,
+    status      LowCardinality(String),
+    started_at  DateTime64(3, 'UTC'),
+    finished_at DateTime64(3, 'UTC'),
+    run         String
+)
+ENGINE = MergeTree
+ORDER BY (brand, kind, finished_at, run_id);

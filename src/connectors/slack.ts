@@ -1,5 +1,5 @@
 import { extractText, getDocumentProxy } from "unpdf";
-import type { BrandId, RawSource, SourceRecord, SourceRecordFile } from "@/domain";
+import type { BrandId, RawSource, SourceRecord, SourceRecordFile, SourceSyncError } from "@/domain";
 import { slackConfig, slackSourceConfig } from "@/lib/env";
 import type { Connector, ConnectorLog } from "./types";
 
@@ -20,6 +20,38 @@ export class SlackApiError extends Error {
     super(`Slack ${method} failed: ${code}`);
     this.name = "SlackApiError";
   }
+}
+
+const NEEDS_HUMAN: Record<string, string> = {
+  not_connected: "Set SLACK_BOT_TOKEN to the installed app's bot token.",
+  invalid_auth: "Reinstall the Slack app and update SLACK_BOT_TOKEN.",
+  not_authed: "Reinstall the Slack app and update SLACK_BOT_TOKEN.",
+  token_revoked: "Reinstall the Slack app and update SLACK_BOT_TOKEN.",
+  token_expired: "Reinstall the Slack app and update SLACK_BOT_TOKEN.",
+  account_inactive: "Reinstall the Slack app and update SLACK_BOT_TOKEN.",
+  missing_scope: "Add the scopes in slack/manifest.yml (channels/groups :read and :history, users:read, files:read) and reinstall the app.",
+  not_in_channel: "/invite @vibecheck to the channel, or add it to SLACK_SOURCE_EXCLUDE.",
+  channel_not_found: "Check the channel still exists, or remove it from SLACK_SOURCE_CHANNELS.",
+  file_too_large: "Share a smaller file (max 5 MB) or paste its text.",
+};
+const RETRY_AFTER_MS = 60_000;
+
+/** Classifies a sync error into something a human (or the scheduler) can act on. */
+export function slackSyncError(err: unknown, now: Date = new Date()): SourceSyncError {
+  const message = err instanceof Error ? err.message : String(err);
+  const code =
+    err instanceof SlackApiError
+      ? err.code
+      : /not connected/i.test(message)
+        ? "not_connected"
+        : /larger than/i.test(message)
+          ? "file_too_large"
+          : /Refusing to download/i.test(message)
+            ? "untrusted_file_host"
+            : "network_error";
+  if (NEEDS_HUMAN[code]) return { code, message, retryable: false, action: NEEDS_HUMAN[code] };
+  if (code === "untrusted_file_host") return { code, message, retryable: false, action: "Nothing to do: only files hosted on files.slack.com are read." };
+  return { code, message, retryable: true, retryAt: new Date(now.getTime() + RETRY_AFTER_MS).toISOString(), action: "Retries automatically on the next sync." };
 }
 
 const SLACK_FILE_HOSTS = new Set(["files.slack.com", "files-edu.slack.com", "files-gov.slack.com"]);
@@ -103,6 +135,8 @@ export interface SlackSyncResult {
   /** Channels that were read. */
   channels: SlackChannel[];
   skipped: { channel: string; reason: string }[];
+  /** Channels or files that could not be read; their cursor position is kept so the next sync retries them. */
+  failed: { item: string; channel?: string; error: SourceSyncError }[];
 }
 
 async function paginate<T>(client: SlackClient, method: string, params: Params, key: string): Promise<T[]> {
@@ -195,6 +229,8 @@ export async function syncSlack(client: SlackClient, opts: SlackSyncOptions): Pr
   const { selected, skipped } = selectSlackChannels(await listSlackChannels(client), opts.scope);
   for (const s of skipped) log(`Skipped #${s.channel}: ${s.reason}`);
 
+  const failed: SlackSyncResult["failed"] = [];
+  let currentChannel: string | undefined;
   const people = new Map<string, string>();
   const personName = async (id: string) => {
     if (!people.has(id)) {
@@ -235,6 +271,7 @@ export async function syncSlack(client: SlackClient, opts: SlackSyncOptions): Pr
       return text.trim().slice(0, MAX_FILE_TEXT) || undefined;
     } catch (err) {
       log(`Could not read file ${f.name ?? f.id}: ${(err as Error).message}`);
+      failed.push({ item: `file ${f.name ?? f.id}`, channel: currentChannel, error: slackSyncError(err, now()) });
       return undefined;
     }
   };
@@ -266,7 +303,22 @@ export async function syncSlack(client: SlackClient, opts: SlackSyncOptions): Pr
 
   const records: SourceRecord[] = [];
   const cursor: SlackSyncCursor = { channels: { ...(opts.cursor?.channels ?? {}) } };
+  const read: SlackChannel[] = [];
   for (const channel of selected) {
+    currentChannel = channel.name;
+    const before = records.length;
+    try {
+      await readChannel(channel);
+      read.push(channel);
+    } catch (err) {
+      records.length = before;
+      log(`Could not read #${channel.name}: ${(err as Error).message}`);
+      failed.push({ item: `#${channel.name}`, channel: channel.name, error: slackSyncError(err, now()) });
+    }
+  }
+  return { records, cursor, channels: read, skipped, failed };
+
+  async function readChannel(channel: SlackChannel) {
     const prev = opts.cursor?.channels?.[channel.id];
     const messages = await paginate<SlackMessage>(client, "conversations.history", { channel: channel.id, oldest: prev?.latest }, "messages");
     const threads = new Map<string, string | undefined>(Object.entries(prev?.threads ?? {}));
@@ -297,7 +349,6 @@ export async function syncSlack(client: SlackClient, opts: SlackSyncOptions): Pr
     cursor.channels[channel.id] = { latest, threads: nextThreads };
     log(`Read ${count} message${count === 1 ? "" : "s"} from #${channel.name}${prev ? " (new since last sync)" : ""}`);
   }
-  return { records, cursor, channels: selected, skipped };
 }
 
 const formatTime = (iso: string) => iso.slice(0, 16).replace("T", " ") + " UTC";

@@ -11,5 +11,12 @@ if (!slackConfig().botToken) {
 const summary = await getBrandService().syncSlack(brand);
 for (const c of summary.channels) console.log(`#${c.name}: ${c.backfilled ? "backfilled" : "synced"}`);
 for (const s of summary.skipped) console.log(`#${s.channel}: skipped (${s.reason})`);
-console.log(`${summary.records} new Slack records stored for Brand "${brand}" (unreviewed)`);
+for (const f of summary.failed) console.log(`${f.item}: failed (${f.error.code}) ${f.error.action}`);
+const { counts } = summary;
+console.log(
+  `${summary.status}: ${counts.new} new, ${counts.changed} changed, ${counts.unchanged} unchanged, ${counts.skipped} skipped, ${counts.failed} failed; ` +
+    `${summary.changeReviews.length} Change reviews opened (Brand "${brand}", records unreviewed)`,
+);
+if (summary.error) console.error(`${summary.error.code}: ${summary.error.message}. ${summary.error.action}`);
 await getBrandStore().close();
+if (summary.status === "failed") process.exitCode = 1;

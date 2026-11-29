@@ -258,6 +258,51 @@ export interface SourceRecordFile {
  * One raw item read from a connected Source (a Slack message or thread reply), stored as read.
  * Records are never Rules: they stay "unreviewed" and only feed onboarding and the Curator.
  */
+/** Why a Source sync (or one item of it) failed, and what to do about it. */
+export interface SourceSyncError {
+  /** Provider error code, e.g. "missing_scope", "ratelimited", "not_connected". */
+  code: string;
+  message: string;
+  /** Retrying later may succeed without anyone changing anything. */
+  retryable: boolean;
+  /** Earliest sensible retry (retryable errors only). */
+  retryAt?: string;
+  /** What a human should do to fix it. */
+  action: string;
+}
+
+/** One run of a Source connector sync, appended to `source_sync_runs`. */
+export interface SourceSyncRun {
+  id: string;
+  brand: BrandId;
+  kind: RawSourceKind;
+  /** ok: everything in scope was read; partial: some channels/files failed; failed: nothing was read. */
+  status: "ok" | "partial" | "failed";
+  startedAt: string;
+  finishedAt: string;
+  counts: { new: number; changed: number; unchanged: number; skipped: number; failed: number };
+  /** Containers read (Slack channels); backfilled = first read. */
+  channels: { id: string; name: string; backfilled: boolean }[];
+  skipped: { channel: string; reason: string }[];
+  failed: { item: string; channel?: string; error: SourceSyncError }[];
+  /** Proposal ids opened for Change review from this run's new activity. */
+  changeReviews: string[];
+  /** Continuation checkpoint saved by this run (the previous one is kept when the run failed). */
+  cursor: Record<string, unknown> | null;
+  error?: SourceSyncError;
+}
+
+/** Current sync health of a Source for a Brand. */
+export interface SourceSyncStatus {
+  brand: BrandId;
+  kind: RawSourceKind;
+  state: SourceSyncRun["status"] | "never";
+  lastRun?: SourceSyncRun;
+  lastSuccessAt?: string;
+  cursor: Record<string, unknown> | null;
+  nextRetryAt?: string;
+}
+
 export interface SourceRecord {
   brand: BrandId;
   kind: RawSourceKind;

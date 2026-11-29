@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
+import type { BrandStore } from "@/brand-store";
+import type { Proposal } from "@/domain";
 import {
   createSlackClient,
+  SlackApiError,
+  type SlackSyncCursor,
   selectSlackChannels,
   slackRecordsToRawSources,
   syncSlack,
@@ -11,7 +15,7 @@ import { InMemoryBrandStore } from "@/intel/brand-store";
 import { fixtureFetcher } from "@/intel/connectors";
 import { FakeLlm } from "@/intel/llm";
 import { runOnboarding } from "@/intel/agents/onboarding";
-import { slackRawSources, slackScopeFromTargets } from "@/brand-service/sync-slack";
+import { slackRawSources, slackScopeFromTargets, syncSlackSource } from "@/brand-service/sync-slack";
 import { testService, testStore, uniqueBrand } from "./helpers";
 
 type Msg = Record<string, unknown> & { ts: string };
@@ -193,13 +197,16 @@ describe("Slack Brand Source", () => {
     const store = testStore();
     afterAll(() => store.close());
 
-    it("persists unreviewed records and a cursor, then only appends new activity", async () => {
+    it("persists unreviewed records, a cursor and a sync run, then only appends new or changed activity", async () => {
       const brand = uniqueBrand("slack");
       const slack = fakeSlack();
-      const service = testService(store);
       const scope = slackScopeFromTargets({ slackExclude: "hr" });
-      const first = await (await import("@/brand-service/sync-slack")).syncSlackSource({ store, slack: slack.client }, brand, { scope });
-      expect(first).toEqual({
+      const first = await syncSlackSource({ store, slack: slack.client }, brand, { scope });
+      expect(first).toMatchObject({
+        brand,
+        kind: "slack",
+        status: "ok",
+        counts: { new: 5, changed: 0, unchanged: 0, skipped: 2, failed: 0 },
         channels: [
           { id: "C1", name: "marketing", backfilled: true },
           { id: "C2", name: "design", backfilled: true },
@@ -208,8 +215,11 @@ describe("Slack Brand Source", () => {
           { channel: "hr", reason: "excluded by an admin" },
           { channel: "random", reason: "the app is not a member (/invite it to read)" },
         ],
-        records: 5,
+        failed: [],
+        changeReviews: [],
+        cursor: { channels: { C1: { latest: "1764000200.000100" } } },
       });
+      expect(first.error).toBeUndefined();
       const stored = await store.listSourceRecords(brand, "slack");
       expect(stored).toHaveLength(5);
       expect(stored.every((r) => r.status === "unreviewed")).toBe(true);
@@ -218,14 +228,76 @@ describe("Slack Brand Source", () => {
       expect(await store.listFiles(brand)).toEqual([]);
 
       slack.history.C1.push({ ts: "1764000600.000100", user: "U2", text: "Launch copy is lowercase" });
-      const second = await (await import("@/brand-service/sync-slack")).syncSlackSource({ store, slack: slack.client }, brand, { scope });
-      expect(second.records).toBe(1);
+      const second = await syncSlackSource({ store, slack: slack.client }, brand, { scope });
+      expect(second.counts).toEqual({ new: 1, changed: 0, unchanged: 0, skipped: 2, failed: 0 });
       expect(second.channels.every((c) => !c.backfilled)).toBe(true);
       expect(await store.listSourceRecords(brand, "slack")).toHaveLength(6);
 
+      slack.history.C2[0].text = "Accent is lime";
+      const rebackfill = Object.assign(Object.create(store) as BrandStore, { readSourceCursor: async () => null });
+      const third = await syncSlackSource({ store: rebackfill, slack: slack.client }, brand, { scope });
+      expect(third.counts).toMatchObject({ new: 0, changed: 1, unchanged: 5 });
+      expect((await store.listSourceRecords(brand, "slack", { ids: ["C2:1764000400.000100"] }))[0].text).toBe("Accent is lime");
+
       const sources = await slackRawSources(store, brand, ["C2"]);
       expect(sources.map((s) => s.url)).toEqual(["https://acme.slack.com/archives/C2/p1764000400000100"]);
-      await expect(service.syncSlack(brand)).rejects.toThrow(/SLACK_BOT_TOKEN/);
+
+      const status = await testService(store).slackSyncStatus(brand);
+      expect(status).toMatchObject({ brand, kind: "slack", state: "ok", lastRun: { id: third.id }, lastSuccessAt: third.finishedAt });
+      expect(status.nextRetryAt).toBeUndefined();
+    });
+
+    it("keeps reading other channels when one fails, keeps its checkpoint and says how to fix it", async () => {
+      const brand = uniqueBrand("slack");
+      const slack = fakeSlack();
+      const client: SlackClient = {
+        ...slack.client,
+        api: async (method, params = {}) => {
+          if (method === "conversations.history" && params.channel === "C2") throw new SlackApiError(method, "missing_scope");
+          return slack.client.api(method, params);
+        },
+      };
+      const run = await syncSlackSource({ store, slack: client }, brand, { scope: { exclude: ["hr"] } });
+      expect(run.status).toBe("partial");
+      expect(run.channels.map((c) => c.name)).toEqual(["marketing"]);
+      expect(run.counts).toMatchObject({ new: 4, failed: 1 });
+      expect(run.failed).toEqual([{ item: "#design", channel: "design", error: expect.objectContaining({ code: "missing_scope", retryable: false }) }]);
+      expect(run.error?.action).toMatch(/files:read.*reinstall/);
+      expect((run.cursor as SlackSyncCursor).channels.C2).toBeUndefined();
+    });
+
+    it("records a failed run with retry state instead of throwing", async () => {
+      const brand = uniqueBrand("slack");
+      const now = () => new Date("2026-11-29T02:00:00.000Z");
+      const offline: SlackClient = { api: async () => Promise.reject(new TypeError("fetch failed")), download: async () => new Uint8Array() };
+      const run = await syncSlackSource({ store, slack: offline }, brand, { now });
+      expect(run).toMatchObject({
+        status: "failed",
+        counts: { new: 0, failed: 0 },
+        cursor: null,
+        error: { code: "network_error", retryable: true, retryAt: "2026-11-29T02:01:00.000Z", action: "Retries automatically on the next sync." },
+      });
+      const status = await testService(store).slackSyncStatus(brand);
+      expect(status).toMatchObject({ state: "failed", nextRetryAt: "2026-11-29T02:01:00.000Z", cursor: null });
+      expect(status.lastSuccessAt).toBeUndefined();
+
+      const unconnected = await testService(store).syncSlack(brand);
+      expect(unconnected).toMatchObject({ status: "failed", error: { code: "not_connected", retryable: false, action: expect.stringMatching(/SLACK_BOT_TOKEN/) } });
+    });
+
+    it("opens Change reviews for new activity when asked, and records their ids", async () => {
+      const brand = uniqueBrand("slack");
+      const seen: string[] = [];
+      const run = await syncSlackSource({ store, slack: fakeSlack().client }, brand, {
+        scope: { include: ["marketing"] },
+        propose: async (source) => {
+          seen.push(source.url);
+          return source.text.includes("faces") ? ({ id: "prop-faces" } as Proposal) : null;
+        },
+      });
+      expect(seen).toEqual(["https://acme.slack.com/archives/C1/p1764000000000100", "https://acme.slack.com/archives/C1/p1764000200000100"]);
+      expect(run.changeReviews).toEqual(["prop-faces"]);
+      expect(await store.listFiles(brand)).toEqual([]);
     });
   });
 });

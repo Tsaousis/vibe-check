@@ -11,6 +11,7 @@ import {
   type RetrievalEvent,
   type SearchHit,
   type SourceRecord,
+  type SourceSyncRun,
   type WriteFileInput,
 } from "@/domain";
 import { DiskAssets } from "./assets";
@@ -349,15 +350,16 @@ export class ClickHouseBrandStore implements BrandStore {
     });
   }
 
-  async listSourceRecords(brand: string, kind: SourceRecord["kind"], opts: { limit?: number } = {}): Promise<SourceRecord[]> {
+  async listSourceRecords(brand: string, kind: SourceRecord["kind"], opts: { limit?: number; ids?: string[] } = {}): Promise<SourceRecord[]> {
+    if (opts.ids && opts.ids.length === 0) return [];
     const rows = await this.rows<SourceRecordRow>(
       `SELECT * FROM (
          SELECT ${SOURCE_RECORD_COLS} FROM source_records
-         WHERE brand = {brand:String} AND kind = {kind:String}
+         WHERE brand = {brand:String} AND kind = {kind:String}${opts.ids ? " AND record_id IN {ids:Array(String)}" : ""}
          ORDER BY record_id ASC, fetched_at DESC
          LIMIT 1 BY record_id
        ) ORDER BY posted_at ASC, record_id ASC LIMIT {limit:UInt32}`,
-      { brand: assertBrandId(brand), kind, limit: opts.limit ?? 100_000 },
+      { brand: assertBrandId(brand), kind, limit: opts.limit ?? 100_000, ids: opts.ids ?? [] },
     );
     return rows.map((r) => ({
       brand: r.brand,
@@ -391,6 +393,26 @@ export class ClickHouseBrandStore implements BrandStore {
       { brand: assertBrandId(brand), kind },
     );
     return rows.length ? JSON.parse(rows[0].cursor) : null;
+  }
+
+  async appendSourceSyncRun(run: SourceSyncRun): Promise<void> {
+    await this.ch.insert({
+      table: "source_sync_runs",
+      format: "JSONEachRow",
+      values: [
+        { brand: assertBrandId(run.brand), kind: run.kind, run_id: run.id, status: run.status, started_at: run.startedAt, finished_at: run.finishedAt, run: JSON.stringify(run) },
+      ],
+    });
+  }
+
+  async listSourceSyncRuns(brand: string, kind: SourceRecord["kind"], opts: { limit?: number; status?: SourceSyncRun["status"][] } = {}): Promise<SourceSyncRun[]> {
+    const rows = await this.rows<{ run: string }>(
+      `SELECT run FROM source_sync_runs
+       WHERE brand = {brand:String} AND kind = {kind:String}${opts.status?.length ? " AND status IN {status:Array(String)}" : ""}
+       ORDER BY finished_at DESC, run_id DESC LIMIT {limit:UInt32}`,
+      { brand: assertBrandId(brand), kind, limit: opts.limit ?? 20, status: opts.status ?? [] },
+    );
+    return rows.map((r) => JSON.parse(r.run) as SourceSyncRun);
   }
 
   async close(): Promise<void> {

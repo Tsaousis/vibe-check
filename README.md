@@ -457,9 +457,9 @@ npx tsx scripts/partner-tiktok.ts reonic cortea      # 9:16 storyboard, checked 
 Outputs are written to [`partner-report/`](partner-report): the onboarding summary per Brand, `linkedin/<brand>.md` with its Verdict (`.v1.md` is the first draft), and `tiktok/<brand>.json`. Generated content is kept outside the Brand homes.
 
 
-### A TikTok for every track partner
+### Brand TikToks on the landing page
 
-Every sample Brand has a finished 9:16 TikTok, served by the app itself from [`public/tiktoks/`](public/tiktoks) as `/tiktoks/<brand>-tiktok.mp4`. There are fifteen: the twelve track partners (`telli`, `make`, `code-berlin`, `almedia`, `cortea`, `distil-labs`, `f13`, `reonic`, `tavily`, `aikido`, `clickhouse`, `gradium`) plus `arbio`, `deel` and `qontext`.
+Four finished 9:16 TikToks ship with the app in [`public/tiktoks/`](public/tiktoks) as `/tiktoks/<brand>-tiktok.mp4`: `arbio`, `deel`, `telli` and `qontext`. All four answer the same brief, "Make a TikTok that promotes the company", and each looks like its own Brand.
 
 The landing page shows them under "Your source of truth". Pick a Brand, press **Create a TikTok**, and the section walks through the three MCP calls a Client agent makes for this job, then plays that Brand's video:
 

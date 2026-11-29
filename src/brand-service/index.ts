@@ -105,8 +105,7 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
           }),
         );
       }
-      const graphVersion = await syncAcceptedProposal(store, brand, proposal, replaces, { author: opts.decidedBy ?? "human" });
-      if (graphVersion) written.push(graphVersion);
+      written.push(...(await syncAcceptedProposal(store, brand, proposal, replaces, { author: opts.decidedBy ?? "human" })));
       const skillVersions = await skillWriter.regenerate(brand, proposal.affectedSkills, {
         proposal,
         source: `proposal:${proposalId}`,

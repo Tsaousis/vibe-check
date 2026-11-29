@@ -3,6 +3,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { APPROVAL_PATH, ApprovalError, approvalState, createBrandService, type SkillWriter } from "@/brand-service";
 import { slackRawSources } from "@/brand-service/sync-slack";
+import { loadApprovedKnowledge } from "@/intel/agents/skill-writer";
 import { getLlm, getResearch } from "@/ai";
 import type { SlackClient } from "@/connectors/slack";
 import type { BrandStore } from "@/brand-store";
@@ -330,7 +331,8 @@ describe("Brand-quality eval: approval path", () => {
     expect((await store.readFile(brand, GRAPH_PATH))?.version).toBe(graphBefore?.version);
     expect(await servedStatements(service, brand)).toMatchObject({ approved: true, statements: [BLUE_RULE] });
 
-    // Accepting replaces the Rule in the File and the graph; the new graph needs approval before it is served.
+    // Accepting is the human decision: the Rule is replaced in the File and the graph, and the
+    // approved context serves only the Slack Rule from the next request on.
     await service.accept(brand, proposal.id, { decidedBy: "Head of Brand" });
     const fileAfter = (await store.readFile(brand, target))!;
     expect(fileAfter.content).toContain(`${NO_BLUE_RULE} [src: ${SLACK_KEY}]`);
@@ -340,11 +342,23 @@ describe("Brand-quality eval: approval path", () => {
     const atoms = (parseGraph(graphAfter.content) as BrandGraph).atoms;
     expect(atoms.map((a) => a.statement)).not.toContain(BLUE_RULE);
     expect(atoms.find((a) => a.statement === NO_BLUE_RULE)).toMatchObject({ pillar: "expression", topic: "imagery", kind: "rule", sources: [SLACK_KEY] });
-    expect(await servedStatements(service, brand)).toMatchObject({ approved: false, statements: [] });
-
-    await service.approve(brand, { approvedBy: "Head of Brand" });
+    expect(await store.readFile(brand, APPROVAL_PATH)).toMatchObject({ source: `proposal:${proposal.id}`, author: "Head of Brand" });
     const served = await servedStatements(service, brand);
     expect(served).toMatchObject({ approved: true, statements: [NO_BLUE_RULE] });
     expect(served.atoms[0].sources).toEqual([SLACK_TAG]);
+    // Skills are generated from the same approved knowledge, so they drop the replaced Rule too.
+    const skillRules = (await loadApprovedKnowledge(fromPlatformStore(store), brand)).knowledge.map((k) => k.statement);
+    expect(skillRules).toContain(NO_BLUE_RULE);
+    expect(skillRules).not.toContain(BLUE_RULE);
+  });
+
+  it("accepting a Proposal on an unapproved Brand does not approve it", async () => {
+    const brand = uniqueBrand("eval");
+    await compile(store, brand, [WEBSITE, ABOUT, INSTAGRAM], WEBSITE_ATOMS);
+    const service = evalService({ rules: [{ text: NO_BLUE_RULE, path: "expression/imagery.md", replaces: BLUE_RULE }] });
+    const { run } = await syncSlackFixture(service, brand, true);
+    await service.accept(brand, run.changeReviews[0], { decidedBy: "Head of Brand" });
+    expect(await store.readFile(brand, APPROVAL_PATH)).toBeNull();
+    expect(await servedStatements(service, brand)).toMatchObject({ approved: false, statements: [] });
   });
 });

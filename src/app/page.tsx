@@ -3,6 +3,7 @@ import { approvalState, BRAND_GRAPH_PATH } from "@/brand-service";
 import { getBrandStore } from "@/brand-store";
 import { parseGraph, type BrandPillar } from "@/intel/agents/onboarding";
 import { ProductMark } from "@/components/product-mark";
+import { TikTokDemo } from "@/components/tiktok-demo";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,23 @@ const pillars: { id: BrandPillar; label: string }[] = [
   { id: "activation", label: "Activation" },
 ];
 const clients = ["Claude", "Cursor", "n8n", "MCP"];
+const tiktokBrands = new Set([
+  "aikido",
+  "almedia",
+  "arbio",
+  "clickhouse",
+  "code-berlin",
+  "cortea",
+  "deel",
+  "distil-labs",
+  "f13",
+  "gradium",
+  "make",
+  "qontext",
+  "reonic",
+  "tavily",
+  "telli",
+]);
 
 export default async function Home() {
   const store = getBrandStore();
@@ -123,6 +141,7 @@ export default async function Home() {
           </ul>
         </div>
       </section>
+      <TikTokDemo brands={brands.filter((brand) => tiktokBrands.has(brand))} />
     </main>
   );
 }

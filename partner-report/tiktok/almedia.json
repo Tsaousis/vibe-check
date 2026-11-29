@@ -1,0 +1,80 @@
+{
+  "brand": "almedia",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "DM Sans",
+    "palette": {
+      "background": "#0C2A4B",
+      "text": "#FFFFFF",
+      "accent": "#0021F3"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 3,
+        "hook": true,
+        "headline": "Power your app growth with rewards",
+        "subtitle": "Discover the world's most intelligent loyalty engine.",
+        "background": "#0C2A4B",
+        "color": "#FFFFFF",
+        "accent": "#0021F3"
+      },
+      {
+        "start": 3,
+        "duration": 3,
+        "hook": false,
+        "headline": "Building a more rewarding world",
+        "subtitle": "We engineer the future of brand engagement.",
+        "background": "#0021F3",
+        "color": "#FFFFFF",
+        "accent": "#0C2A4B"
+      },
+      {
+        "start": 6,
+        "duration": 3,
+        "hook": false,
+        "headline": "Revolutionizing the ad tech landscape",
+        "subtitle": "Bringing rewards into every user engagement experience.",
+        "background": "#FFFFFF",
+        "color": "#0C2A4B",
+        "accent": "#0021F3"
+      },
+      {
+        "start": 9,
+        "duration": 3,
+        "hook": false,
+        "headline": "Made for app and game developers",
+        "subtitle": "Powering your rewarded user acquisition seamlessly.",
+        "background": "#0C2A4B",
+        "color": "#FFFFFF",
+        "accent": "#0021F3"
+      },
+      {
+        "start": 12,
+        "duration": 3,
+        "hook": false,
+        "headline": "Perfect for consumer brands",
+        "subtitle": "Unlock next-level mobile monetization today.",
+        "background": "#0021F3",
+        "color": "#FFFFFF",
+        "accent": "#0C2A4B"
+      },
+      {
+        "start": 15,
+        "duration": 3,
+        "hook": false,
+        "headline": "Join Almedia today",
+        "subtitle": "Start building a more rewarding world.",
+        "background": "#FFFFFF",
+        "color": "#0C2A4B",
+        "accent": "#0021F3"
+      }
+    ]
+  },
+  "police": {
+    "v1": 100,
+    "score": 100,
+    "verdict": "pass",
+    "issues": []
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "brand": "cortea",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "ABC Diatype",
+    "palette": {
+      "background": "#000000",
+      "text": "#FFFFFF",
+      "accent": "#B9F7B9"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 2.5,
+        "hook": true,
+        "headline": "Transform the way you audit",
+        "subtitle": "Discover the quality layer for AI-powered audits.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#B9F7B9"
+      },
+      {
+        "start": 2.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Defensible results for professional auditors",
+        "subtitle": "Purpose-built for financial and IT audit teams.",
+        "background": "#151514",
+        "color": "#FFFFFF",
+        "accent": "#B9F7B9"
+      },
+      {
+        "start": 5.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "AI built on audit standards. No hallucinations.",
+        "subtitle": "Transparent and traceable by design. No black-box AI.",
+        "background": "#193C24",
+        "color": "#FFFFFF",
+        "accent": "#B9F7B9"
+      },
+      {
+        "start": 8.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "AI supports. Auditors decide.",
+        "subtitle": "Maintain complete human control over your workflows.",
+        "background": "#FFFFFF",
+        "color": "#000000",
+        "accent": "#193C24"
+      },
+      {
+        "start": 11.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Focus on professional judgement",
+        "subtitle": "High-quality AI makes reviewing work easier than ever.",
+        "background": "#2C2C2B",
+        "color": "#FFFFFF",
+        "accent": "#B9F7B9"
+      },
+      {
+        "start": 14.5,
+        "duration": 2.5,
+        "hook": false,
+        "headline": "Experience transparent AI today",
+        "subtitle": "Upgrade your advisory and internal audit teams.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#B9F7B9"
+      }
+    ]
+  },
+  "police": {
+    "v1": 59,
+    "score": 100,
+    "verdict": "pass",
+    "issues": []
+  }
+}

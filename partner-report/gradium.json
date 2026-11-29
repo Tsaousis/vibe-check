@@ -1,0 +1,44 @@
+{
+  "id": "gradium",
+  "url": "https://gradium.ai",
+  "group": "partner",
+  "errors": [],
+  "conflicts": [],
+  "logs": 27,
+  "files": [
+    "README.md",
+    "dna/README.md",
+    "strategy/README.md",
+    "strategy/category.md",
+    "strategy/audience.md",
+    "strategy/positioning.md",
+    "strategy/promise.md",
+    "strategy/brand-architecture.md",
+    "identity/README.md",
+    "identity/visual.md",
+    "identity/typography.md",
+    "identity/imagery.md",
+    "identity/naming.md",
+    "expression/README.md",
+    "expression/messaging.md",
+    "activation/README.md",
+    "activation/campaigns.md",
+    "activation/offers.md",
+    "activation/collaborations.md",
+    ".system/brand-graph.json",
+    "sources.json"
+  ],
+  "onboardMs": 93579,
+  "approval": {
+    "version": 1,
+    "reused": false,
+    "skills": "{\"status\":\"generated\",\"paths\":[\"skills/gradium-tiktok/SKILL.md\",\"skills/gradium-linkedin/SKILL.md\",\"skills/gradium-instagram/SKILL.md\"]}"
+  },
+  "skills": [
+    "skills/gradium-instagram/SKILL.md",
+    "skills/gradium-linkedin/SKILL.md",
+    "skills/gradium-tiktok/SKILL.md"
+  ],
+  "context": "{\"brand\":\"gradium\",\"task\":\"Write a TikTok script for our next product launch\",\"approved\":true,\"approval\":{\"status\":\"approved\",\"approved_at\":\"2026-11-29T11:41:29.327Z\",\"approved_by\":\"Vibe Check demo\",\"graph_version\":1,\"graph_generated_at\":\"2026-11-29T11:39:59.387Z\"},\"limit\":8,\"total\":1,\"atoms\":[{\"id\":\"a-245f5fcd6036\",\"pillar\":\"strategy\",\"topic\":\"brand-architecture\",\"kind\":\"fact\",\"statement\":\"Gradium's core product architecture includes Text-to-Speech, Speech-to-Text, Speech Translation, Voice Design, and Voice Cloning.\",\"path\":\"strategy/brand-architecture.md\",\"sources\":[{\"kind\":\"web\",\"detail\":\"gradium.ai\"},{\"kind\":\"web\",\"detail\":\"gradium.ai/pricing\"}],\"confidence\":0.8,\"stability\":\"medium\",\"score\":2}]}",
+  "totalMs": 113630
+}

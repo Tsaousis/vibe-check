@@ -1,0 +1,95 @@
+{
+  "brand": "code-berlin",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "DM Mono",
+    "palette": {
+      "background": "#F5F5F5",
+      "text": "#000000",
+      "accent": "#3B82F6"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 2.5,
+        "hook": true,
+        "headline": "Rethinking higher education.",
+        "subtitle": "For the digital pioneers of tomorrow.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#3B82F6"
+      },
+      {
+        "start": 2.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Calling ambitious individuals.",
+        "subtitle": "Aspiring software engineers, designers, and entrepreneurs.",
+        "background": "#F5F5F5",
+        "color": "#000000",
+        "accent": "#3B82F6"
+      },
+      {
+        "start": 5.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Empower, educate, and unite.",
+        "subtitle": "The next generations of technology leaders.",
+        "background": "#3B82F6",
+        "color": "#FFFFFF",
+        "accent": "#000000"
+      },
+      {
+        "start": 8.5,
+        "duration": 2.5,
+        "hook": false,
+        "headline": "Step into the brackets < >",
+        "subtitle": "Where technology leaders and entrepreneurs grow.",
+        "background": "#FFFFFF",
+        "color": "#000000",
+        "accent": "#3B82F6"
+      },
+      {
+        "start": 11,
+        "duration": 2.5,
+        "hook": false,
+        "headline": "Become a digital pioneer.",
+        "subtitle": "We are rethinking higher education entirely.",
+        "background": "#F5F5F5",
+        "color": "#000000",
+        "accent": "#3B82F6"
+      },
+      {
+        "start": 13.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Join CODE today.",
+        "subtitle": "Unite with the next generation.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#3B82F6"
+      }
+    ]
+  },
+  "police": {
+    "v1": 90,
+    "score": 90,
+    "verdict": "pass",
+    "issues": [
+      {
+        "rule": "Brand messaging consistently refers to its students as 'digital pioneers of tomorrow' and emphasizes 'rethinking higher education.' (positions students as: digital pioneers)",
+        "path": "README.md",
+        "source": "[src: web:code.berlin/en]",
+        "severity": "soft",
+        "fix": "Become a digital pioneer of tomorrow."
+      },
+      {
+        "rule": "CODE's mission is to empower, educate, and unite the next generations of technology leaders and entrepreneurs. (empowers: technology leaders; empowers: entrepreneurs)",
+        "path": "README.md",
+        "source": "[src: web:apply.code.berlin]",
+        "severity": "soft",
+        "fix": "The next generations of technology leaders and entrepreneurs."
+      }
+    ]
+  }
+}

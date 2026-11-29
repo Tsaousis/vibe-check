@@ -1,0 +1,37 @@
+{
+  "id": "almedia",
+  "url": "https://almedia.co",
+  "group": "partner",
+  "errors": [],
+  "conflicts": [],
+  "logs": 27,
+  "files": [
+    "README.md",
+    "dna/README.md",
+    "strategy/README.md",
+    "strategy/positioning.md",
+    "strategy/audience.md",
+    "strategy/brand-architecture.md",
+    "identity/README.md",
+    "identity/color-palette.md",
+    "identity/typography.md",
+    "expression/README.md",
+    "expression/messaging.md",
+    "activation/README.md",
+    ".system/brand-graph.json",
+    "sources.json"
+  ],
+  "onboardMs": 63425,
+  "approval": {
+    "version": 1,
+    "reused": false,
+    "skills": "{\"status\":\"generated\",\"paths\":[\"skills/almedia-tiktok/SKILL.md\",\"skills/almedia-linkedin/SKILL.md\",\"skills/almedia-instagram/SKILL.md\"]}"
+  },
+  "skills": [
+    "skills/almedia-instagram/SKILL.md",
+    "skills/almedia-linkedin/SKILL.md",
+    "skills/almedia-tiktok/SKILL.md"
+  ],
+  "context": "{\"brand\":\"almedia\",\"task\":\"Write a TikTok script for our next product launch\",\"approved\":true,\"approval\":{\"status\":\"approved\",\"approved_at\":\"2026-11-29T11:49:12.372Z\",\"approved_by\":\"Vibe Check demo\",\"graph_version\":1,\"graph_generated_at\":\"2026-11-29T11:48:09.250Z\"},\"limit\":8,\"total\":0,\"atoms\":[]}",
+  "totalMs": 80983
+}

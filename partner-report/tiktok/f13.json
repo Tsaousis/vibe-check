@@ -1,0 +1,98 @@
+{
+  "brand": "f13",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "Inter",
+    "palette": {
+      "background": "#0B1120",
+      "text": "#FFFFFF",
+      "accent": "#0CDFD8"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 3,
+        "hook": true,
+        "headline": "Meet F13",
+        "subtitle": "The digitally sovereign platform for public administration.",
+        "background": "#0B1120",
+        "color": "#FFFFFF",
+        "accent": "#0CDFD8"
+      },
+      {
+        "start": 3,
+        "duration": 3,
+        "hook": false,
+        "headline": "Model-Agnostic Freedom",
+        "subtitle": "We prevent vendor lock-in completely.",
+        "background": "#17191D",
+        "color": "#FFFFFF",
+        "accent": "#FF2D8B"
+      },
+      {
+        "start": 6,
+        "duration": 2.5,
+        "hook": false,
+        "headline": "For States and Municipalities",
+        "subtitle": "Empowering local governments with sovereign technology.",
+        "background": "#0CDFD8",
+        "color": "#0B1120",
+        "accent": "#FF2D8B"
+      },
+      {
+        "start": 8.5,
+        "duration": 2.5,
+        "hook": false,
+        "headline": "For Police and Schools",
+        "subtitle": "Reliable digital platforms for critical public entities.",
+        "background": "#FF2D8B",
+        "color": "#FFFFFF",
+        "accent": "#0B1120"
+      },
+      {
+        "start": 11,
+        "duration": 3,
+        "hook": false,
+        "headline": "Aus der Verwaltung.",
+        "subtitle": "Built directly from the administration itself.",
+        "background": "#0B1120",
+        "color": "#FFFFFF",
+        "accent": "#0CDFD8"
+      },
+      {
+        "start": 14,
+        "duration": 3,
+        "hook": false,
+        "headline": "Für die Verwaltung.",
+        "subtitle": "Designed specifically for the administration's unique needs.",
+        "background": "#17191D",
+        "color": "#FFFFFF",
+        "accent": "#0CDFD8"
+      },
+      {
+        "start": 17,
+        "duration": 2,
+        "hook": false,
+        "headline": "Mit der Verwaltung.",
+        "subtitle": "Join the F13 platform today.",
+        "background": "#0CDFD8",
+        "color": "#0B1120",
+        "accent": "#FF2D8B"
+      }
+    ]
+  },
+  "police": {
+    "v1": 90,
+    "score": 90,
+    "verdict": "pass",
+    "issues": [
+      {
+        "rule": "F13 is categorized as an Open-Source AI Assistant for public administration. (is a: Open-Source-KI-Assistenz)",
+        "path": "strategy/category.md",
+        "source": "[src: web:f13-os.de]",
+        "severity": "soft",
+        "fix": "Change the subtitle in Scene 1 to 'The Open-Source AI Assistant for public administration.'"
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "clickhouse",
+  "url": "https://clickhouse.com",
+  "group": "partner",
+  "errors": [],
+  "conflicts": [],
+  "logs": 29,
+  "files": [
+    "README.md",
+    "dna/README.md",
+    "strategy/README.md",
+    "strategy/positioning.md",
+    "strategy/architecture.md",
+    "strategy/pricing.md",
+    "strategy/competitive-advantage.md",
+    "identity/README.md",
+    "identity/color-palette.md",
+    "identity/typography.md",
+    "identity/logo.md",
+    "expression/README.md",
+    "expression/messaging.md",
+    "expression/voice.md",
+    "activation/README.md",
+    "activation/offers.md",
+    "activation/collaborations.md",
+    "activation/acquisitions.md",
+    ".system/brand-graph.json",
+    "sources.json"
+  ],
+  "onboardMs": 71225,
+  "approval": {
+    "version": 1,
+    "reused": false,
+    "skills": "{\"status\":\"generated\",\"paths\":[\"skills/clickhouse-tiktok/SKILL.md\",\"skills/clickhouse-linkedin/SKILL.md\",\"skills/clickhouse-instagram/SKILL.md\"]}"
+  },
+  "skills": [
+    "skills/clickhouse-instagram/SKILL.md",
+    "skills/clickhouse-linkedin/SKILL.md",
+    "skills/clickhouse-tiktok/SKILL.md"
+  ],
+  "context": "{\"brand\":\"clickhouse\",\"task\":\"Write a TikTok script for our next product launch\",\"approved\":true,\"approval\":{\"status\":\"approved\",\"approved_at\":\"2026-11-29T11:41:07.264Z\",\"approved_by\":\"Vibe Check demo\",\"graph_version\":1,\"graph_generated_at\":\"2026-11-29T11:39:57.434Z\"},\"limit\":8,\"total\":1,\"atoms\":[{\"id\":\"a-df8c75edf9fc\",\"pillar\":\"strategy\",\"topic\":\"architecture\",\"kind\":\"relationship\",\"statement\":\"The ClickHouse product ecosystem includes ClickHouse Cloud, Managed Postgres, ClickPipes, ClickStack, LibreChat, Langfuse, and chDB.\",\"path\":\"strategy/architecture.md\",\"sources\":[{\"kind\":\"web\",\"detail\":\"clickhouse.com\"}],\"confidence\":0.8,\"stability\":\"medium\",\"score\":3}]}",
+  "totalMs": 92021
+}

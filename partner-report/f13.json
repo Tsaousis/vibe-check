@@ -1,0 +1,41 @@
+{
+  "id": "f13",
+  "url": "https://f13-os.de",
+  "group": "partner",
+  "errors": [],
+  "conflicts": [],
+  "logs": 22,
+  "files": [
+    "README.md",
+    "dna/README.md",
+    "strategy/README.md",
+    "strategy/category.md",
+    "strategy/audience.md",
+    "strategy/architecture.md",
+    "strategy/positioning.md",
+    "identity/README.md",
+    "identity/color-palette.md",
+    "identity/naming.md",
+    "expression/README.md",
+    "expression/slogan.md",
+    "activation/README.md",
+    "activation/awards.md",
+    "activation/community-usage.md",
+    "activation/roadmap.md",
+    ".system/brand-graph.json",
+    "sources.json"
+  ],
+  "onboardMs": 80939,
+  "approval": {
+    "version": 1,
+    "reused": false,
+    "skills": "{\"status\":\"generated\",\"paths\":[\"skills/f13-tiktok/SKILL.md\",\"skills/f13-linkedin/SKILL.md\",\"skills/f13-instagram/SKILL.md\"]}"
+  },
+  "skills": [
+    "skills/f13-instagram/SKILL.md",
+    "skills/f13-linkedin/SKILL.md",
+    "skills/f13-tiktok/SKILL.md"
+  ],
+  "context": "{\"brand\":\"f13\",\"task\":\"Write a TikTok script for our next product launch\",\"approved\":true,\"approval\":{\"status\":\"approved\",\"approved_at\":\"2026-11-29T11:49:45.206Z\",\"approved_by\":\"Vibe Check demo\",\"graph_version\":1,\"graph_generated_at\":\"2026-11-29T11:48:27.827Z\"},\"limit\":8,\"total\":0,\"atoms\":[]}",
+  "totalMs": 99632
+}

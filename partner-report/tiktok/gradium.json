@@ -1,0 +1,88 @@
+{
+  "brand": "gradium",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "IBM Plex Sans",
+    "palette": {
+      "background": "#000000",
+      "text": "#FFFFFF",
+      "accent": "#91FFFA"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 3.5,
+        "hook": true,
+        "headline": "Real-Time Voice AI API",
+        "subtitle": "The technological backbone for all voice applications.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#91FFFA"
+      },
+      {
+        "start": 3.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Ultra-Low Latency",
+        "subtitle": "Achieve 53 ms to first audio on Coval.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#DAFF52"
+      },
+      {
+        "start": 6.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Complete Voice Architecture",
+        "subtitle": "Text-to-Speech, Voice Cloning, and Speech Translation.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#FFB592"
+      },
+      {
+        "start": 9.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "For Developers & Founders",
+        "subtitle": "Build powerful voice agents for enterprise teams.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#91FFFA"
+      },
+      {
+        "start": 12.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Seamless Integrations",
+        "subtitle": "Partnering with Yampa and Eden AI globally.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#DAFF52"
+      },
+      {
+        "start": 15.5,
+        "duration": 3.5,
+        "hook": false,
+        "headline": "Reinvent How We Speak",
+        "subtitle": "Start building your voice agents with Gradium.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#FFB592"
+      }
+    ]
+  },
+  "police": {
+    "v1": 95,
+    "score": 95,
+    "verdict": "pass",
+    "issues": [
+      {
+        "rule": "Gradium integrates with Eden AI to provide voice models through a unified AI gateway with a dedicated EU endpoint. (integrates with: Eden AI)",
+        "path": "activation/collaborations.md",
+        "source": "[src: web:gradium.ai/blog]",
+        "severity": "soft",
+        "fix": "Partnering with Yampa and integrating with Eden AI."
+      }
+    ]
+  }
+}

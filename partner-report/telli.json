@@ -1,0 +1,44 @@
+{
+  "id": "telli",
+  "url": "https://telli.com",
+  "group": "partner",
+  "errors": [],
+  "conflicts": [],
+  "logs": 26,
+  "files": [
+    "README.md",
+    "dna/README.md",
+    "strategy/README.md",
+    "strategy/category.md",
+    "strategy/positioning.md",
+    "strategy/audience.md",
+    "strategy/brand-architecture.md",
+    "strategy/product-capabilities.md",
+    "identity/README.md",
+    "identity/naming.md",
+    "identity/color-palette.md",
+    "identity/typography.md",
+    "identity/imagery.md",
+    "expression/README.md",
+    "expression/messaging.md",
+    "activation/README.md",
+    "activation/offers.md",
+    "activation/collaborations.md",
+    "activation/company-status.md",
+    ".system/brand-graph.json",
+    "sources.json"
+  ],
+  "onboardMs": 89253,
+  "approval": {
+    "version": 1,
+    "reused": false,
+    "skills": "{\"status\":\"generated\",\"paths\":[\"skills/telli-tiktok/SKILL.md\",\"skills/telli-linkedin/SKILL.md\",\"skills/telli-instagram/SKILL.md\"]}"
+  },
+  "skills": [
+    "skills/telli-instagram/SKILL.md",
+    "skills/telli-linkedin/SKILL.md",
+    "skills/telli-tiktok/SKILL.md"
+  ],
+  "context": "{\"brand\":\"telli\",\"task\":\"Write a TikTok script for our next product launch\",\"approved\":true,\"approval\":{\"status\":\"approved\",\"approved_at\":\"2026-11-29T11:43:32.819Z\",\"approved_by\":\"Vibe Check demo\",\"graph_version\":1,\"graph_generated_at\":\"2026-11-29T11:42:12.481Z\"},\"limit\":8,\"total\":1,\"atoms\":[{\"id\":\"a-3b53eb4f0b6a\",\"pillar\":\"strategy\",\"topic\":\"product-capabilities\",\"kind\":\"fact\",\"statement\":\"telli is model agnostic by design, allowing users to choose from supported AI models like OpenAI, Google Gemini, ElevenLabs, and Cartesia.\",\"path\":\"strategy/product-capabilities.md\",\"sources\":[{\"kind\":\"web\",\"detail\":\"telli.com\"},{\"kind\":\"web\",\"detail\":\"telli.com/product\"}],\"confidence\":0.8,\"stability\":\"medium\",\"score\":3}]}",
+  "totalMs": 112561
+}

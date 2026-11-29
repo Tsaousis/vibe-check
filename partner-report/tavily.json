@@ -1,0 +1,46 @@
+{
+  "id": "tavily",
+  "url": "https://tavily.com",
+  "group": "partner",
+  "errors": [],
+  "conflicts": [],
+  "logs": 29,
+  "files": [
+    "README.md",
+    "dna/README.md",
+    "dna/mission.md",
+    "dna/beliefs.md",
+    "dna/culture.md",
+    "strategy/README.md",
+    "strategy/category.md",
+    "strategy/audience.md",
+    "strategy/architecture.md",
+    "strategy/promise.md",
+    "identity/README.md",
+    "identity/logo.md",
+    "identity/colors.md",
+    "identity/typography.md",
+    "identity/trademark.md",
+    "expression/README.md",
+    "expression/messaging.md",
+    "activation/README.md",
+    "activation/offers.md",
+    "activation/collaborations.md",
+    "activation/campaigns.md",
+    ".system/brand-graph.json",
+    "sources.json"
+  ],
+  "onboardMs": 103490,
+  "approval": {
+    "version": 1,
+    "reused": false,
+    "skills": "{\"status\":\"generated\",\"paths\":[\"skills/tavily-tiktok/SKILL.md\",\"skills/tavily-linkedin/SKILL.md\",\"skills/tavily-instagram/SKILL.md\"]}"
+  },
+  "skills": [
+    "skills/tavily-instagram/SKILL.md",
+    "skills/tavily-linkedin/SKILL.md",
+    "skills/tavily-tiktok/SKILL.md"
+  ],
+  "context": "{\"brand\":\"tavily\",\"task\":\"Write a TikTok script for our next product launch\",\"approved\":true,\"approval\":{\"status\":\"approved\",\"approved_at\":\"2026-11-29T11:41:39.237Z\",\"approved_by\":\"Vibe Check demo\",\"graph_version\":1,\"graph_generated_at\":\"2026-11-29T11:39:58.365Z\"},\"limit\":8,\"total\":2,\"atoms\":[{\"id\":\"a-23544da6c13e\",\"pillar\":\"strategy\",\"topic\":\"architecture\",\"kind\":\"fact\",\"statement\":\"Tavily's product architecture includes dedicated API endpoints for search, extraction, research, crawling, and mapping.\",\"path\":\"strategy/architecture.md\",\"sources\":[{\"kind\":\"web\",\"detail\":\"tavily.com/product\"}],\"confidence\":0.8,\"stability\":\"medium\",\"score\":2},{\"id\":\"a-782875d5953a\",\"pillar\":\"dna\",\"topic\":\"mission\",\"kind\":\"fact\",\"statement\":\"Tavily's mission is to onboard the next billion AI agents to the web by shaping the context they see with relevance, freshness, and efficiency.\",\"path\":\"dna/mission.md\",",
+  "totalMs": 126561
+}

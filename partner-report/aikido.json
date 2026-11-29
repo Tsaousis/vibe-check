@@ -1,0 +1,44 @@
+{
+  "id": "aikido",
+  "url": "https://aikido.dev",
+  "group": "partner",
+  "errors": [],
+  "conflicts": [],
+  "logs": 31,
+  "files": [
+    "README.md",
+    "dna/README.md",
+    "dna/mission.md",
+    "dna/core-beliefs.md",
+    "dna/company-culture.md",
+    "strategy/README.md",
+    "strategy/positioning.md",
+    "strategy/target-audience.md",
+    "strategy/brand-architecture.md",
+    "identity/README.md",
+    "identity/typography.md",
+    "identity/color-palette.md",
+    "expression/README.md",
+    "expression/messaging.md",
+    "expression/brand-voice.md",
+    "activation/README.md",
+    "activation/startup-offer.md",
+    "activation/product-launch.md",
+    "activation/promotional-campaign.md",
+    ".system/brand-graph.json",
+    "sources.json"
+  ],
+  "onboardMs": 92830,
+  "approval": {
+    "version": 1,
+    "reused": false,
+    "skills": "{\"status\":\"generated\",\"paths\":[\"skills/aikido-tiktok/SKILL.md\",\"skills/aikido-linkedin/SKILL.md\",\"skills/aikido-instagram/SKILL.md\"]}"
+  },
+  "skills": [
+    "skills/aikido-instagram/SKILL.md",
+    "skills/aikido-linkedin/SKILL.md",
+    "skills/aikido-tiktok/SKILL.md"
+  ],
+  "context": "{\"brand\":\"aikido\",\"task\":\"Write a TikTok script for our next product launch\",\"approved\":true,\"approval\":{\"status\":\"approved\",\"approved_at\":\"2026-11-29T11:41:28.577Z\",\"approved_by\":\"Vibe Check demo\",\"graph_version\":1,\"graph_generated_at\":\"2026-11-29T11:39:57.295Z\"},\"limit\":8,\"total\":3,\"atoms\":[{\"id\":\"a-a60708af73f0\",\"pillar\":\"activation\",\"topic\":\"product-launch\",\"kind\":\"fact\",\"statement\":\"Aikido recently launched Noon, a workforce security product providing AI governance, device and email protection, and anti-phishing training.\",\"path\":\"activation/product-launch.md\",\"sources\":[{\"kind\":\"web\",\"detail\":\"aikido.dev/blog\"}],\"confidence\":0.8,\"stability\":\"fast\",\"score\":8},{\"id\":\"a-03f199107c88\",\"pillar\":\"strategy\",\"topic\":\"brand-architecture\",\"kind\":\"fact\",\"statement\":\"Aikido's product architecture is modular, including an Advanced AppSec suite, Unified cloud security, AI-powered offensive secur",
+  "totalMs": 110976
+}

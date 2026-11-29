@@ -1,0 +1,102 @@
+{
+  "brand": "make",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "Satoshi",
+    "palette": {
+      "background": "#803BBF",
+      "text": "#A66EE2",
+      "accent": "#8F4BD2"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 3,
+        "hook": true,
+        "headline": "Meet Make",
+        "subtitle": "The single AI Automation platform for teams.",
+        "background": "#803BBF",
+        "color": "#A66EE2",
+        "accent": "#8F4BD2"
+      },
+      {
+        "start": 3,
+        "duration": 3,
+        "hook": false,
+        "headline": "Automate At Your Speed",
+        "subtitle": "Visually create and build at the speed of your ideas.",
+        "background": "#8F4BD2",
+        "color": "#803BBF",
+        "accent": "#A66EE2"
+      },
+      {
+        "start": 6,
+        "duration": 3,
+        "hook": false,
+        "headline": "For Startups To Enterprises",
+        "subtitle": "The operating layer for the AI-era business.",
+        "background": "#A66EE2",
+        "color": "#803BBF",
+        "accent": "#8F4BD2"
+      },
+      {
+        "start": 9,
+        "duration": 3,
+        "hook": false,
+        "headline": "Discover Make Grid",
+        "subtitle": "A single visual map of everything running across your business.",
+        "background": "#803BBF",
+        "color": "#A66EE2",
+        "accent": "#8F4BD2"
+      },
+      {
+        "start": 12,
+        "duration": 3,
+        "hook": false,
+        "headline": "Say Hi To Maia",
+        "subtitle": "Look out for our glowing purple mascot.",
+        "background": "#8F4BD2",
+        "color": "#803BBF",
+        "accent": "#A66EE2"
+      },
+      {
+        "start": 15,
+        "duration": 3,
+        "hook": false,
+        "headline": "Look For The Diagonal Blocks",
+        "subtitle": "Join developers and business teams worldwide today.",
+        "background": "#A66EE2",
+        "color": "#803BBF",
+        "accent": "#8F4BD2"
+      }
+    ]
+  },
+  "police": {
+    "v1": 59,
+    "score": 85,
+    "verdict": "pass",
+    "issues": [
+      {
+        "rule": "Make's mission is to empower people to visually create, build, and automate at the speed of their ideas. (has mission: empower people to visually create, build, and automate)",
+        "path": "README.md",
+        "source": "[src: web:make.com/about]",
+        "severity": "soft",
+        "fix": "Visually create, build, and automate at the speed of your ideas."
+      },
+      {
+        "rule": "Make utilizes a purple, glowing blob-like mascot named Maia. (uses mascot: Maia)",
+        "path": "identity/imagery.md",
+        "source": "[src: css:make.com] [src: web:make.com/product]",
+        "severity": "soft",
+        "fix": "Look out for our purple, glowing blob-like mascot."
+      },
+      {
+        "rule": "The Make logo and favicon consist of three diagonal rectangular blocks in a magenta-to-purple gradient. (features: three diagonal rectangular blocks)",
+        "path": "identity/visual-system.md",
+        "source": "[src: css:make.com]",
+        "severity": "soft",
+        "fix": "Look For The Three Diagonal Rectangular Blocks"
+      }
+    ]
+  }
+}

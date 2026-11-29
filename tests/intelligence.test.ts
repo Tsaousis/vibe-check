@@ -6,6 +6,7 @@ import { JUDGE_TASK } from "@/intel/brand-police";
 import { seedFromDir } from "@/intel/brand-store";
 import { fromPlatformStore } from "@/intel/brand-store/adapter";
 import { brandPoliceTool } from "@/mcp/tools/brand-police";
+import type { AccessPrincipal } from "@/lib/access-control";
 import { getResearch } from "@/ai";
 import { testStore, uniqueBrand } from "./helpers";
 
@@ -51,13 +52,14 @@ describe("brand-service intelligence on ClickHouse", () => {
   it("the brand_police MCP tool returns the Verdict and leaves logging to the MCP server", async () => {
     const brand = await arbio();
     const service = createBrandService({ store, llm: fakeLlm({ [JUDGE_TASK]: { score: 70, issues: [] } }), research: getResearch() });
-    const out = await brandPoliceTool.handler({ kind: "linkedin", text: POST }, { brand, store, service, client: "claude-desktop" });
+    const principal: AccessPrincipal = { subject: "test", name: "Test owner", role: "owner", kind: "user", scopes: [] };
+    const out = await brandPoliceTool.handler({ kind: "linkedin", text: POST }, { brand, store, service, client: "claude-desktop", principal });
     expect(out.score).toBe(70);
     expect(out.summary).toBe("needs_human 70: 0 hard, 0 soft");
     expect(JSON.parse((out.result.content[0] as { text: string }).text)).toMatchObject({ verdict: "needs_human" });
     expect(await store.listEvents(brand, { tool: "brand_police" })).toHaveLength(0);
 
-    const bad = await brandPoliceTool.handler({ kind: "linkedin", text: POST, url: "https://example.com/a.png" }, { brand, store, service, client: "x" });
+    const bad = await brandPoliceTool.handler({ kind: "linkedin", text: POST, url: "https://example.com/a.png" }, { brand, store, service, client: "x", principal });
     expect(bad.result.isError).toBe(true);
   });
 

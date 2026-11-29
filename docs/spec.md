@@ -113,7 +113,7 @@ Vibe Check is the Brand home every agent reads before making anything public.
 ## Out of Scope
 
 - Vibe Check creating or rendering content itself. Client agents create; we provide knowledge and brand-police.
-- Real authentication, OAuth, multi-tenancy, billing and permissions.
+- Provider-specific OAuth login, multi-tenancy, billing, and administrative role-management UI. Provider-neutral role and scope enforcement is included.
 - Posting to TikTok, Instagram, LinkedIn or any platform.
 - Logging into or bypassing protections on social platforms; downloading social videos as a core path.
 - Real connectors for Drive, SharePoint, email, Discord and Teams (tiles only).

@@ -4,8 +4,8 @@ import { z } from "zod";
 import { getBrandService } from "@/brand-service";
 import { assertBrandId } from "@/brand-store";
 import { canvaTargetOptions } from "@/connectors/canva";
+import { requirePermission } from "@/lib/access-control";
 import { sourceSyncSecret } from "@/lib/env";
-import { isLocalRequest } from "@/lib/local-request";
 
 export const dynamic = "force-dynamic";
 
@@ -27,8 +27,7 @@ function validBrand(brand: string): boolean {
   }
 }
 
-function authorized(req: Request): boolean {
-  if (isLocalRequest(req)) return true;
+function hasSourceSyncSecret(req: Request): boolean {
   const expected = sourceSyncSecret();
   const received = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
   if (!expected || expected.length !== received.length) return false;
@@ -39,7 +38,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ brand: string; 
   const { brand, kind: rawKind } = await ctx.params;
   const kind = Kind.safeParse(rawKind);
   if (!validBrand(brand) || !kind.success) return NextResponse.json({ error: "Source not found" }, { status: 404 });
-  if (!authorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const access = requirePermission(req, "brand:read");
+  if (access.response) return access.response;
   return NextResponse.json(await getBrandService().sourceSyncStatus(brand, kind.data));
 }
 
@@ -47,7 +47,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ brand: string;
   const { brand, kind: rawKind } = await ctx.params;
   const kind = Kind.safeParse(rawKind);
   if (!validBrand(brand) || !kind.success) return NextResponse.json({ error: "Source not found" }, { status: 404 });
-  if (!authorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!hasSourceSyncSecret(req)) {
+    const access = requirePermission(req, "sources:write");
+    if (access.response) return access.response;
+  }
   const body = Body.safeParse(await req.json().catch(() => ({})));
   if (!body.success) return NextResponse.json({ error: "Invalid sync payload" }, { status: 400 });
 

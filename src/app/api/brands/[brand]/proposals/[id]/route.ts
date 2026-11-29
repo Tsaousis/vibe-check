@@ -3,7 +3,8 @@ import { z } from "zod";
 import { SOURCE_KINDS } from "@/domain";
 import { getBrandService } from "@/brand-service";
 import { assertBrandId, getBrandStore } from "@/brand-store";
-import { forbiddenWrite, isLocalWriteRequest, readJson } from "@/lib/local-only";
+import { readJson } from "@/lib/local-only";
+import { requirePermission } from "@/lib/access-control";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -68,7 +69,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ brand: string;
 }
 
 export async function POST(req: Request, ctx: { params: Promise<{ brand: string; id: string }> }) {
-  if (!isLocalWriteRequest(req)) return forbiddenWrite();
+  const access = requirePermission(req, "brand:approve");
+  if (access.response) return access.response;
   const { brand, id } = await ctx.params;
   if (!validBrand(brand)) return NextResponse.json({ error: "Brand not found" }, { status: 404 });
 
@@ -79,7 +81,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ brand: string;
 
   try {
     const service = getBrandService();
-    const decidedBy = body.data.decidedBy ?? "Head of Brand";
+    const decidedBy = access.principal.name;
     if (choice === "accept" || choice === "yes") {
       const result = await service.accept(brand, id, { decidedBy, edits: body.data.edits });
       return NextResponse.json({ status: "accepted", ...result });

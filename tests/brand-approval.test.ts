@@ -170,7 +170,12 @@ describe("approval route", () => {
     expect(blocked.status).toBe(409);
 
     await writeConflicts(brand, [{ ...openConflict, status: "resolved", answer: "Calm" }]);
-    const ok = await POST(local("POST", { approvedBy: "Anna" }), params(brand));
+    const denied = await POST(local("POST", { approvedBy: "Anna" }, { "x-vibe-demo-role": "junior" }), params(brand));
+    expect(denied.status).toBe(403);
+    const ok = await POST(
+      local("POST", { approvedBy: "Spoofed name" }, { "x-vibe-demo-role": "manager", "x-vibe-user-name": "Anna" }),
+      params(brand),
+    );
     expect(ok.status).toBe(200);
     expect(await ok.json()).toMatchObject({ approval: { status: "approved", approved_by: "Anna", version: 1 }, skills: { status: "generated" } });
 

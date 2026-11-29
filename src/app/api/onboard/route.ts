@@ -11,6 +11,7 @@ import {
   type StreamOnboardEvent,
 } from "@/lib/onboarding-helpers";
 import { assertPublicHttpUrl } from "@/lib/safe-fetch";
+import { requirePermission } from "@/lib/access-control";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -85,6 +86,8 @@ async function enrichEvent(brand: string, event: OnboardEvent): Promise<StreamOn
  * A run that succeeds ends with a `done` event; a stream that closes without one failed.
  */
 export async function POST(req: Request) {
+  const access = requirePermission(req, "brand:write");
+  if (access.response) return access.response;
   const contentType = req.headers.get("content-type") ?? "";
   let mode: "website" | "brandbook" = "website";
   let websiteUrl = "";

@@ -20,13 +20,13 @@ POST /api/mcp/<brand>
 ```
 
 - **Client attribution**: pass `?client=<name>` (or HTTP header `x-vibe-client: <name>`) to tag the Client agent in the Retrieval log; otherwise the request `User-Agent` is recorded.
-- **Authentication boundary**: the hackathon endpoint has no authentication. Production should use OAuth with company SSO, map the authenticated identity to roles and scopes, and enforce authorization per Brand, Source, File, and tool. Human approval remains the default for Brand changes; policy may allow authorized senior roles to auto-approve narrowly scoped changes.
+- **Authorization boundary**: MCP and write APIs map each caller to a provider-neutral principal. Owners and managers receive Brand, approval, Skill, and Source write permissions; juniors and interns are read-only. Agents and services receive the intersection of their role permissions and explicitly delegated scopes. Local requests may use `x-vibe-demo-role`; production SSO claims are accepted only from a proxy authenticated with `VIBE_AUTH_PROXY_SECRET`.
 - **Automatic Retrieval log**: every tool call (including failures) writes one immutable row to ClickHouse `events` (`ts`, `brand`, `client`, `tool`, `args`, `result_summary`, `score`).
 - **Server instructions** (`src/mcp/server.ts`): every MCP session begins with instructions requiring the Client agent to:
   1. Call `get_brand` first, then `get_skill(channel)`, `get_direction`, and `get_references(goal)`.
   2. Use its own **Creation skills** (e.g. Remotion, `linkedin-post`) for format generation.
   3. Call `brand_police` before returning anything public and show the **Verdict** to the user.
-  4. Never edit the Brand home directly; suggest updates only through `propose_change`.
+  4. Never edit the Brand home directly; authorized writers use `propose_change`, and authorized approvers use `decide_change`.
 
 ### Tools exposed per Brand
 

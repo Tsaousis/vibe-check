@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getBrandService } from "@/brand-service";
 import { assertBrandId } from "@/brand-store";
+import { requirePermission } from "@/lib/access-control";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,8 @@ export async function GET(_: Request, ctx: { params: Promise<{ brand: string }> 
 }
 
 export async function POST(req: Request, ctx: { params: Promise<{ brand: string }> }) {
+  const access = requirePermission(req, "skills:write");
+  if (access.response) return access.response;
   const { brand } = await ctx.params;
   if (!validBrand(brand)) return NextResponse.json({ error: "Brand not found" }, { status: 404 });
   const body = Body.safeParse(await req.json().catch(() => null));
@@ -37,7 +40,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ brand: string 
     return NextResponse.json({ error: "Provide a workflow and exactly one of content or url." }, { status: 400 });
   }
   try {
-    return NextResponse.json(await getBrandService().saveSkill(brand, body.data), { status: 201 });
+    return NextResponse.json(
+      await getBrandService().saveSkill(brand, { ...body.data, author: access.principal.name }),
+      { status: 201 },
+    );
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Skill could not be saved." },

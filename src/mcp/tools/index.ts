@@ -11,6 +11,7 @@ import { grepTool } from "./grep";
 import { lsTool } from "./ls";
 import { proposeChangeTool } from "./propose-change";
 import { searchTool } from "./search";
+import { decideChangeTool } from "./decide-change";
 
 /** Every MCP tool exposed per Brand. One import + one entry per tool file. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -27,4 +28,5 @@ export const tools: McpTool<any>[] = [
   grepTool,
   searchTool,
   proposeChangeTool,
+  decideChangeTool,
 ];

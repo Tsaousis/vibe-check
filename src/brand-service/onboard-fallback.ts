@@ -31,7 +31,7 @@ import {
 const ONBOARD_SOURCE = "onboarding:web";
 const ONBOARD_AUTHOR = "onboarding-agent";
 const FETCH_TIMEOUT_MS = 5500;
-const UA = "Mozilla/5.0 (compatible; VibeCheckBot/0.1; +https://github.com/Costopoulos/vibe-check)";
+const UA = "Mozilla/5.0 (compatible; VibeCheckBot/0.1; +https://github.com/Tsaousis/vibe-check)";
 
 export interface FallbackOnboardOptions extends OnboardOptions {
   /** Files already written in this run by a higher-Confidence Source (brand book, Figma); never overwritten. */

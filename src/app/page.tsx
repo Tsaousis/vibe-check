@@ -1,14 +1,30 @@
 import Link from "next/link";
+import { approvalState, BRAND_GRAPH_PATH } from "@/brand-service";
 import { getBrandStore } from "@/brand-store";
+import { parseGraph, type BrandPillar } from "@/intel/agents/onboarding";
 import { ProductMark } from "@/components/product-mark";
 
 export const dynamic = "force-dynamic";
 
-const pillars = ["DNA", "Strategy", "Identity", "Expression", "Activation"];
+const pillars: { id: BrandPillar; label: string }[] = [
+  { id: "dna", label: "DNA" },
+  { id: "strategy", label: "Strategy" },
+  { id: "identity", label: "Identity" },
+  { id: "expression", label: "Expression" },
+  { id: "activation", label: "Activation" },
+];
 const clients = ["Claude", "Cursor", "n8n", "MCP"];
 
 export default async function Home() {
-  const brands = await getBrandStore().listBrands();
+  const store = getBrandStore();
+  const brands = await store.listBrands();
+  const featured = brands.includes("arbio") ? "arbio" : brands[0];
+  const [state, graphFile] = featured
+    ? await Promise.all([approvalState(store, featured), store.readFile(featured, BRAND_GRAPH_PATH)])
+    : [null, null];
+  const atoms = parseGraph(graphFile?.content)?.atoms ?? [];
+  const counts = new Map(pillars.map((p) => [p.id, atoms.filter((a) => a.pillar === p.id).length]));
+  const maxCount = Math.max(1, ...counts.values());
   return (
     <main className="min-h-screen bg-[#FAFAFA] text-[#1F232B]">
       <nav className="border-b border-[#E9EAEB] bg-white/90 backdrop-blur-xl">
@@ -44,17 +60,19 @@ export default async function Home() {
           <div className="flex items-center justify-between border-b border-[#E9EAEB] pb-5">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#535862]">Compiled Brand context</p>
-              <p className="mt-2 text-lg font-medium tracking-[-0.025em]">qontext / brand</p>
+              <p className="mt-2 text-lg font-medium tracking-[-0.025em]">{featured ?? "your-brand"} / brand</p>
             </div>
-            <span className="rounded-md bg-[#E8F6FF] px-2.5 py-1 font-mono text-[10px] uppercase text-[#117595]">v1 · approved</span>
+            <span className="rounded-md bg-[#E8F6FF] px-2.5 py-1 font-mono text-[10px] uppercase text-[#117595]">
+              {state?.approved ? `v${state.approval?.graph_version} · approved` : featured ? "awaiting approval" : "not onboarded"}
+            </span>
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-5">
             {pillars.map((pillar, index) => (
-              <div key={pillar} className="rounded-lg border border-[#E9EAEB] bg-[#FAFAFA] p-3">
+              <div key={pillar.id} className="rounded-lg border border-[#E9EAEB] bg-[#FAFAFA] p-3">
                 <span className="font-mono text-[10px] text-[#535862]">0{index + 1}</span>
-                <p className="mt-8 text-xs font-medium">{pillar}</p>
-                <div className="mt-2 h-1 rounded-full bg-[#E9EAEB]"><div className="h-full rounded-full bg-[#0099FF]" style={{ width: `${82 - index * 7}%` }} /></div>
+                <p className="mt-8 text-xs font-medium">{pillar.label}</p>
+                <div className="mt-2 h-1 rounded-full bg-[#E9EAEB]"><div className="h-full rounded-full bg-[#0099FF]" style={{ width: `${Math.round(((counts.get(pillar.id) ?? 0) / maxCount) * 100)}%` }} /></div>
               </div>
             ))}
           </div>

@@ -228,7 +228,7 @@ The same app reads Slack (read-only) as a **Source**: every message, thread repl
 | `npm run db:up` | Starts local ClickHouse via `docker-compose.yml` |
 | `npm run migrate` | Applies pending SQL files in `db/migrations/` |
 | `npm run seed [brand...]` | Seeds fixture Brand homes idempotently (new Version only on change) |
-| `npm run demo:reset` | Drops DB + Assets and re-seeds `telli` + `arbio` only (`qontext` absent for live onboarding) |
+| `npm run demo:reset` | Drops DB + Assets, re-seeds and approves `telli` + `arbio` (offline Brand graph from their sourced Rules) and logs their Studio loop; `qontext` absent for live onboarding |
 | `npm run slack` | Starts the Slack Curator bot in Socket Mode |
 | `npm run slack:sync [brand]` | Backfills, then incrementally syncs, Slack into unreviewed Source records |
 | `npm run sources:sync -- <brand> <notion\|figma\|canva> [target]` | Runs one cursor-backed connector sync |

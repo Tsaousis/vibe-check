@@ -7,6 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "start:zen": "env $(grep -sE '^AIKIDO_[A-Z_]+=[^ ]+$' .env.local) NODE_OPTIONS='-r @aikidosec/firewall/instrument' next start",
     "typecheck": "tsc --noEmit",
     "db:up": "docker compose up -d --wait clickhouse",
     "migrate": "tsx scripts/migrate.ts",
@@ -26,6 +27,7 @@
     "wall:preview": "tsx scripts/run-wall.ts"
   },
   "dependencies": {
+    "@aikidosec/firewall": "1.9.1",
     "@clickhouse/client": "^1.25.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@slack/bolt": "^5.1.0",

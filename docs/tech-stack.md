@@ -31,7 +31,7 @@ Every partner technology, external API, framework, SDK, and client-side tool use
 | **Canva Connect API** | OAuth | Connector reading designs (exported as PNG Assets), brand templates and uploaded images; `npm run canva:auth` stores a refreshable token. Continuous sync like Notion and Figma. | `src/connectors/canva.ts`, `src/connectors/canva-auth.ts`, `src/brand-service/canva.ts`, `src/brand-service/sync-canva.ts` |
 | **Slack Web API** | via `@slack/bolt` | Slack as a scoped, read-only Brand Source: channel history, thread replies and shared files, backfilled once and then synced incrementally; new activity can open Change reviews. | `src/connectors/slack.ts`, `src/brand-service/sync-slack.ts`, `scripts/slack-sync.ts` |
 | **`cheerio`** | `^1.2.0` | HTML parsing for the website and public-socials connectors (copy, meta tags, stylesheets, logo discovery). | `src/intel/connectors/website.ts`, `src/intel/connectors/socials.ts` |
-| **`gray-matter`** | `^4.0.3` | YAML frontmatter for Files and workflow Skills. | `src/intel/markdown.ts`, `src/brand-service/workflow-skills.ts` |
+| **`gray-matter`** | `^4.0.3` | YAML frontmatter for Files and workflow Skills. Malformed legacy frontmatter falls back to flat `key: value` parsing instead of failing Skill generation. | `src/intel/markdown.ts`, `src/brand-service/workflow-skills.ts` |
 | **`unpdf`** | `^2.2.3` | Extracts text and structure from brand-book PDFs (e.g. Make's brand guidelines) into `RawSource[]` for high-Confidence `[src: brandbook:<page>]` Rules. | `src/connectors/brandbook-pdf.ts`, `scripts/import-brandbook.ts` |
 
 ---
@@ -41,9 +41,10 @@ Every partner technology, external API, framework, SDK, and client-side tool use
 | Tool | What we use it for | Where in the repo |
 | --- | --- | --- |
 | **`cloudflared`** | Zero-config Cloudflare quick tunnel (`npm run tunnel`) exposing the local Next.js MCP endpoint over HTTPS so **Claude Desktop** (running in Anthropic's cloud) can connect as a custom connector. | `scripts/tunnel.sh`, `docs/client-agents.md` |
-| **Aikido Zen** (`@aikidosec/firewall`) | Runtime firewall loaded by `npm run start:zen` (SQL injection, SSRF, path traversal, shell injection). | `package.json`, [`docs/security.md`](security.md) |
+| **Aikido Zen** (`@aikidosec/firewall` 1.9.1) | Runtime firewall preloaded by `npm run build && npm run start:zen`; reports with `AIKIDO_TOKEN`, blocks with `AIKIDO_BLOCK=true`. Not supported under `next dev`. | `package.json`, `docs/security.md` |
 | **Docker Compose** | One-command local ClickHouse server (`npm run db:up`) with preconfigured credentials matching `.env.example`. | `docker-compose.yml` |
 | **`ffmpeg` / `ffprobe` & `sharp`** | Used by `brand-police` to sample ~6 representative frames from MP4/MOV/WebM videos and decode images for deterministic ΔE2000 colour-palette checks and Gemini vision analysis. | `src/intel/brand-police/media.ts`, `src/brand-service/canva.ts` |
+| **Gradium TTS** (`api.gradium.ai`) | Demo-video voiceover only: Voice Design (`/voice-generator/generate`, `/voices/from-embedding`) plus `/speech/tts` for the narrator and the Slack-line voice. Needs `GRADIUM_API_KEY`; not used by the app at runtime. | Media production, outside `src/` |
 | **Vitest** (`^5.1.2`) & **`tsx`** | Deterministic, offline seam tests (`npm test`) running against a throwaway ClickHouse database created and dropped per run, plus TypeScript CLI scripts (`migrate`, `seed`, `demo:reset`, `mcp:smoke`, `events`, `slack`, `slack:sync`, `sources:sync`, `figma`, `notion`, `canva`, `import:brandbook`). | `tests/`, `scripts/`, `vitest.config.ts` |
 
 ---

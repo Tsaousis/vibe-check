@@ -703,10 +703,15 @@ export function reduceOnboardEvent(state: OnboardingRunState, event: StreamOnboa
   switch (event.type) {
     case "log": {
       const discoveredFont = event.message.match(/^Found font:\s*(.+)$/i)?.[1]?.trim();
+      const swatchHex = event.message.match(/^Found swatch:\s*(#[0-9a-f]{3,6})\s*$/i)?.[1];
+      const discoveredHex = swatchHex ? normalizeHex(swatchHex) : null;
       // Stages advance only when Files are written, never on log wording.
       return {
         ...state,
         fonts: discoveredFont ? mergeFonts(state.fonts, [{ name: discoveredFont }]) : state.fonts,
+        swatches: discoveredHex
+          ? mergeSwatches(state.swatches, [{ hex: discoveredHex, name: friendlyNameForHex(discoveredHex) }])
+          : state.swatches,
         logs: [...state.logs, { id: nextLogId, kind: "log", message: event.message, source: event.source, ts }],
       };
     }

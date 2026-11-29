@@ -1,13 +1,66 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/qontext/inter-300.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/qontext/inter-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/qontext/inter-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/qontext/inter-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/qontext/inter-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fragment Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/qontext/fragment-mono.woff2") format("woff2");
+}
+
+@theme inline {
+  --font-sans: "Inter", Arial, sans-serif;
+  --font-mono: "Fragment Mono", ui-monospace, monospace;
+}
+
 :root {
-  --apple-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-  --apple-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --apple-blue: #0071e3;
-  --apple-blue-hover: #0077ed;
-  --apple-ink: #1d1d1f;
-  --apple-muted: #6e6e73;
-  --apple-surface: #fbfbfd;
+  --apple-font-sans: "Inter", Arial, sans-serif;
+  --apple-font-mono: "Fragment Mono", ui-monospace, monospace;
+  --apple-blue: #0099ff;
+  --apple-blue-hover: #000000;
+  --apple-ink: #1f232b;
+  --apple-muted: #535862;
+  --apple-surface: #fafafa;
 }
 
 @layer base {
@@ -24,9 +77,9 @@
 }
 
 .apple-canvas {
-  background-color: #fbfbfd;
+  background-color: #fafafa;
   background-image:
-    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(0, 113, 227, 0.065), transparent 65%),
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(0, 153, 255, 0.065), transparent 65%),
     radial-gradient(ellipse 60% 45% at 85% 10%, rgba(99, 102, 241, 0.04), transparent 60%);
 }
 
@@ -49,18 +102,18 @@
 }
 
 .apple-pill-primary {
-  background-color: #0071e3;
+  background-color: #1f232b;
   color: #ffffff;
-  border-radius: 9999px;
+  border-radius: 8px;
   font-weight: 500;
   letter-spacing: -0.01em;
   transition: background-color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
-  box-shadow: 0 1px 2px rgba(0, 113, 227, 0.25), 0 6px 18px rgba(0, 113, 227, 0.18);
+  box-shadow: 0 1px 2px rgba(10, 13, 18, 0.12);
 }
 
 .apple-pill-primary:hover:not(:disabled) {
-  background-color: #0077ed;
-  box-shadow: 0 2px 4px rgba(0, 113, 227, 0.28), 0 10px 24px rgba(0, 113, 227, 0.24);
+  background-color: #000000;
+  box-shadow: 0 2px 6px rgba(10, 13, 18, 0.18);
 }
 
 .apple-pill-primary:active:not(:disabled) {
@@ -75,9 +128,9 @@
 
 .apple-pill-secondary {
   background: rgba(255, 255, 255, 0.85);
-  color: #1d1d1f;
+  color: #1f232b;
   border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 9999px;
+  border-radius: 8px;
   font-weight: 500;
   letter-spacing: -0.01em;
   transition: background-color 180ms ease, border-color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -190,7 +243,7 @@
 
 @layer base {
   ::selection {
-    background-color: #121212;
+    background-color: #0099ff;
     color: #ffffff;
   }
 }

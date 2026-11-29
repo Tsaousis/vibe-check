@@ -86,6 +86,7 @@ export const SOURCE_KINDS = [
   "human",
   "studio",
   "figma",
+  "canva",
 ] as const;
 export type SourceKind = (typeof SOURCE_KINDS)[number];
 
@@ -225,7 +226,8 @@ export type RawSourceKind =
   | "brandbook"
   | "pdf"
   | "slack"
-  | "figma";
+  | "figma"
+  | "canva";
 
 export interface RawAsset {
   url: string;

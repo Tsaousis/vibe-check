@@ -34,6 +34,20 @@ export function figmaToken(): string {
   return process.env.FIGMA_TOKEN || "";
 }
 
+/** Canva Connect API: a user access token (overrides the stored OAuth token) and the integration's OAuth client. */
+export function canvaConfig() {
+  return {
+    token: process.env.CANVA_TOKEN || "",
+    clientId: process.env.CANVA_CLIENT_ID || "",
+    clientSecret: process.env.CANVA_CLIENT_SECRET || "",
+    redirectUri: process.env.CANVA_REDIRECT_URI || "http://127.0.0.1:3001/oauth/redirect",
+    /** Where `npm run canva:auth` stores the access + refresh token (gitignored, mode 600). */
+    tokenFile: process.env.CANVA_TOKEN_FILE || ".canva-token.json",
+    /** OAuth scopes requested by `npm run canva:auth` (space separated); each must be enabled on the integration. */
+    scopes: (process.env.CANVA_SCOPES || "design:meta:read design:content:read asset:read brandtemplate:meta:read").split(/[\s,]+/).filter(Boolean),
+  };
+}
+
 export function slackConfig() {
   return {
     botToken: process.env.SLACK_BOT_TOKEN ?? "",

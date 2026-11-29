@@ -10,6 +10,8 @@ import {
   type ProposalEvent,
   type RetrievalEvent,
   type SearchHit,
+  type SourceRecord,
+  type SourceSyncRun,
   type WriteFileInput,
 } from "@/domain";
 import { DiskAssets } from "./assets";
@@ -30,6 +32,25 @@ interface FileRow {
 }
 
 const FILE_COLS = "brand, path, version, content, frontmatter, source, author, deleted, ts";
+
+interface SourceRecordRow {
+  brand: string;
+  kind: string;
+  record_id: string;
+  container_id: string;
+  container_name: string;
+  thread_id: string;
+  author_id: string;
+  author_name: string;
+  posted_at: string;
+  permalink: string;
+  text: string;
+  files: string;
+  fetched_at: string;
+}
+
+const SOURCE_RECORD_COLS =
+  "brand, kind, record_id, container_id, container_name, thread_id, author_id, author_name, posted_at, permalink, text, files, fetched_at";
 
 /** ClickHouse returns "YYYY-MM-DD hh:mm:ss.sss" in UTC. */
 function toIso(ts: string): string {
@@ -303,6 +324,95 @@ export class ClickHouseBrandStore implements BrandStore {
       resultSummary: r.result_summary,
       score: r.score,
     }));
+  }
+
+  async appendSourceRecords(records: SourceRecord[]): Promise<void> {
+    if (records.length === 0) return;
+    await this.ch.insert({
+      table: "source_records",
+      format: "JSONEachRow",
+      values: records.map((r) => ({
+        brand: assertBrandId(r.brand),
+        kind: r.kind,
+        record_id: r.id,
+        container_id: r.containerId,
+        container_name: r.containerName,
+        thread_id: r.threadId,
+        author_id: r.authorId,
+        author_name: r.authorName,
+        posted_at: r.postedAt,
+        permalink: r.permalink,
+        text: r.text,
+        files: JSON.stringify(r.files),
+        status: "unreviewed",
+        fetched_at: r.fetchedAt,
+      })),
+    });
+  }
+
+  async listSourceRecords(brand: string, kind: SourceRecord["kind"], opts: { limit?: number; ids?: string[] } = {}): Promise<SourceRecord[]> {
+    if (opts.ids && opts.ids.length === 0) return [];
+    const rows = await this.rows<SourceRecordRow>(
+      `SELECT * FROM (
+         SELECT ${SOURCE_RECORD_COLS} FROM source_records
+         WHERE brand = {brand:String} AND kind = {kind:String}${opts.ids ? " AND record_id IN {ids:Array(String)}" : ""}
+         ORDER BY record_id ASC, fetched_at DESC
+         LIMIT 1 BY record_id
+       ) ORDER BY posted_at ASC, record_id ASC LIMIT {limit:UInt32}`,
+      { brand: assertBrandId(brand), kind, limit: opts.limit ?? 100_000, ids: opts.ids ?? [] },
+    );
+    return rows.map((r) => ({
+      brand: r.brand,
+      kind: r.kind as SourceRecord["kind"],
+      id: r.record_id,
+      containerId: r.container_id,
+      containerName: r.container_name,
+      threadId: r.thread_id,
+      authorId: r.author_id,
+      authorName: r.author_name,
+      postedAt: toIso(r.posted_at),
+      permalink: r.permalink,
+      text: r.text,
+      files: JSON.parse(r.files || "[]"),
+      status: "unreviewed",
+      fetchedAt: toIso(r.fetched_at),
+    }));
+  }
+
+  async saveSourceCursor(brand: string, kind: SourceRecord["kind"], cursor: Record<string, unknown>): Promise<void> {
+    await this.ch.insert({
+      table: "source_cursors",
+      format: "JSONEachRow",
+      values: [{ brand: assertBrandId(brand), kind, cursor: JSON.stringify(cursor), ts: new Date().toISOString() }],
+    });
+  }
+
+  async readSourceCursor(brand: string, kind: SourceRecord["kind"]): Promise<Record<string, unknown> | null> {
+    const rows = await this.rows<{ cursor: string }>(
+      `SELECT cursor FROM source_cursors WHERE brand = {brand:String} AND kind = {kind:String} ORDER BY ts DESC LIMIT 1`,
+      { brand: assertBrandId(brand), kind },
+    );
+    return rows.length ? JSON.parse(rows[0].cursor) : null;
+  }
+
+  async appendSourceSyncRun(run: SourceSyncRun): Promise<void> {
+    await this.ch.insert({
+      table: "source_sync_runs",
+      format: "JSONEachRow",
+      values: [
+        { brand: assertBrandId(run.brand), kind: run.kind, run_id: run.id, status: run.status, started_at: run.startedAt, finished_at: run.finishedAt, run: JSON.stringify(run) },
+      ],
+    });
+  }
+
+  async listSourceSyncRuns(brand: string, kind: SourceRecord["kind"], opts: { limit?: number; status?: SourceSyncRun["status"][] } = {}): Promise<SourceSyncRun[]> {
+    const rows = await this.rows<{ run: string }>(
+      `SELECT run FROM source_sync_runs
+       WHERE brand = {brand:String} AND kind = {kind:String}${opts.status?.length ? " AND status IN {status:Array(String)}" : ""}
+       ORDER BY finished_at DESC, run_id DESC LIMIT {limit:UInt32}`,
+      { brand: assertBrandId(brand), kind, limit: opts.limit ?? 20, status: opts.status ?? [] },
+    );
+    return rows.map((r) => JSON.parse(r.run) as SourceSyncRun);
   }
 
   async close(): Promise<void> {

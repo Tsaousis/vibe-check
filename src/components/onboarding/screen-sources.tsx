@@ -350,7 +350,7 @@ export function ScreenSources({
                     connectors: { ...previous.connectors, slackChannel: event.target.value },
                   }))
                 }
-                placeholder="#brand"
+                placeholder="All channels the app is in (or #brand, #marketing)"
                 className="mt-4 w-full rounded-[15px] border border-black/[0.08] px-4 py-3 text-[13px] focus:border-[#0071E3]/50 focus:outline-none"
               />
             )}

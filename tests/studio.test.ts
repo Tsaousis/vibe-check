@@ -152,6 +152,18 @@ function createMemoryBrandStore(): BrandStore {
         .slice(-(opts.limit ?? 100))
         .reverse();
     },
+    async appendSourceRecords() {},
+    async listSourceRecords() {
+      return [];
+    },
+    async saveSourceCursor() {},
+    async readSourceCursor() {
+      return null;
+    },
+    async appendSourceSyncRun() {},
+    async listSourceSyncRuns() {
+      return [];
+    },
     async close() {},
   };
 }

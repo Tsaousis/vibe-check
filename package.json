@@ -20,6 +20,7 @@
     "mcp:smoke": "tsx scripts/mcp-smoke.ts",
     "events": "tsx scripts/events.ts",
     "slack": "tsx scripts/slack.ts",
+    "slack:sync": "tsx scripts/slack-sync.ts",
     "import:brandbook": "tsx scripts/import-brandbook.ts",
     "demo:reset": "tsx scripts/demo-reset.ts",
     "mock:generate": "python3 scripts/mock/generate_halden.py && tsx scripts/mock/halden.ts --write-fixture",

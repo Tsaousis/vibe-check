@@ -1,8 +1,10 @@
 import type { BrandId, RuleSource } from "@/domain";
+import type { RawSource as IntelRawSource } from "@/intel/types";
 import { onboard as runAgent, readConflicts } from "@/intel/agents/onboarding";
 import { formatSourceTag } from "@/intel/markdown";
 import type { BrandServiceDeps } from "./index";
 import { intelDeps } from "./intel";
+import { slackRawSources, slackScopeFromTargets, syncSlackSource } from "./sync-slack";
 import type { OnboardEvent, OnboardOptions } from "./types";
 
 const tagFromKey = (k: string): RuleSource => {
@@ -13,6 +15,22 @@ const tagFromKey = (k: string): RuleSource => {
 /** Website (+ public socials) onboarding: streams the agent's progress as brand-service OnboardEvents. */
 export async function* onboardWebsite(deps: BrandServiceDeps, brand: BrandId, url: string, options: OnboardOptions = {}): AsyncGenerator<OnboardEvent> {
   const intel = intelDeps(deps);
+  const extraSources: IntelRawSource[] = [];
+  if (options.connectors?.includes("slack")) {
+    yield { type: "log", message: "Reading Slack channels, threads and shared files", source: "slack" };
+    try {
+      const logs: string[] = [];
+      const sync = await syncSlackSource(deps, brand, { scope: slackScopeFromTargets(options.targets), log: (m) => logs.push(m) });
+      for (const message of logs) yield { type: "log", message, source: "slack" };
+      if (sync.status === "failed") throw new Error(`${sync.error?.message ?? "sync failed"}. ${sync.error?.action ?? ""}`.trim());
+      for (const f of sync.failed) yield { type: "log", message: `Slack: could not read ${f.item} (${f.error.action})`, source: "slack" };
+      const sources = await slackRawSources(deps.store, brand, sync.channels.map((c) => c.id));
+      extraSources.push(...sources.map((s) => ({ brand, kind: "slack" as const, url: s.url, fetched_at: s.fetched_at, text: s.text, assets: [] })));
+      yield { type: "log", message: `Slack: ${sources.length} conversations from ${sync.channels.length} channels (unreviewed Sources)`, source: "slack" };
+    } catch (err) {
+      yield { type: "error", message: `Slack skipped: ${err instanceof Error ? err.message : String(err)}`, source: "slack" };
+    }
+  }
   try {
     const socialNetworks = options.researchChannels
       ? Object.entries(options.researchChannels)
@@ -23,6 +41,7 @@ export async function* onboardWebsite(deps: BrandServiceDeps, brand: BrandId, ur
       brand,
       research: options.research ?? true,
       socialNetworks,
+      extraSources,
     })) {
       if (e.type === "reading") yield { type: "log", message: `Reading ${e.url}`, source: e.kind };
       else if (e.type === "found") yield { type: "log", message: `Found ${e.what}: ${e.value}`, source: formatSourceTag(e.source) };

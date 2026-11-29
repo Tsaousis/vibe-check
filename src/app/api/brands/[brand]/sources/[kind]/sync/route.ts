@@ -9,7 +9,7 @@ import { sourceSyncSecret } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
-const Kind = z.enum(["notion", "figma", "canva"]);
+const Kind = z.enum(["slack", "notion", "figma", "canva"]);
 const Body = z.object({
   targets: z.array(z.string().min(1)).optional(),
   target: z.string().min(1).optional(),
@@ -40,7 +40,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ brand: string; 
   if (!validBrand(brand) || !kind.success) return NextResponse.json({ error: "Source not found" }, { status: 404 });
   const access = requirePermission(req, "brand:read");
   if (access.response) return access.response;
-  return NextResponse.json(await getBrandService().sourceSyncStatus(brand, kind.data));
+  const service = getBrandService();
+  return NextResponse.json(
+    kind.data === "slack"
+      ? await service.slackSyncStatus(brand)
+      : await service.sourceSyncStatus(brand, kind.data),
+  );
 }
 
 export async function POST(req: Request, ctx: { params: Promise<{ brand: string; kind: string }> }) {
@@ -55,9 +60,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ brand: string;
   if (!body.success) return NextResponse.json({ error: "Invalid sync payload" }, { status: 400 });
 
   const service = getBrandService();
-  const status = await service.sourceSyncStatus(brand, kind.data);
-  const saved = (status.cursor?.targets as string[] | undefined) ?? [];
   try {
+    if (kind.data === "slack") {
+      const scope = body.data.targets?.length ? { include: body.data.targets } : undefined;
+      return NextResponse.json(await service.syncSlack(brand, { scope, propose: true }));
+    }
+    const status = await service.sourceSyncStatus(brand, kind.data);
+    const saved = (status.cursor?.targets as string[] | undefined) ?? [];
     if (kind.data === "notion") {
       const targets = body.data.targets ?? (body.data.target ? [body.data.target] : saved);
       if (!targets.length) return NextResponse.json({ error: "Notion targets are required for the first sync" }, { status: 400 });

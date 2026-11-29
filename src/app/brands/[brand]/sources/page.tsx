@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getBrandService } from "@/brand-service";
+import { SourceSyncButton } from "@/components/source-sync-button";
 import type { SourceSyncStatus } from "@/domain";
 import { formatTime } from "@/lib/format-time";
 
@@ -62,6 +63,7 @@ function SourceCard({ status, brand }: { status: SourceSyncStatus; brand: string
           {status.nextRetryAt ? <div className="mt-1 text-red-500">Next retry {formatTime(status.nextRetryAt)}</div> : null}
         </div>
       ) : null}
+      {status.kind === "slack" ? <SourceSyncButton brand={brand} kind={status.kind} /> : null}
       {status.cursor ? (
         <details className="mt-4 text-xs text-neutral-500">
           <summary className="cursor-pointer font-medium text-neutral-600">Checkpoint</summary>

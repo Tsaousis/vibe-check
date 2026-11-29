@@ -39,7 +39,28 @@ describe("onboarding fetches only public hosts", () => {
 
   it("treats tunnelled requests as remote", () => {
     expect(isLocalRequest(new Request("http://localhost:3000/api/onboard", { headers: { host: "localhost:3000" } }))).toBe(true);
+    expect(
+      isLocalRequest(
+        new Request("http://localhost:3000/api/onboard", {
+          headers: { host: "localhost:3000", "x-forwarded-for": "::1" },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isLocalRequest(
+        new Request("http://localhost:3000/api/onboard", {
+          headers: { host: "localhost:3000", "x-forwarded-for": "::ffff:127.0.0.1" },
+        }),
+      ),
+    ).toBe(true);
     expect(isLocalRequest(new Request("http://localhost:3000/api/onboard", { headers: { host: "abc.trycloudflare.com" } }))).toBe(false);
+    expect(
+      isLocalRequest(
+        new Request("http://localhost:3000/api/onboard", {
+          headers: { host: "localhost:3000", "x-forwarded-for": "203.0.113.7" },
+        }),
+      ),
+    ).toBe(false);
     expect(
       isLocalRequest(new Request("http://localhost:3000/api/onboard", { headers: { host: "localhost:3000", "cf-connecting-ip": "1.2.3.4" } })),
     ).toBe(false);

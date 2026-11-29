@@ -28,6 +28,17 @@ describe("role-based access", () => {
     expect(requirePermission(local("intern"), "skills:write").response?.status).toBe(403);
   });
 
+  it("accepts the loopback forwarding header added by the local Next.js server", () => {
+    const request = new Request("http://localhost/api", {
+      headers: {
+        host: "localhost:3000",
+        "x-forwarded-for": "::1",
+        "x-vibe-demo-role": "manager",
+      },
+    });
+    expect(requirePermission(request, "brand:write").response).toBeUndefined();
+  });
+
   it("limits manager agents to scopes delegated by their owner", () => {
     const principal = authenticateRequest(
       new Request("http://localhost/api", {

@@ -73,7 +73,12 @@ export interface ConflictItem {
 }
 
 export interface OnboardingSummaryCounts {
+  dna: number;
+  strategy: number;
   identity: number;
+  expression: number;
+  activation: number;
+  /** Legacy counts retained for older Brand homes. */
   voice: number;
   references: number;
   skills: number;
@@ -102,6 +107,7 @@ export interface OnboardingRunState {
 
 export interface SourceSelectionConfig {
   mode: "website" | "brandbook";
+  brandName?: string;
   websiteUrl: string;
   brandbookUrl?: string;
   brandbookFileName?: string;
@@ -483,23 +489,44 @@ export function extractFontsFromMarkdown(markdown: string): DiscoveredFont[] {
   const fonts: DiscoveredFont[] = [];
   const seen = new Set<string>();
 
+  const addFont = (name: string, role?: string) => {
+    const cleanName = name.trim();
+    if (!cleanName || /^(rules|typography|note|never|always)$/i.test(cleanName)) return;
+    const key = cleanName.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    fonts.push({ name: cleanName, role });
+  };
+
   for (const line of markdown.split("\n")) {
     const boldMatch = line.match(/\*\*([^*]{2,40})\*\*/);
-    if (!boldMatch) continue;
-    const name = boldMatch[1].trim();
-    if (!name || /^(rules|typography|note|never|always)$/i.test(name)) continue;
-    const key = name.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
+    if (boldMatch) {
+      const beforeBold = line.slice(0, boldMatch.index ?? 0).replace(/^\s*[-*]\s*/, "").replace(/:\s*$/, "").trim();
+      const afterBold = line
+        .slice((boldMatch.index ?? 0) + boldMatch[0].length)
+        .replace(/^[:\s—–-]+/, "")
+        .replace(/\[src:[^\]]+\]/g, "")
+        .trim();
+      const role = beforeBold && beforeBold.length <= 32 ? beforeBold : afterBold.split(".")[0]?.slice(0, 48) || undefined;
+      addFont(boldMatch[1], role);
+      continue;
+    }
 
-    const beforeBold = line.slice(0, boldMatch.index ?? 0).replace(/^\s*[-*]\s*/, "").replace(/:\s*$/, "").trim();
-    const afterBold = line
-      .slice((boldMatch.index ?? 0) + boldMatch[0].length)
-      .replace(/^[:\s—–-]+/, "")
-      .replace(/\[src:[^\]]+\]/g, "")
-      .trim();
-    const role = beforeBold && beforeBold.length <= 32 ? beforeBold : afterBold.split(".")[0]?.slice(0, 48) || undefined;
-    fonts.push({ name, role });
+    const withoutSources = line.replace(/\[src:[^\]]+\]/g, "").trim();
+    const plainMatch =
+      /^\s*[-*]\s+/.test(line) && /\b(?:font|typeface|typography)\b/i.test(withoutSources)
+        ? withoutSources.match(
+            /\b(?:uses?|is)\s+([A-Z][A-Za-z0-9]*(?:[ _-][A-Z][A-Za-z0-9]*){0,3})(?=\s*(?:for\b|as\b|,|\.|$))/,
+          )
+        : null;
+    if (plainMatch) {
+      const role = withoutSources
+        .slice(0, plainMatch.index)
+        .replace(/^\s*[-*]\s*/, "")
+        .trim()
+        .slice(0, 48);
+      addFont(plainMatch[1], role || undefined);
+    }
   }
 
   return fonts.slice(0, 4);
@@ -552,7 +579,11 @@ export function assetPublicUrl(brand: BrandId, assetPath: string): string {
 
 export function summarizeFiles(files: FilePath[]): OnboardingSummaryCounts {
   const unique = [...new Set(files)];
+  let dna = 0;
+  let strategy = 0;
   let identity = 0;
+  let expression = 0;
+  let activation = 0;
   let voice = 0;
   let references = 0;
   let skills = 0;
@@ -560,7 +591,11 @@ export function summarizeFiles(files: FilePath[]): OnboardingSummaryCounts {
 
   for (const p of unique) {
     const lower = p.toLowerCase();
-    if (lower.startsWith("identity/")) identity++;
+    if (lower.startsWith("dna/")) dna++;
+    else if (lower.startsWith("strategy/")) strategy++;
+    else if (lower.startsWith("identity/")) identity++;
+    else if (lower.startsWith("expression/")) expression++;
+    else if (lower.startsWith("activation/")) activation++;
     else if (lower.startsWith("voice/") || lower.startsWith("direction/")) voice++;
     else if (lower.startsWith("references/") || lower.startsWith("exemplary/")) references++;
     else if (lower.startsWith("skills/")) {
@@ -582,7 +617,11 @@ export function summarizeFiles(files: FilePath[]): OnboardingSummaryCounts {
   }
 
   return {
+    dna,
+    strategy,
     identity,
+    expression,
+    activation,
     voice,
     references,
     skills,
@@ -663,9 +702,11 @@ export function reduceOnboardEvent(state: OnboardingRunState, event: StreamOnboa
 
   switch (event.type) {
     case "log": {
+      const discoveredFont = event.message.match(/^Found font:\s*(.+)$/i)?.[1]?.trim();
       // Stages advance only when Files are written, never on log wording.
       return {
         ...state,
+        fonts: discoveredFont ? mergeFonts(state.fonts, [{ name: discoveredFont }]) : state.fonts,
         logs: [...state.logs, { id: nextLogId, kind: "log", message: event.message, source: event.source, ts }],
       };
     }

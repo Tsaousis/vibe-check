@@ -39,14 +39,6 @@ export interface FallbackOnboardOptions extends OnboardOptions {
   protectedPaths?: Iterable<FilePath>;
   /** Aborts the run (e.g. when the client disconnects). */
   signal?: AbortSignal;
-  researchChannels?: {
-    website?: boolean;
-    instagram?: boolean;
-    tiktok?: boolean;
-    linkedin?: boolean;
-    youtube?: boolean;
-    press?: boolean;
-  };
 }
 
 interface ExtractedSite {

@@ -9,6 +9,8 @@ import {
   type NotionPage,
   type NotionWorkspace,
 } from "@/connectors/notion";
+import { replayAllNotionRecordings } from "@/connectors/notion-recording";
+import { notionToken, useRecordedFixtures } from "@/lib/env";
 import type { OnboardEvent } from "./types";
 
 /**
@@ -239,7 +241,10 @@ export async function* onboardNotion(deps: NotionImportDeps, brand: BrandId, tar
   const logs: string[] = [];
   let ws: NotionWorkspace;
   try {
-    ws = await fetchNotionWorkspace(splitNotionTargets(targets), { fetch: deps.fetch, ...opts }, (m) => logs.push(m));
+    // Recorded mode without a token replays fixtures/recordings/notion/ (e.g. the synthetic Halden pages).
+    const offline = !deps.fetch && !opts.fetch && !opts.token && !notionToken() && useRecordedFixtures();
+    const fetch = deps.fetch ?? (offline ? await replayAllNotionRecordings() : undefined);
+    ws = await fetchNotionWorkspace(splitNotionTargets(targets), { fetch, ...(offline ? { token: "recorded" } : {}), ...opts }, (m) => logs.push(m));
   } catch (e) {
     for (const message of logs) yield { type: "log", message, source: NOTION_SOURCE };
     yield { type: "error", message: (e as Error).message, source: NOTION_SOURCE };

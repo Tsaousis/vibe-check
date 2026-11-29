@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NOTION_API, type NotionFetch } from "./notion";
 
@@ -54,4 +54,16 @@ export function recordingNotionFetch(inner: NotionFetch = (u, i) => fetch(u, i))
       return file;
     },
   };
+}
+
+/** Every recording under the directory merged into one replay fetch (recorded mode without NOTION_TOKEN). */
+export async function replayAllNotionRecordings(dir = NOTION_RECORDINGS_DIR): Promise<NotionFetch> {
+  const names = (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith(".json"));
+  const merged: NotionRecording = { targets: [], responses: {} };
+  for (const f of names) {
+    const rec = await loadNotionRecording(f.slice(0, -5), dir);
+    merged.targets.push(...rec.targets);
+    Object.assign(merged.responses, rec.responses);
+  }
+  return replayNotionFetch(merged);
 }

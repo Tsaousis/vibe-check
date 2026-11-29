@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  approvalBlockers,
   brandDisplayName,
   brandSlugFromFilename,
   brandSlugFromUrl,
   buildReadSummary,
   createInitialRunState,
+  describeApprovalResponse,
   extractColorsFromMarkdown,
   extractFontsFromCss,
   extractFontsFromMarkdown,
@@ -280,5 +282,47 @@ describe("OnboardEvent state reduction", () => {
       totalFiles: 8,
       skillNames: ["Instagram"],
     });
+  });
+});
+
+describe("Calibration approval helpers", () => {
+  const question = (id: string, text: string) => ({ id, question: text, options: [], affectedPaths: [] });
+
+  it("blocks approval on unsettled Conflicts from the run and the Brand home", () => {
+    const state = createInitialRunState("example");
+    state.conflicts = [
+      { question: question("a", "Calm or loud?"), status: "open" },
+      { question: question("b", "One accent?"), status: "resolved" },
+    ];
+    expect(approvalBlockers(state)).toEqual(["Calm or loud?"]);
+    expect(approvalBlockers(state, { openConflicts: [{ id: "c1", question: "Faces or no faces?", path: "voice/tone.md" }] })).toEqual([
+      "Calm or loud?",
+      "Faces or no faces?",
+    ]);
+    state.conflicts = state.conflicts.map((c) => ({ ...c, status: "resolved" as const }));
+    expect(approvalBlockers(state, { openConflicts: [] })).toEqual([]);
+  });
+
+  it("reports Skill generation honestly", () => {
+    const approval = { status: "approved", approved_at: "2026-11-29T10:00:00Z", approved_by: "Anna", graph_version: 3, version: 2 };
+    expect(describeApprovalResponse(200, { approval, reused: false, skills: { status: "generated", paths: ["a", "b", "c"] } })).toEqual({
+      kind: "approved",
+      version: 2,
+      skills: ["a", "b", "c"],
+      message: "Brand approved. 3 Skills regenerated.",
+    });
+    expect(describeApprovalResponse(200, { approval, reused: true, skills: { status: "generated", paths: [] } }).message).toBe(
+      "Brand approved. Skills already up to date.",
+    );
+    expect(describeApprovalResponse(200, { approval, reused: false, skills: { status: "failed", error: "quota" } })).toEqual({
+      kind: "skills-failed",
+      version: 2,
+      message: "Brand approved, but Skill generation failed: quota",
+    });
+    expect(describeApprovalResponse(409, { error: "Settle 1 open Conflict(s) before approving: c1" })).toEqual({
+      kind: "error",
+      message: "Settle 1 open Conflict(s) before approving: c1",
+    });
+    expect(describeApprovalResponse(500, null)).toEqual({ kind: "error", message: "Approval failed (500)" });
   });
 });

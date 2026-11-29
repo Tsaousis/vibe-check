@@ -1,0 +1,51 @@
+{
+  "_note": "SYNTHETIC and NOT a Connect API response: the Canva Connect API does not expose Brand Kits, so this is the Halden Brand Kit as a designer would copy it from the Canva UI. Body font is still Work Sans (Conflict: Karla everywhere else).",
+  "name": "Halden",
+  "colors": [
+    {
+      "name": "Kiln Black",
+      "hex": "#2B2724"
+    },
+    {
+      "name": "Raw Clay",
+      "hex": "#E8DDD0"
+    },
+    {
+      "name": "Glaze White",
+      "hex": "#F6F3EE"
+    },
+    {
+      "name": "Fjord",
+      "hex": "#3F6B70"
+    },
+    {
+      "name": "Ember",
+      "hex": "#C2673E"
+    },
+    {
+      "name": "Ash",
+      "hex": "#9C958C"
+    }
+  ],
+  "fonts": {
+    "heading": {
+      "family": "Cormorant Garamond",
+      "weight": "SemiBold"
+    },
+    "subheading": {
+      "family": "Work Sans",
+      "weight": "Medium"
+    },
+    "body": {
+      "family": "Work Sans",
+      "weight": "Regular"
+    }
+  },
+  "logos": [
+    "halden-logo-primary.svg",
+    "halden-mark.svg",
+    "halden-logo-mono.svg"
+  ],
+  "brand_voice": "Calm, plain, warm, a little dry. We sound like a potter talking across the table, not a shop.",
+  "updated": "2023-05-14"
+}

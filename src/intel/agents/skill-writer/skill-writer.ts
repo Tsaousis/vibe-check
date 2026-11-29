@@ -1,7 +1,10 @@
+import { createHash } from "node:crypto";
 import type { BrandStore } from "@/intel/brand-store";
 import type { Llm } from "@/intel/llm";
-import { extractRules, parseFile, serializeFile } from "@/intel/markdown";
-import type { BrandId, FileVersion, Frontmatter, Proposal } from "@/intel/types";
+import { formatSourceTag, parseFile, serializeFile } from "@/intel/markdown";
+import type { BrandId, FileVersion, Frontmatter, Proposal, SourceTag } from "@/intel/types";
+import { PILLAR_LABELS } from "@/intel/agents/onboarding/compiler";
+import { isAntiPattern, loadApprovedKnowledge, relevantToChannel, type ApprovedKnowledge, type SkillKnowledge } from "./knowledge";
 import { CHANNELS, SKILL_WRITER_TASK, channelOfSkill, skillName, skillPath, type Channel } from "./skills";
 
 export interface SkillWriterDeps {
@@ -29,15 +32,6 @@ export interface ApplyResult {
 }
 
 const CHANNEL_LABEL: Record<Channel, string> = { tiktok: "TikTok", linkedin: "LinkedIn", instagram: "Instagram" };
-const RULE_FOLDERS = ["identity/", "voice/"];
-
-interface BrandFile {
-  path: string;
-  version: number;
-  frontmatter: Frontmatter;
-  body: string;
-  title: string;
-}
 
 interface SkillDraft {
   description: string;
@@ -55,9 +49,9 @@ const DRAFT_SCHEMA = {
 
 const SYSTEM = `You write Brand Skills in the open Agent Skills format for Vibe Check.
 A Skill tells a Client agent how ONE Brand does ONE channel. The Client agent combines it with its own generic Creation skill (e.g. Remotion for video), which knows the format but not the Brand.
-Use only the Brand Files given. Brand Rules always win over References. Never invent Rules, colours, fonts or claims.
+Use only the approved Brand knowledge given (five pillars: dna, strategy, identity, expression, activation). Never invent Rules, colours, fonts or claims.
 Return JSON: "description" (one sentence: what the Skill is for and when to use it) and "steps" (ordered, concrete, channel-specific instructions).
-End every step that comes from a Rule, Reference or Exemplary work with that item's source tag copied verbatim, e.g. [src: web:arbio.com/en].
+End every step that comes from the knowledge with that item's source tags copied verbatim, e.g. [src: web:arbio.com/en].
 Do not include a brand-police step; it is appended automatically.`;
 
 /** Current Skill for a channel (for `get_skill(channel)`); null if not generated yet. */
@@ -65,37 +59,31 @@ export async function getSkill(store: BrandStore, brand: BrandId, channel: Chann
   return store.readFile(brand, skillPath(brand, channel));
 }
 
-async function loadBrand(store: BrandStore, brand: BrandId): Promise<BrandFile[]> {
-  const paths = (await store.listFiles(brand)).filter((p) => p.endsWith(".md") && !p.startsWith("skills/"));
-  const files = await Promise.all(paths.map((p) => store.readFile(brand, p)));
-  return files.flatMap((f) => {
-    if (!f) return [];
-    const { frontmatter, body } = parseFile(f.content);
-    const title = body.match(/^#\s+(.+)$/m)?.[1].trim() ?? f.path;
-    return [{ path: f.path, version: f.version, frontmatter, body, title }];
-  });
+const tags = (k: SkillKnowledge) =>
+  k.sources
+    .map((s) => {
+      const i = s.indexOf(":");
+      return formatSourceTag({ kind: s.slice(0, i) as SourceTag["kind"], detail: s.slice(i + 1) });
+    })
+    .join(" ");
+
+function knowledgeLine(k: SkillKnowledge) {
+  const value = k.value && !k.statement.toLowerCase().includes(k.value.toLowerCase()) ? ` \`${k.value}\`` : "";
+  return `- ${k.statement}${value} ${tags(k)}`;
 }
 
-const under = (files: BrandFile[], prefix: string) => files.filter((f) => f.path.startsWith(prefix));
-
-function ruleLines(f: BrandFile) {
-  return extractRules(f.body).map((r) => `- ${r.raw.replace(/^\s*[-*]\s+/, "").trim()}`);
-}
-
-function renderSkill(brand: BrandId, channel: Channel, files: BrandFile[], draft: SkillDraft, updated: string) {
-  const brandName = files.find((f) => f.path === "README.md")?.title ?? brand;
-  const label = CHANNEL_LABEL[channel];
-  const ruleFiles = files.filter((f) => RULE_FOLDERS.some((p) => f.path.startsWith(p)) && extractRules(f.body).length);
-  const references = under(files, "references/").sort(
-    (a, b) => Number(b.frontmatter.weight ?? 0) - Number(a.frontmatter.weight ?? 0),
+function section(title: string, items: SkillKnowledge[]) {
+  if (!items.length) return "";
+  const groups = [...new Set(items.map((k) => k.pillar))].map((p) =>
+    [`### ${PILLAR_LABELS[p]}`, ...items.filter((k) => k.pillar === p).map(knowledgeLine)].join("\n"),
   );
-  const exemplary = under(files, "exemplary/");
-  const direction = under(files, "direction/").flatMap(ruleLines);
+  return [`## ${title}`, ...groups].join("\n\n");
+}
 
-  const confidences = ruleFiles.map((f) => Number(f.frontmatter.confidence)).filter((c) => !Number.isNaN(c));
-  const confidence = confidences.length
-    ? Math.round((confidences.reduce((a, b) => a + b, 0) / confidences.length) * 100) / 100
-    : 0.5;
+function renderSkill(brand: BrandId, channel: Channel, brandName: string, knowledge: SkillKnowledge[], sha: string, draft: SkillDraft, updated: string) {
+  const label = CHANNEL_LABEL[channel];
+  const antiPatterns = knowledge.filter(isAntiPattern);
+  const rules = knowledge.filter((k) => k.kind === "rule" && !isAntiPattern(k));
 
   const steps = draft.steps.map((s) => s.trim()).filter((s) => s && !/brand[_ -]?police/i.test(s));
   steps.push(
@@ -104,36 +92,25 @@ function renderSkill(brand: BrandId, channel: Channel, files: BrandFile[], draft
 
   const sections = [
     `# ${brandName} on ${label}`,
-    `Brand Skill generated by Vibe Check from ${brandName}'s approved Rules. Combine it with your own ${label} Creation skill. Brand Rules win over your Creation skill and over References.`,
-    ruleFiles.length &&
-      ["## Rules (always win)", ...ruleFiles.map((f) => [`### ${f.title} (\`${f.path}\`)`, ...ruleLines(f)].join("\n"))].join(
-        "\n\n",
-      ),
-    direction.length && ["## Now", ...direction].join("\n"),
-    references.length &&
-      [
-        "## References (Brand Rules win)",
-        ...references.map((f) =>
-          [
-            `### ${f.title} (weight ${f.frontmatter.weight ?? "?"}${
-              Array.isArray(f.frontmatter.scope) ? `, scope ${f.frontmatter.scope.join(", ")}` : ""
-            })`,
-            ...ruleLines(f),
-          ].join("\n"),
-        ),
-      ].join("\n\n"),
-    exemplary.length &&
-      ["## Exemplary work (don't undo it)", ...exemplary.map((f) => `- ${f.title}: \`${f.path}\``)].join("\n"),
+    `Brand Skill exported by Vibe Check from ${brandName}'s approved Brand knowledge; only what matters on ${label} is here. For anything else call \`get_brand_context\`. Combine it with your own ${label} Creation skill. Brand Rules win over your Creation skill.`,
+    section("Rules (always win)", rules),
+    section("Anti-patterns (never)", antiPatterns),
+    section("Facts", knowledge.filter((k) => k.kind === "fact")),
+    section("Examples", knowledge.filter((k) => k.kind === "example")),
     ["## Steps", ...steps.map((s, i) => `${i + 1}. ${s}`)].join("\n"),
-  ].filter(Boolean) as string[];
+  ].filter(Boolean);
 
+  const confidence = knowledge.length
+    ? Math.round((knowledge.reduce((a, k) => a + k.confidence, 0) / knowledge.length) * 100) / 100
+    : 0.5;
   const frontmatter: Frontmatter = {
     name: skillName(brand, channel),
     description: draft.description.trim(),
     how_to_use: `Combine with your own ${label} Creation skill. Follow every step, then call brand_police before returning anything public.`,
     confidence,
     updated,
-    generated_from: files.map((f) => `${f.path}@v${f.version}`).sort(),
+    generated_from: knowledge.map((k) => `${k.path}#${k.id}`).sort(),
+    knowledge_sha: sha,
   };
   return serializeFile(frontmatter, `\n${sections.join("\n\n")}\n`);
 }
@@ -146,17 +123,27 @@ function sameSkill(a: string, b: string) {
   return strip(a) === strip(b);
 }
 
-/** Generate one channel's Skill from the Brand's current Files and write it as a new Version if it changed. */
+/**
+ * Generate one channel's Skill from the approved Brand knowledge relevant to it and write it as a
+ * new Version if it changed. When that knowledge is unchanged since the current Version, the
+ * model is not called and nothing is written.
+ */
 export async function writeSkill(
   deps: SkillWriterDeps,
   brand: BrandId,
   channel: Channel,
-  opts: { source: string; author?: string; files?: BrandFile[] },
+  opts: { source: string; author?: string; approved?: ApprovedKnowledge },
 ): Promise<SkillResult> {
   const { store, llm } = deps;
-  const files = opts.files ?? (await loadBrand(store, brand));
+  const { brandName, knowledge: all } = opts.approved ?? (await loadApprovedKnowledge(store, brand));
+  const knowledge = all.filter((k) => relevantToChannel(k, channel));
+  const sha = createHash("sha256").update(JSON.stringify({ brandName, channel, knowledge })).digest("hex").slice(0, 16);
   const path = skillPath(brand, channel);
   const previous = await store.readFile(brand, path);
+  const base = { channel, name: skillName(brand, channel), path };
+  if (previous && parseFile(previous.content).frontmatter.knowledge_sha === sha) {
+    return { ...base, version: previous.version, changed: false, content: previous.content };
+  }
 
   const draft = await llm.json<SkillDraft>({
     task: SKILL_WRITER_TASK,
@@ -167,9 +154,10 @@ export async function writeSkill(
       {
         text: JSON.stringify({
           brand,
+          brandName,
           channel,
           skill: skillName(brand, channel),
-          files: files.map((f) => ({ path: f.path, content: serializeFile(f.frontmatter, f.body) })),
+          knowledge: knowledge.map((k) => ({ pillar: k.pillar, topic: k.topic, kind: k.kind, statement: k.statement, value: k.value, sources: tags(k) })),
           previousSkill: previous?.content ?? null,
         }),
       },
@@ -177,8 +165,7 @@ export async function writeSkill(
   });
 
   const updated = (deps.now?.() ?? new Date()).toISOString().slice(0, 10);
-  const content = renderSkill(brand, channel, files, draft, updated);
-  const base = { channel, name: skillName(brand, channel), path };
+  const content = renderSkill(brand, channel, brandName, knowledge, sha, draft, updated);
   if (previous && sameSkill(previous.content, content)) {
     return { ...base, version: previous.version, changed: false, content: previous.content };
   }
@@ -186,14 +173,14 @@ export async function writeSkill(
   return { ...base, version: v.version, changed: true, content };
 }
 
-/** Regenerate the Brand's Skills (all channels by default). */
+/** Regenerate the Brand's Skills (all channels by default) from its approved Brand knowledge. */
 export async function regenerateSkills(
   deps: SkillWriterDeps,
   brand: BrandId,
   opts: { channels?: readonly Channel[]; source: string; author?: string },
 ): Promise<SkillResult[]> {
-  const files = await loadBrand(deps.store, brand);
-  return Promise.all((opts.channels ?? CHANNELS).map((c) => writeSkill(deps, brand, c, { ...opts, files })));
+  const approved = await loadApprovedKnowledge(deps.store, brand);
+  return Promise.all((opts.channels ?? CHANNELS).map((c) => writeSkill(deps, brand, c, { ...opts, approved })));
 }
 
 /**

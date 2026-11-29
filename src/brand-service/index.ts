@@ -8,10 +8,16 @@ import type { SkillWriter } from "./skills";
 import { createAgentSkillWriter } from "./agent-skills";
 import { onboardWebsite } from "./onboard";
 import { answerConflict } from "./answer-conflict";
+import { approveBrand } from "./approve";
+import { syncAcceptedProposal } from "./graph-sync";
 import { police } from "./police";
 import { scoutReferences } from "./scout-references";
 import { createStudioFeedbackProposal } from "./studio-feedback";
 import { importBrandbook } from "./import-brandbook";
+import { slackSyncStatus, syncSlackSource } from "./sync-slack";
+import { createSlackClient, type SlackClient } from "@/connectors/slack";
+import { slackConfig, slackSourceConfig } from "@/lib/env";
+import { retrieveBrandContext } from "./brand-context";
 import type { BrandService } from "./types";
 
 export type * from "./types";
@@ -19,7 +25,9 @@ export type { SkillWriter } from "./skills";
 export type { StudioFeedbackInput } from "./studio-feedback";
 export { createStudioFeedbackProposal } from "./studio-feedback";
 export { recordProposal } from "./record";
+export { approvalState, ApprovalError, BRAND_GRAPH_PATH } from "./approve";
 export { getClientsDashboard, CLIENTS_EVENT_LIMIT } from "./clients-dashboard";
+export { APPROVAL_PATH, BRAND_CONTEXT_DEFAULT_LIMIT, BRAND_CONTEXT_MAX_LIMIT, brandContextSummary } from "./brand-context";
 export { seedClientsDemo, RetrievalLogNotEmptyError } from "./seed-clients-demo";
 
 export interface BrandServiceDeps {
@@ -28,6 +36,8 @@ export interface BrandServiceDeps {
   research: Research;
   /** Regenerates Skills on accept; defaults to the agent Skill writer (rule-section writer as fallback). */
   skillWriter?: SkillWriter;
+  /** Read-only Slack access for the Slack Source; absent when SLACK_BOT_TOKEN is not set. */
+  slack?: SlackClient;
 }
 
 export class NotImplementedError extends Error {
@@ -100,8 +110,10 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
           }),
         );
       }
+      written.push(...(await syncAcceptedProposal(store, brand, proposal, replaces, { author: opts.decidedBy ?? "human" })));
       const skillVersions = await skillWriter.regenerate(brand, proposal.affectedSkills, {
         proposal,
+        source: `proposal:${proposalId}`,
         author: "skill-writer",
       });
       written.push(...skillVersions);
@@ -131,6 +143,25 @@ export function createBrandService(deps: BrandServiceDeps): BrandService {
     police: (brand, kind, content, opts) => police(deps, brand, kind, content, opts),
 
     scoutReferences: (brand, opts) => scoutReferences(deps, brand, opts),
+
+    syncSlack: (brand, { propose: curate = slackSourceConfig().propose, ...opts } = {}) =>
+      syncSlackSource(deps, brand, {
+        ...opts,
+        propose: curate
+          ? (source) =>
+              propose(deps, brand, "slack", {
+                text: source.text,
+                source: { kind: "slack", detail: source.url.replace(/^https?:\/\//, "") },
+                context: { trigger: "slack · Source sync", permalink: source.url },
+              })
+          : undefined,
+      }),
+
+    slackSyncStatus: (brand) => slackSyncStatus(deps, brand),
+
+    approve: (brand, opts) => approveBrand({ store, skillWriter }, brand, opts),
+
+    brandContext: (brand, task, opts) => retrieveBrandContext(deps, brand, task, opts),
   };
 }
 
@@ -151,5 +182,6 @@ export function getBrandService(): BrandService {
     store: getBrandStore(),
     llm: getLlm(),
     research: getResearch(),
+    slack: slackConfig().botToken ? createSlackClient(slackConfig().botToken) : undefined,
   }));
 }

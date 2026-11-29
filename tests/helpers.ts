@@ -26,7 +26,7 @@ export function testService(store: BrandStore, llm: Llm = getLlm()) {
 }
 
 /** An Llm that answers every Curator call with this decision; no Rules means "not taste". */
-export function curatorLlm(decision: { rules: { text: string; path: string }[]; affectedSkills?: string[]; summary?: string }): Llm {
+export function curatorLlm(decision: { rules: { text: string; path: string; replaces?: string }[]; affectedSkills?: string[]; summary?: string }): Llm {
   return {
     async generate() {
       return JSON.stringify({

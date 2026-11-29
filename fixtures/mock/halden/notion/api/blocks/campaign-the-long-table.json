@@ -1,0 +1,824 @@
+{
+  "object": "list",
+  "results": [
+    {
+      "object": "block",
+      "id": "76f46d6e-1e5a-5bdb-a079-77b7a39b3ea6",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "callout",
+      "callout": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Room for one more.",
+              "link": null
+            },
+            "annotations": {
+              "bold": true,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Room for one more.",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "  AW26, 2026-11-16 to 2027-01-31",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "  AW26, 2026-11-16 to 2027-01-31",
+            "href": null
+          }
+        ],
+        "icon": {
+          "type": "emoji",
+          "emoji": "🕯️"
+        },
+        "color": "gray_background"
+      }
+    },
+    {
+      "object": "block",
+      "id": "f79c99b8-e929-59d7-8784-4521b7f43001",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "paragraph",
+      "paragraph": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Winter dinners at one long table: low evening light, candles, shared dishes, the Sø collection in Fjord glaze and the new Mørk plates.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Winter dinners at one long table: low evening light, candles, shared dishes, the Sø collection in Fjord glaze and the new Mørk plates.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "3e55398b-a89b-536f-9096-1f1176418985",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Products",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Products",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "11b9a873-c249-5046-a04d-e83a83ce728e",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Sø bowls in Fjord glaze",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Sø bowls in Fjord glaze",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "6bc13764-8aef-5fc5-97fa-8412f321ad55",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Mørk dinner plates",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Mørk dinner plates",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "311b9238-2932-5c70-ac31-5023e95995f6",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Visual direction",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Visual direction",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "bc516bd0-73e0-5df1-83db-ed3e7f6b5257",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Overhead and eye-level shots of one long table, mid-dinner, 3000 K evening light.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Overhead and eye-level shots of one long table, mid-dinner, 3000 K evening light.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "b1f9bb3b-33bc-56b7-8629-1e3f140c5ef1",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Fjord and Kiln Black dominate; Ember appears only as a candle flame or the price.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Fjord and Kiln Black dominate; Ember appears only as a candle flame or the price.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "12432214-d3f1-5801-9f74-158c68f144a9",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Hands passing dishes; chairs pulled out; at least one empty place setting.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Hands passing dishes; chairs pulled out; at least one empty place setting.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "f1592d25-c3e7-5220-b892-657fe27f9ed8",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "No faces in campaign images.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "No faces in campaign images.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "cef2b0ec-0f97-5458-913d-d5da713fb0c6",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Key messages",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Key messages",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "3c7cae6b-62c2-5672-97f0-a9ea987f6ab8",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Room for one more.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Room for one more.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "a70b8df0-4532-5a7f-aeaa-f63000d95f90",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Plates for the second helping.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Plates for the second helping.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "54827140-6c0e-5dab-945f-66676c7ad1b6",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "bulleted_list_item",
+      "bulleted_list_item": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Made for long dinners, not short shelves.",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Made for long dinners, not short shelves.",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "81826296-f886-544d-ba46-b4993133910e",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "heading_2",
+      "heading_2": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Channels",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Channels",
+            "href": null
+          }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+      }
+    },
+    {
+      "object": "block",
+      "id": "27b86023-8d0d-54de-a3ee-a5e2b4a7e7fe",
+      "parent": {
+        "type": "page_id",
+        "page_id": "c1ae2b41-03b0-5e19-a939-1b7c3e132be1"
+      },
+      "created_time": "2025-09-02T08:14:00.000Z",
+      "last_edited_time": "2026-11-24T15:42:00.000Z",
+      "created_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "last_edited_by": {
+        "object": "user",
+        "id": "9d02fbab-b3bb-5e27-8f47-aefc49397cbf"
+      },
+      "has_children": false,
+      "archived": false,
+      "in_trash": false,
+      "type": "paragraph",
+      "paragraph": {
+        "rich_text": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Instagram, Newsletter, Shop window, Pinterest",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Instagram, Newsletter, Shop window, Pinterest",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ". Hashtag ",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ". Hashtag ",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "#thelongtable",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": true,
+              "color": "default"
+            },
+            "plain_text": "#thelongtable",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ", always with ",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ", always with ",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": "#haldenstudio",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": true,
+              "color": "default"
+            },
+            "plain_text": "#haldenstudio",
+            "href": null
+          },
+          {
+            "type": "text",
+            "text": {
+              "content": ".",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": ".",
+            "href": null
+          }
+        ],
+        "color": "default"
+      }
+    }
+  ],
+  "next_cursor": null,
+  "has_more": false,
+  "type": "block",
+  "block": {},
+  "request_id": "166d5770-0261-5600-8ced-b58bc27ce99a"
+}

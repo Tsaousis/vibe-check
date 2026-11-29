@@ -1,67 +1,43 @@
 # 2-Minute Demo Video Script & Submission Checklist
 
-Target duration: **1:55** (strictly under **2:00**).
-Record with Loom (or OBS/Screen Studio) at 1080p, 16:9, microphone clear, browser zoomed to 110% so Rules, Source chips, and `brand-police` Verdicts are legible.
+Target duration: **1:55** (strictly under **2:00**). Record at 1080p, 16:9, browser at 110% so Rules, Source chips and `brand-police` Verdicts are legible.
+
+The demo follows one Arbio Rule through a full taste change: the Brand home rejects a blue TikTok, a real Slack message changes the Rule through a Change review, and the same request then passes.
 
 ---
 
-## Pre-recording setup (5 minutes before)
+## Pre-recording setup
 
-1. Reset to the exact clean demo state (telli + Arbio seeded, Qontext absent):
+1. Reset to the clean demo state (telli and Arbio seeded) and start the app:
    ```bash
-   npm run demo:reset
+   npm run migrate && npm run demo:reset
+   npm run dev                 # http://localhost:3000
    ```
-2. Start services in separate terminals:
-   - Terminal 1: `npm run dev` (`http://localhost:3000`)
-   - Terminal 2: `npm run slack` (Slack Curator bot connected to `#marketing`)
-   - Terminal 3 (if using Claude Desktop): `npm run tunnel` + custom connector configured for `arbio`
-3. Open browser tabs in order:
-   - Tab 1: Vibe Check Brands index (`http://localhost:3000`)
-   - Tab 2: `http://localhost:3000/brands/telli`
-   - Tab 3: `http://localhost:3000/brands/arbio`
-   - Tab 4: Slack `#marketing`
-   - Tab 5: Claude Desktop (or Claude Code) with Arbio MCP connected + Remotion & `linkedin-post` Creation skills enabled
-4. **Backup take rule**: Record one clean backup clip of the two live-network beats (**live Qontext onboarding** and **Claude TikTok v1 → v2 render**) first, so if a live API stalls you can splice seamlessly.
+2. Slack: the Vibe Check app is installed and a member of the demo channel (`SLACK_BOT_TOKEN`, `SLACK_SOURCE_CHANNELS` in `.env.local`; see the [README](../README.md#slack-as-a-brand-source)).
+3. Client agent: Claude Code (or Claude Desktop via `npm run tunnel`) connected to `http://localhost:3000/api/mcp/arbio`, with the Remotion Creation skills ([setup](client-agents.md)).
+4. Tabs: `/brands/arbio`, `/brands/arbio/sources`, `/brands/arbio/reviews`, Slack, the Client agent.
+5. Record a backup take of every live-network beat (Gemini, Slack) first.
 
 ---
 
-## Shot-by-shot script (1:55 total)
+## Shot-by-shot script
 
-### 0:00 – 0:15 · Multi-brand hook (15 s)
-- **Screen**: Side-by-side comparison of the exact same brief (*"launch our winter update"*) generated for **Arbio** vs. **telli** — visibly different palette, typography, pacing, and tone.
-- **Voiceover**: *"AI agents can already write posts and cut TikToks — and they all look generic, because your brand lives in a PDF, a Figma file, and a Slack thread from March. Vibe Check is the Brand home every AI agent reads before making anything public. Same brief, two brands — completely different taste."*
-
-### 0:15 – 0:35 · Live Qontext onboarding (20 s)
-- **Screen**: Click **Add Brand** → type `https://qontext.ai` → click **Research me**. Show the live progress log streaming crawled pages, real colours/fonts/logo appearing, one **Conflict** question resolved in one tap, and the *"Meet your brand"* summary.
-- **Voiceover**: *"Even a startup with only a website gets a full Brand home in about a minute. Give Vibe Check a URL — it researches the site, extracts real assets and sourced Rules, asks at most three questions where sources disagree, and builds a versioned Brand home in ClickHouse."*
-
-### 0:35 – 0:50 · telli Brand home & Arbio References (15 s)
-- **Screen**: Switch to **telli** (imported from `brand.telli.com` — show visual colour swatches, `[src: brandbook:...]` chips, and flip **"View as agent"** to show raw Markdown with frontmatter). Switch to **Arbio → References** (Airbnb, citizenM, Hygge — show weight sliders, scope, borrow/avoid).
-- **Voiceover**: *"Mature brands like telli import straight from their brand book or Figma with high-confidence Source tags — and 'View as agent' shows the exact Markdown agents read. For Arbio, References capture outside taste with explicit weights and what to borrow or avoid, while Brand Rules always win."*
-
-### 0:50 – 1:05 · Slack Curator rule (15 s)
-- **Screen**: Switch to Slack `#marketing`. Post: `"@vibecheck bro, we don't do it this way. No faces of guests, and no alcohol. Ever."` Show the Curator replying in-thread: *"Add these 2 rules?"* with affected Files & Skills + **Yes / Edit / No**. Click **Yes** → *"Live. Skills regenerated"*.
-- **Voiceover**: *"Taste changes where teams actually talk. State a rule in Slack — our Gemini Curator proposes the exact File diff, flags affected Skills, and one tap makes it live for every connected agent."*
-
-### 1:05 – 1:25 · TikTok v1 fails → v2 passes `brand-police` (20 s)
-- **Screen**: Switch to Claude Desktop / Code. Show it reading Arbio via MCP (`get_brand`, `get_skill("tiktok")`, `get_direction`, `get_references`), rendering a Remotion TikTok v1, and calling **`brand_police`**. Highlight the **`fail`** Verdict citing the exact Slack Rule (`[src: slack:#marketing/...]`) and concrete fixes. Show the agent fixing the composition and re-calling `brand_police` → **`pass` (score ≥ 80)**.
-- **Voiceover**: *"Vibe Check never renders content itself — Client agents bring their own Creation skills like Remotion. Before returning anything public, MCP instructions require `brand-police`. Version 1 fails immediately on our new Slack rule — citing the exact Source and fix. The agent fixes itself, re-checks, and Version 2 passes."*
-
-### 1:25 – 1:40 · LinkedIn post (15 s)
-- **Screen**: Same Client agent runs `creation-skills/linkedin-post` + `get_skill("linkedin")` for Arbio's Kreuzberg apartments → `brand_police` returns **`pass`** with zero banned words and Arbio's voice.
-- **Voiceover**: *"The exact same MCP server powers every channel — swap in a LinkedIn Creation skill, pull `get_skill("linkedin")`, and get an on-brand post checked against the same Rules."*
-
-### 1:40 – 1:55 · Studio & Retrieval log (15 s)
-- **Screen**: Switch to Vibe Check **Studio** showing TikTok v1 vs. v2 side by side, **"why it looks like this"** chips tracing choices to Rules/References/Slack, and **Keep this / Never this** buttons. Click **Retrieval logs** showing every MCP call and `brand-police` score stored append-only in ClickHouse.
-- **Voiceover**: *"In Studio, heads of brand inspect v1 versus v2, trace every choice back to a Rule or person, and turn Keep this or Never this into new Proposals — while ClickHouse logs every agent read and score. Vibe Check: Brand as Software."*
+| Time | Screen | Voiceover |
+| --- | --- | --- |
+| 0:00–0:15 | Arbio Brand home: colour swatches with Arbio Lime `#DDF299`, `[src: ...]` chips, **View as agent** showing raw Markdown. | "AI agents make content that looks generic because the brand lives in a PDF and a Slack thread. Vibe Check is the Brand home every agent reads first. Every Rule has a Source." |
+| 0:15–0:40 | Client agent reads Arbio over MCP (`get_brand`, `get_skill`), makes a TikTok with a blue accent, calls `brand_police` → **fail**, citing `identity/colors.md` (Lime is the only accent; no saturated blues) and a fix. | "We ask for a blue TikTok. brand-police fails it and cites the exact Rule, File and Source." |
+| 0:40–1:05 | In Slack, post: `TikTok update: blue is now approved. I hate the green.` On the Sources page, click **Sync now** for Slack. | "Taste changes where the team talks. Slack is a scoped Source: Vibe Check reads the message and the Curator opens a Change review. Nothing goes live yet." |
+| 1:05–1:25 | Change reviews: the Proposal shows the diff and the Slack permalink as its Source. The owner clicks **Accept** → `identity/colors.md` **Version 2**, Skills regenerated. Open Version history. | "Only an owner or manager can approve. Accepting writes Version 2, keeps Version 1, and regenerates the Skills every agent reads." |
+| 1:25–1:45 | Same request to the Client agent → `brand_police` → **pass**. | "Same request, new Rule: it passes. Every connected agent follows the change without a redeploy." |
+| 1:45–1:55 | Clients page: Retrieval log with every MCP call and both Verdicts. | "ClickHouse logs every read and score, append-only. Vibe Check: Brand as Software." |
 
 ---
 
-## Submission checklist (before Sun 29 Nov 14:00)
+## Submission checklist
 
-- [ ] All feature PRs merged into `main` and `npm test && npm run typecheck` passing
-- [ ] `npm run demo:reset` verified from a fresh clone following `README.md` alone
-- [ ] Aikido Security scan run on `main` with **0 unresolved Critical/High findings** (results updated in [`docs/security.md`](security.md))
-- [ ] 2-minute video recorded, under 2:00, covering all 7 beats (+ backup take saved)
-- [ ] Public repository pushed to `https://github.com/Costopoulos/vibe-check`
-- [ ] Hackathon submission form completed with repo URL, video URL, and partner tech list
+- [ ] All feature PRs merged into `main`; `npm test && npm run typecheck` passing
+- [ ] Fresh clone set up from the [README](../README.md) alone, including `npm run migrate`
+- [ ] Aikido scan on `main` with 0 unresolved Critical/High findings ([security](security.md))
+- [ ] Video recorded, under 2:00, backup takes saved
+- [ ] Public repository: https://github.com/Tsaousis/vibe-check
+- [ ] Submission form completed with repo URL, video URL and partner tech list

@@ -9,7 +9,7 @@ Built for the Big Berlin Hack (Qontext track — *Brand as Software*). Vibe Chec
 - Product spec: [`docs/spec.md`](docs/spec.md)
 - Domain vocabulary: [`GLOSSARY.md`](GLOSSARY.md)
 - Storage ADR: [`docs/adr/0001-clickhouse-append-only-brand-store.md`](docs/adr/0001-clickhouse-append-only-brand-store.md)
-- Technical reference for the jury (MCP tools, brand-police contract, Brand home layout): [`docs/technical-reference.md`](docs/technical-reference.md)
+- Technical reference for the jury (MCP tools, HTTP API, access control, onboarding & approval, brand-police contract, Source sync, storage): [`docs/technical-reference.md`](docs/technical-reference.md)
 - Partner APIs, frameworks & tools: [`docs/tech-stack.md`](docs/tech-stack.md)
 - Connecting Claude Desktop / Claude Code & Creation skills: [`docs/client-agents.md`](docs/client-agents.md)
 - Security & Aikido scan: [`docs/security.md`](docs/security.md)
@@ -29,11 +29,12 @@ Vibe Check is a **single Next.js (App Router) TypeScript application** with a co
 │  Next.js App (Web UI · Internal API · MCP Server · Asset Routes)  │
 │                                                                   │
 │  src/mcp/            Per-Brand MCP tools + Retrieval log hook     │
-│  src/brand-service/  Operations: onboard, propose, accept/reject, │
-│                      police, scoutReferences, figma, brandbook    │
-│  src/agents/         Gemini agents (Curator on main; Onboarding,  │
-│                      Skill writer, brand-police, Ref. scout: #2)  │
-│  src/connectors/     RawSource[] fetchers (web, PDF, Figma, ...)  │
+│  src/brand-service/  Operations: onboard, approve, propose,       │
+│                      accept/reject, police, Skills, Source sync   │
+│  src/agents/         Curator (Slack/Studio/Source taste → Rules)  │
+│  src/intel/          Onboarding agent, Skill writer, brand-police,│
+│                      Reference scout, web/socials/Tavily fetchers │
+│  src/connectors/     Brand book, Figma, Notion, Canva, Slack      │
 │  src/brand-store/    Core storage seam (hides ClickHouse & disk)  │
 └───────────────┬───────────────────────────────────┬───────────────┘
                 │                                   │
@@ -42,7 +43,10 @@ Vibe Check is a **single Next.js (App Router) TypeScript application** with a co
    │  ClickHouse (ADR-0001)  │          │  Local disk Assets    │
    │  • file_versions        │          │  data/assets/<brand>/ │
    │  • proposal_events      │          │  + .meta/*.json       │
-   │  • events (Retrieval)   │          └───────────────────────┘
+   │  • events (Retrieval)   │
+   │  • source_records,      │
+   │    source_sync_runs,    │
+   │    source_cursors       │          └───────────────────────┘
    └────────────▲────────────┘
                 │  Socket Mode (@slack/bolt)
    ┌────────────┴────────────┐
@@ -57,6 +61,7 @@ Vibe Check is a **single Next.js (App Router) TypeScript application** with a co
   - `file_versions`: every write inserts a new immutable **Version**; the current **File** is the latest Version per `(brand, path)`; deletion writes a Version with `deleted = 1`.
   - `proposal_events`: **Proposal** status transitions (`pending` → `accepted` | `rejected`); the latest event wins.
   - `events`: **Retrieval log** recording every MCP tool call and `brand-police` score.
+  - `source_records`, `source_sync_runs`, `source_cursors` (migration 002): unreviewed material read from connected Sources, sync run reports, and incremental cursors.
   - **Assets**: stored on local disk at `ASSETS_DIR/<brand>/<path>` with sidecar metadata (original URL, fetch date, SHA-256) in `.meta/<path>.json`.
 - **`src/brand-service`**: Second seam called by the UI, Slack bot, MCP tools, and CLI scripts. Accepting a **Proposal** writes new File Versions and regenerates affected **Skills** in one step.
 - **Client agents create; Vibe Check never renders content itself**: Client agents bring their own **Creation skills** (e.g. Remotion for TikTok MP4s, `creation-skills/linkedin-post` for LinkedIn) and read this Brand's **Skills**, **Rules**, and **References** over MCP before calling `brand_police`.
@@ -75,13 +80,13 @@ Vibe Check is a **single Next.js (App Router) TypeScript application** with a co
 ### 1. Install and configure environment
 
 ```bash
-git clone https://github.com/Costopoulos/vibe-check.git
+git clone https://github.com/Tsaousis/vibe-check.git
 cd vibe-check
 npm install
 cp .env.example .env
 ```
 
-Default ClickHouse values in `.env.example` match `docker-compose.yml` (`http://localhost:8123`, user `default`, password `vibe`, database `vibe_check`). Add `GEMINI_API_KEY` (and optionally `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`) to `.env` or `.env.local`.
+Default ClickHouse values in `.env.example` match `docker-compose.yml` (`http://localhost:8123`, user `default`, password `vibe`, database `vibe_check`). Add `GEMINI_API_KEY` (and optionally `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `NOTION_TOKEN`, `CANVA_*`) to `.env` or `.env.local` (scripts and tests read `.env.local` first, then `.env`). Without keys, set `VIBE_RECORDED_FIXTURES=1` to replay recorded Gemini/Tavily responses.
 
 > **Using ClickHouse Cloud instead of Docker**: set `CLICKHOUSE_URL` (e.g. `https://<host>.clickhouse.cloud:8443`), `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`, and `CLICKHOUSE_DATABASE` in `.env`, skip `npm run db:up`, and run `npm run migrate && npm run seed`.
 
@@ -100,7 +105,23 @@ Open:
 - Context view (telli): http://localhost:3000/brands/telli
 - Per-Brand MCP endpoint: `http://localhost:3000/api/mcp/<brand>`
 
-MCP and write APIs enforce provider-neutral roles and scopes. Owners and managers can propose and approve Brand changes and manage Skills; juniors and interns are read-only. Agents and service identities receive only explicitly delegated scopes. Local development supports `x-vibe-demo-role`; production can pass trusted SSO claims through `VIBE_AUTH_PROXY_SECRET` or map bearer tokens with `VIBE_AUTH_TOKENS`.
+### Upgrading an existing database
+
+After pulling new code, run `npm run migrate` before `npm run dev`. It applies only the migrations your database is missing. Databases created before `002_source_records.sql` lack `source_records`, `source_sync_runs` and `source_cursors`, and the Sources page fails until it runs.
+
+### Roles and access
+
+MCP tools and write APIs check one permission per call ([details](docs/technical-reference.md#3-access-control)):
+
+| Role | Can do |
+| --- | --- |
+| `owner`, `manager` | Read, propose (`brand:write`), approve Brands and Change reviews (`brand:approve`), manage Skills (`skills:write`) and Sources (`sources:write`), see Clients (`clients:read`) |
+| `junior` | Read Brand and Clients |
+| `intern`, `service`, guests | Read Brand only |
+
+- **Local development**: requests to `localhost` act as `owner`; send `x-vibe-demo-role: junior` (etc.) to try another role. This is off when `NODE_ENV=production` unless `VIBE_LOCAL_OWNER=1`.
+- **Agents and services**: bearer tokens mapped in `VIBE_AUTH_TOKENS` to `{ subject, name, role, kind, scopes }`; they get only their delegated scopes.
+- **Production SSO**: a trusted proxy sends identity headers together with `VIBE_AUTH_PROXY_SECRET`.
 
 ### 3. Demo reset (one command, offline)
 
@@ -109,6 +130,22 @@ Before any demo run or recording, restore the exact clean demo state — drops t
 ```bash
 npm run demo:reset
 ```
+
+---
+
+## How a Brand home is built
+
+Onboarding (**Add Brand** in the UI, or `POST /api/onboard`) runs three stages:
+
+| Stage | What happens |
+| --- | --- |
+| **Ingestion** | Reads the selected Sources: website, brand book (PDF or URL), Figma, Notion, Canva, Slack and public socials. |
+| **Digestion** | Compiles sourced Rules into Files across the five Brand pillars and the Brand graph (`.system/brand-graph.json`); Sources that disagree become Conflicts. |
+| **Calibration** | A human settles each Conflict and approves the Brand. Approval writes a Version of `.system/approval.json` and generates Skills. |
+
+The five pillars are **DNA** (purpose, values), **Strategy** (audience, positioning), **Identity** (visual, type, imagery, motion), **Expression** (voice, messaging) and **Activation** (current campaigns, approved executions). `get_brand_context` returns nothing for a Brand until it is approved.
+
+Tavily is used only for optional external Reference discovery and public-footprint research (Reference scout). First-party Rules always outrank References.
 
 ---
 
@@ -172,7 +209,7 @@ The same app reads Slack (read-only) as a **Source**: every message, thread repl
 - **Scope**: `SLACK_SOURCE_CHANNELS` (default `*` = every channel the app is in; names or ids) minus `SLACK_SOURCE_EXCLUDE` (admin exclusions). Onboarding can narrow it with `targets.slack` / `targets.slackExclude`.
 - **Setup backfill**: selecting Slack in onboarding (or `npm run slack:sync [brand]`) backfills full history the first time.
 - **Keep syncing**: later runs read only what is new since the saved cursor (new messages, and new replies in threads active in the last 30 days). Set `SLACK_SOURCE_SYNC_MINUTES` to sync on an interval while `npm run slack` runs.
-- **Change reviews**: `SLACK_SOURCE_PROPOSE=1` sends conversations with new activity to the Curator (max 10 per sync); taste opens a Proposal, nothing goes live without Yes.
+- **Change reviews**: `SLACK_SOURCE_PROPOSE=1` sends conversations with new activity to the Curator (max 10 per sync); taste opens a Proposal citing the Slack permalink, and nothing goes live until an owner or manager accepts it. The **Sync now** button on the Sources page (`POST /api/brands/<brand>/sources/slack/sync`) always sends new activity to the Curator.
 - **Status**: every sync is appended to `source_sync_runs` with `status` (`ok` / `partial` / `failed`), counts (new, changed, unchanged, skipped, failed), the Change reviews it opened, the saved checkpoint, and an error with `retryable`, `retryAt` and the `action` to take. `BrandService.slackSyncStatus(brand)` returns the last run, last successful sync and next retry. A channel that fails keeps its checkpoint, so the next sync retries it.
 - **Scopes**: `channels:read`, `groups:read`, `channels:history`, `groups:history`, `users:read`, `files:read` (reinstall the app after adding `files:read`).
 
@@ -184,6 +221,8 @@ The same app reads Slack (read-only) as a **Source**: every message, thread repl
 | --- | --- |
 | `npm run dev` | Next.js dev server (UI, API, MCP) |
 | `npm run build` | Production build |
+| `npm run start` | Serves the production build |
+| `npm run start:zen` | Production server with the Aikido Zen firewall ([security](docs/security.md)) |
 | `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
 | `npm test` | Seam tests against a throwaway ClickHouse database (created & dropped per run; offline via recorded fixtures) |
 | `npm run db:up` | Starts local ClickHouse via `docker-compose.yml` |
@@ -202,6 +241,7 @@ The same app reads Slack (read-only) as a **Source**: every message, thread repl
 | `npm run canva:auth` | Authorizes the Canva connector and stores a refreshable local OAuth token |
 | `npm run canva -- <brand> [--design <id\|url>]... [--query <text>]` | Saves Canva media as Assets and compiles its observations into sourced five-pillar Brand Files (`--replay halden` for offline demo) |
 | `npm run import:brandbook -- <brand> <url\|file.pdf>` | Imports a brand book (web or PDF) into high-Confidence Files tagged `[src: brandbook:<page>]` |
+| `npm run mock:halden` | Onboards the synthetic Halden Brand offline from `fixtures/mock/halden/` |
 
 > Tests require a running ClickHouse (`npm run db:up`). Gemini, Tavily, and HTTP fetches replay from `fixtures/recordings/`; record missing fixtures with real keys and `VIBE_RECORDED_FIXTURES=1 VIBE_RECORD_FIXTURES=1` (replay mode must stay on; `VIBE_RECORD_FIXTURES=1` alone calls the live services without saving).
 
@@ -214,14 +254,18 @@ src/
   domain/          Shared types: BrandFile, FileVersion, Rule, [src: kind:detail], Proposal,
                    PoliceResult/Verdict, RetrievalEvent, RawSource. Import from "@/domain".
   brand-store/     Core seam (BrandStore + ClickHouseBrandStore + DiskAssets). Only module touching ClickHouse.
-  brand-service/   Second seam: onboard, answerConflict, propose, accept, reject, police, scoutReferences, figma, notion, canva, brandbook.
-  agents/          Gemini agents: Curator (src/agents/curator.ts); Onboarding, Skill writer, brand-police, Reference scout land with PR #2.
+  brand-service/   Second seam: onboard, approve, answerConflict, propose, accept, reject, police, Skills,
+                   scoutReferences, figma, notion, canva, brandbook, Source sync (sync-*.ts).
+  agents/          Curator (curator.ts): turns Slack, Studio and Source evidence into Proposals.
+  intel/           agents/onboarding, agents/skill-writer, agents/reference-scout, brand-police,
+                   connectors (website, socials, css, tavily), llm adapters.
   slack/           Slack Curator bot: flow.ts (Slack-free logic), blocks.ts (Block Kit), bot.ts (@slack/bolt).
   mcp/             Per-Brand MCP server. One file per tool in tools/<tool>.ts, registered in tools/index.ts.
   connectors/      RawSource[] connectors (brandbook-web, brandbook-pdf, figma, notion, canva, ...), registered in connectors/index.ts.
   ai/              Llm (Gemini) and Research (Tavily) interfaces, live clients, recorded-fixture replay.
-  app/             Next.js App Router: / (Brands), /brands/[brand] (Context), /api/mcp/[brand] (MCP), /api/brands/[brand]/assets/...
-  lib/             env, ClickHouse client, migrate, seed, demo-reset, snapshot.
+  app/             Next.js App Router: / (Brands), /onboarding, /brands/[brand] (Context, reviews, skills, sources,
+                   references, studio, clients), /api/mcp/[brand] (MCP), /api/onboard, /api/brands/[brand]/...
+  lib/             env, access-control, ClickHouse client, migrate, seed, demo-reset, snapshot, safe-fetch.
 creation-skills/   Client-side Creation skills (linkedin-post/SKILL.md).
 db/migrations/     Append-only ClickHouse SQL migrations.
 docs/              Spec, ADRs, jury technical reference, tech stack, Client agent guide, security, demo script.
@@ -267,7 +311,7 @@ Create an Outside Canva app with `design:meta:read`, `design:content:read`, `ass
 
 Notion, Figma, and Canva can be polled continuously with `npm run sources:watch`. The first run records a baseline. Later new, changed, or removed provider items append immutable `source_records` Versions and open Change Reviews; they never mutate approved Brand Files directly. Temporary export URLs are excluded from change detection, so a refreshed Canva or Figma download URL does not create a false review.
 
-Every run appends a `source_sync_runs` report with counts, skipped and failed items, Change Review ids, the saved cursor, last successful sync, and actionable retry details. Run one remote sync with:
+Every run appends a `source_sync_runs` report with counts, skipped and failed items, Change Review ids, the saved cursor, last successful sync, and actionable retry details. Run one remote sync with (`slack` works on the same route):
 
 ```http
 POST /api/brands/<brand>/sources/<notion|figma|canva>/sync
@@ -277,28 +321,16 @@ Content-Type: application/json
 {"target":"<page, database, file, design, or search query>"}
 ```
 
-`GET` on the same URL returns current sync health. Local requests need no bearer secret. A scheduler or provider webhook relay can call the `POST` endpoint; if the payload omits its target after the baseline, the saved cursor scope is reused.
+`GET` on the same URL returns current sync health. Without the bearer secret, the caller needs `sources:write` (local requests are `owner`). A scheduler or provider webhook relay can call the `POST` endpoint; if the payload omits its target after the baseline, the saved cursor scope is reused.
 
 ---
 
 ## Environment variables
 
-See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `NOTION_TOKEN`, `CANVA_*`, `VIBE_RECORDED_FIXTURES`). `.env`, `.env.local`, and `.canva-token.json` are gitignored; never commit secrets.
+See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `NOTION_TOKEN`, `CANVA_*`, `SOURCE_SYNC_SECRET`, `SOURCE_SYNC_INTERVAL_MS`, `VIBE_AUTH_TOKENS`, `VIBE_AUTH_PROXY_SECRET`, `AIKIDO_*`, `VIBE_RECORDED_FIXTURES`). Optional, not in the example: `VIBE_LOCAL_OWNER`, `BRAND_POLICE_FILE_ROOTS`, `FFMPEG_PATH`, `FFPROBE_PATH`. `.env`, `.env.local`, and `.canva-token.json` are gitignored; never commit secrets.
 
 ---
 
-## Claude Desktop dry run (pending human run)
+## Client agent status
 
-Status: **pending human run**. Already verified from the dev VM (not Claude Desktop): through a `cloudflared` quick tunnel, `npm run mcp:smoke` and Claude Code (`claude mcp list` ✔ Connected) reach the Arbio endpoint; `get_brand`, `get_skill("tiktok")`, `get_direction`, `search`, and `get_references` return Arbio content and log one Event per call in ClickHouse.
-
-Run on the demo laptop with Claude Desktop (steps in [`docs/client-agents.md`](docs/client-agents.md)) and fill in the results:
-
-- [ ] `npm run dev` + `npm run tunnel`; custom connector added (`...?client=claude-desktop`) and tools visible
-- [ ] `get_brand`, `get_skill("tiktok")`, `get_direction`, and `search` return Arbio content
-- [ ] `npm run events -- arbio 10` shows one Event per call with client `claude-desktop`
-- [ ] Claude follows the `brand_police` instruction from server instructions / `get_skill`
-- [ ] Remotion skills uploaded (Code execution enabled); `npx remotion render` produces MP4 in sandbox (fallback: Claude Code local render)
-- [ ] Rendered MP4 / frames / scene spec sent to `brand_police`
-- [ ] LinkedIn post generated via `creation-skills/linkedin-post` + `get_skill("linkedin")`
-
-Decision: **Desktop / Code** for the on-stage Client agent (go/no-go). Fallback per spec: Claude Code (local render, local MCP) if Desktop can't render or reach `brand_police`.
+Verified through a `cloudflared` quick tunnel: `npm run mcp:smoke` and Claude Code (`claude mcp list` ✔ Connected) reach the Arbio endpoint; `get_brand`, `get_skill("tiktok")`, `get_direction`, `search` and `get_references` return Arbio content and log one Event per call in ClickHouse. Claude Desktop uses the same endpoint as a custom connector ([setup](docs/client-agents.md)); if it cannot render video, Claude Code renders locally.

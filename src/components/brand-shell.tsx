@@ -19,7 +19,7 @@ const NAV_TABS = [
   { label: "Change reviews", suffix: "/reviews" },
   { label: "Sources", suffix: "/sources" },
   { label: "Skills", suffix: "/skills" },
-  { label: "Clients", suffix: "/clients" },
+  { label: "Agents", suffix: "/clients" },
 ] as const;
 
 export function BrandShell({ brand, brands, pendingCount = 0, children }: BrandShellProps) {

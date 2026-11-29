@@ -2,9 +2,9 @@
 
 <img width="1619" height="848" alt="image" src="https://github.com/user-attachments/assets/f7ad42e1-992a-4726-836e-34ff926b1f9d" />
 
-**The Brand home every AI agent reads before making anything public.**
+**Help your agents make content that is undeniably yours.**
 
-Built for the Big Berlin Hack (Qontext track — *Brand as Software*). Vibe Check builds a structured, versioned **Brand home** from a company's website, brand book, Figma, Notion, Canva and Slack, learns taste from what the team says in one tap, serves Brand context and **Skills** to any **Client agent** over MCP, and checks every output with **brand-police** before it goes public.
+Built for the Big Berlin Hack (Qontext track — *Brand as Software*). Vibe Check is the Brand home every AI agent reads before making anything public. It builds a structured, versioned **Brand home** from a company's website, brand book, Figma, Notion, Canva and Slack, learns taste from what the team says in one tap, serves Brand context and **Skills** to any **Client agent** over MCP, and checks every output with **brand-police** before it goes public.
 
 - Product spec: [`docs/spec.md`](docs/spec.md)
 - Domain vocabulary: [`GLOSSARY.md`](GLOSSARY.md)

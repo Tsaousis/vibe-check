@@ -1,0 +1,80 @@
+{
+  "brand": "telli",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "Inter",
+    "palette": {
+      "background": "#000000",
+      "text": "#FFFFFF",
+      "accent": "#004FE1"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 3,
+        "hook": true,
+        "headline": "Every customer call, handled by AI.",
+        "subtitle": "Meet telli, the #1 AI voice platform.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#004FE1"
+      },
+      {
+        "start": 3,
+        "duration": 3,
+        "hook": false,
+        "headline": "End-to-end automation.",
+        "subtitle": "Connect the conversation to the work behind it.",
+        "background": "#FFFFFF",
+        "color": "#000000",
+        "accent": "#004FE1"
+      },
+      {
+        "start": 6,
+        "duration": 3,
+        "hook": false,
+        "headline": "Build agents with Charlie.",
+        "subtitle": "Your new AI coworker and agent builder.",
+        "background": "#252525",
+        "color": "#FFFFFF",
+        "accent": "#004FE1"
+      },
+      {
+        "start": 9,
+        "duration": 3,
+        "hook": false,
+        "headline": "Model agnostic by design.",
+        "subtitle": "Use OpenAI, Google Gemini, ElevenLabs, or Cartesia.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#004FE1"
+      },
+      {
+        "start": 12,
+        "duration": 3,
+        "hook": false,
+        "headline": "For B2C brands and enterprise.",
+        "subtitle": "Trusted by innovators like Sky and 1KOMMA5°.",
+        "background": "#FFFFFF",
+        "color": "#000000",
+        "accent": "#004FE1"
+      },
+      {
+        "start": 15,
+        "duration": 3,
+        "hook": false,
+        "headline": "Talking to a company should be as easy as talking to a friend.",
+        "subtitle": "Transform your operations with telli Voice AI.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#004FE1"
+      }
+    ]
+  },
+  "police": {
+    "v1": 65,
+    "score": 100,
+    "verdict": "pass",
+    "issues": []
+  }
+}

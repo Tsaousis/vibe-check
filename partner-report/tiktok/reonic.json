@@ -1,0 +1,95 @@
+{
+  "brand": "reonic",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "GeistSans",
+    "palette": {
+      "background": "#FFFFFF",
+      "text": "#071B71",
+      "accent": "#071B71"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 3,
+        "hook": true,
+        "headline": "The AI Operating System",
+        "subtitle": "For renewable installers.",
+        "background": "#071B71",
+        "color": "#FFFFFF",
+        "accent": "#FFFFFF"
+      },
+      {
+        "start": 3,
+        "duration": 3,
+        "hook": false,
+        "headline": "For solar and heat pumps",
+        "subtitle": "Commercial installers and enterprise teams.",
+        "background": "#FFFFFF",
+        "color": "#071B71",
+        "accent": "#071B71"
+      },
+      {
+        "start": 6,
+        "duration": 3,
+        "hook": false,
+        "headline": "Connect your workflow",
+        "subtitle": "Seamlessly link sales, design, and proposals.",
+        "background": "#071B71",
+        "color": "#FFFFFF",
+        "accent": "#FFFFFF"
+      },
+      {
+        "start": 9,
+        "duration": 3,
+        "hook": false,
+        "headline": "Streamline field work",
+        "subtitle": "And perfect your customer handover.",
+        "background": "#FFFFFF",
+        "color": "#071B71",
+        "accent": "#071B71"
+      },
+      {
+        "start": 12,
+        "duration": 3,
+        "hook": false,
+        "headline": "From first lead",
+        "subtitle": "To finished installation.",
+        "background": "#071B71",
+        "color": "#FFFFFF",
+        "accent": "#FFFFFF"
+      },
+      {
+        "start": 15,
+        "duration": 3,
+        "hook": false,
+        "headline": "Meet Reonic today",
+        "subtitle": "The complete platform for renewable installers.",
+        "background": "#FFFFFF",
+        "color": "#071B71",
+        "accent": "#071B71"
+      }
+    ]
+  },
+  "police": {
+    "v1": 70,
+    "score": 75,
+    "verdict": "needs_human",
+    "issues": [
+      {
+        "rule": "Reonic offers a free, no-obligation 30-minute live demo tailored to the prospect's business use case. (offers: 30-minute live demo)",
+        "path": "README.md",
+        "source": "[src: web:reonic.com/en-gb/book-a-meeting]",
+        "severity": "soft",
+        "fix": "Change Scene 6 headline to \"Book a 30-minute live demo\""
+      },
+      {
+        "rule": "Reonic actively promotes that its platform is trusted by over 4,500 renewable energy companies. (is trusted by: 4,500+ renewable energy companies)",
+        "path": "README.md",
+        "source": "[src: web:reonic.com/en-gb] [src: web:reonic.com/en-gb/book-a-meeting]",
+        "severity": "soft",
+        "fix": "Change Scene 6 subtitle to \"Trusted by 4,500+ renewable energy companies.\""
+      }
+    ]
+  }
+}

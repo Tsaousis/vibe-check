@@ -1,0 +1,43 @@
+{
+  "id": "code-berlin",
+  "url": "https://code.berlin/en/",
+  "group": "partner",
+  "errors": [],
+  "conflicts": [],
+  "logs": 28,
+  "files": [
+    "README.md",
+    "dna/README.md",
+    "strategy/README.md",
+    "strategy/category.md",
+    "strategy/brand-architecture.md",
+    "strategy/audience.md",
+    "strategy/international-focus.md",
+    "identity/README.md",
+    "identity/typography.md",
+    "identity/color-palette.md",
+    "identity/visuals.md",
+    "expression/README.md",
+    "expression/messaging.md",
+    "expression/storytelling.md",
+    "activation/README.md",
+    "activation/collaborations.md",
+    "activation/offers.md",
+    "activation/events.md",
+    ".system/brand-graph.json",
+    "sources.json"
+  ],
+  "onboardMs": 82403,
+  "approval": {
+    "version": 1,
+    "reused": false,
+    "skills": "{\"status\":\"generated\",\"paths\":[\"skills/code-berlin-tiktok/SKILL.md\",\"skills/code-berlin-linkedin/SKILL.md\",\"skills/code-berlin-instagram/SKILL.md\"]}"
+  },
+  "skills": [
+    "skills/code-berlin-instagram/SKILL.md",
+    "skills/code-berlin-linkedin/SKILL.md",
+    "skills/code-berlin-tiktok/SKILL.md"
+  ],
+  "context": "{\"brand\":\"code-berlin\",\"task\":\"Write a TikTok script for our next product launch\",\"approved\":true,\"approval\":{\"status\":\"approved\",\"approved_at\":\"2026-11-29T11:41:18.445Z\",\"approved_by\":\"Vibe Check demo\",\"graph_version\":1,\"graph_generated_at\":\"2026-11-29T11:39:59.471Z\"},\"limit\":8,\"total\":1,\"atoms\":[{\"id\":\"a-6216abe02fcb\",\"pillar\":\"dna\",\"topic\":\"mission\",\"kind\":\"fact\",\"statement\":\"CODE's mission is to empower, educate, and unite the next generations of technology leaders and entrepreneurs.\",\"path\":\"dna/README.md\",\"sources\":[{\"kind\":\"web\",\"detail\":\"apply.code.berlin\"}],\"confidence\":0.8,\"stability\":\"slow\",\"score\":2}]}",
+  "totalMs": 101863
+}

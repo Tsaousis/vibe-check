@@ -1,0 +1,80 @@
+{
+  "brand": "aikido",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "Newgrotesk",
+    "palette": {
+      "background": "#141031",
+      "text": "#FFFFFF",
+      "accent": "#6551F3"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 2.5,
+        "hook": true,
+        "headline": "Secure everything your devs build, ship & run.",
+        "subtitle": "One central system from code to production.",
+        "background": "#141031",
+        "color": "#FFFFFF",
+        "accent": "#6551F3"
+      },
+      {
+        "start": 2.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Built for devs. Trusted by security.",
+        "subtitle": "Get security done and get back to building.",
+        "background": "#010024",
+        "color": "#FFFFFF",
+        "accent": "#6551F3"
+      },
+      {
+        "start": 5.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Advanced AppSec and Cloud Security",
+        "subtitle": "AI-powered offensive testing and runtime defense.",
+        "background": "#6551F3",
+        "color": "#FFFFFF",
+        "accent": "#010024"
+      },
+      {
+        "start": 8.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Introducing Noon for workforce security",
+        "subtitle": "AI governance, device and email protection, and anti-phishing training.",
+        "background": "#141031",
+        "color": "#FFFFFF",
+        "accent": "#6551F3"
+      },
+      {
+        "start": 11.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "From startups to global enterprises",
+        "subtitle": "Empowering developers, security teams, and CISOs everywhere.",
+        "background": "#010024",
+        "color": "#FFFFFF",
+        "accent": "#6551F3"
+      },
+      {
+        "start": 14.5,
+        "duration": 3,
+        "hook": false,
+        "headline": "Move toward self-securing software",
+        "subtitle": "Get back to building with Aikido today.",
+        "background": "#FFFFFF",
+        "color": "#141031",
+        "accent": "#6551F3"
+      }
+    ]
+  },
+  "police": {
+    "v1": 70,
+    "score": 100,
+    "verdict": "pass",
+    "issues": []
+  }
+}

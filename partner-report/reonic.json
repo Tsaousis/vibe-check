@@ -1,0 +1,37 @@
+{
+  "id": "reonic",
+  "url": "https://reonic.com/en-gb/",
+  "group": "partner",
+  "errors": [],
+  "conflicts": [],
+  "logs": 28,
+  "files": [
+    "README.md",
+    "dna/README.md",
+    "strategy/README.md",
+    "strategy/positioning.md",
+    "strategy/audience.md",
+    "strategy/brand-architecture.md",
+    "identity/README.md",
+    "identity/typography.md",
+    "identity/color-palette.md",
+    "expression/README.md",
+    "expression/messaging.md",
+    "activation/README.md",
+    ".system/brand-graph.json",
+    "sources.json"
+  ],
+  "onboardMs": 73337,
+  "approval": {
+    "version": 1,
+    "reused": false,
+    "skills": "{\"status\":\"generated\",\"paths\":[\"skills/reonic-tiktok/SKILL.md\",\"skills/reonic-linkedin/SKILL.md\",\"skills/reonic-instagram/SKILL.md\"]}"
+  },
+  "skills": [
+    "skills/reonic-instagram/SKILL.md",
+    "skills/reonic-linkedin/SKILL.md",
+    "skills/reonic-tiktok/SKILL.md"
+  ],
+  "context": "{\"brand\":\"reonic\",\"task\":\"Write a TikTok script for our next product launch\",\"approved\":true,\"approval\":{\"status\":\"approved\",\"approved_at\":\"2026-11-29T11:49:22.302Z\",\"approved_by\":\"Vibe Check demo\",\"graph_version\":1,\"graph_generated_at\":\"2026-11-29T11:48:12.531Z\"},\"limit\":8,\"total\":1,\"atoms\":[{\"id\":\"a-253343db9980\",\"pillar\":\"dna\",\"topic\":\"purpose\",\"kind\":\"fact\",\"statement\":\"Reonic exists to provide an all-in-one solution for the next generation of renewable installers, aiming to make their day-to-day work easier and more structured.\",\"path\":\"dna/README.md\",\"sources\":[{\"kind\":\"web\",\"detail\":\"reonic.com/en-gb\"}],\"confidence\":0.8,\"stability\":\"slow\",\"score\":2}]}",
+  "totalMs": 96964
+}

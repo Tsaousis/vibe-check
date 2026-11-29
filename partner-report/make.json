@@ -1,0 +1,45 @@
+{
+  "id": "make",
+  "url": "https://www.make.com",
+  "group": "partner",
+  "errors": [],
+  "conflicts": [],
+  "logs": 32,
+  "files": [
+    "README.md",
+    "dna/README.md",
+    "dna/mission.md",
+    "dna/beliefs.md",
+    "dna/culture.md",
+    "strategy/README.md",
+    "strategy/audience.md",
+    "strategy/positioning.md",
+    "strategy/brand-architecture.md",
+    "identity/README.md",
+    "identity/typography.md",
+    "identity/color-palette.md",
+    "identity/visual-system.md",
+    "identity/imagery.md",
+    "expression/README.md",
+    "expression/terminology.md",
+    "activation/README.md",
+    "activation/pricing.md",
+    "activation/features.md",
+    "activation/integrations.md",
+    ".system/brand-graph.json",
+    "sources.json"
+  ],
+  "onboardMs": 85569,
+  "approval": {
+    "version": 1,
+    "reused": false,
+    "skills": "{\"status\":\"generated\",\"paths\":[\"skills/make-tiktok/SKILL.md\",\"skills/make-linkedin/SKILL.md\",\"skills/make-instagram/SKILL.md\"]}"
+  },
+  "skills": [
+    "skills/make-instagram/SKILL.md",
+    "skills/make-linkedin/SKILL.md",
+    "skills/make-tiktok/SKILL.md"
+  ],
+  "context": "{\"brand\":\"make\",\"task\":\"Write a TikTok script for our next product launch\",\"approved\":true,\"approval\":{\"status\":\"approved\",\"approved_at\":\"2026-11-29T11:41:21.609Z\",\"approved_by\":\"Vibe Check demo\",\"graph_version\":1,\"graph_generated_at\":\"2026-11-29T11:39:57.285Z\"},\"limit\":8,\"total\":0,\"atoms\":[]}",
+  "totalMs": 104961
+}

@@ -1,0 +1,88 @@
+{
+  "brand": "tavily",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "Suisse Int",
+    "palette": {
+      "background": "#1F1E1E",
+      "text": "#FFFCF6",
+      "accent": "#817FFF"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 3,
+        "hook": true,
+        "headline": "Connect your AI agents to the web",
+        "subtitle": "The web access layer for agents.",
+        "background": "#1F1E1E",
+        "color": "#FFFCF6",
+        "accent": "#817FFF"
+      },
+      {
+        "start": 3,
+        "duration": 3,
+        "hook": false,
+        "headline": "Onboard the next billion AI agents",
+        "subtitle": "Shaping context with relevance, freshness, and efficiency.",
+        "background": "#FFFCF6",
+        "color": "#1F1E1E",
+        "accent": "#80AF9B"
+      },
+      {
+        "start": 6,
+        "duration": 3,
+        "hook": false,
+        "headline": "For developers and enterprise teams",
+        "subtitle": "Trusted by 3M+ developers around the world.",
+        "background": "#1F1E1E",
+        "color": "#FFFCF6",
+        "accent": "#79DEEB"
+      },
+      {
+        "start": 9,
+        "duration": 3,
+        "hook": false,
+        "headline": "Powerful product architecture",
+        "subtitle": "Dedicated API endpoints for search and extraction.",
+        "background": "#FFFCF6",
+        "color": "#1F1E1E",
+        "accent": "#F49EFF"
+      },
+      {
+        "start": 12,
+        "duration": 3,
+        "hook": false,
+        "headline": "Research, crawling, and mapping APIs",
+        "subtitle": "Everything you need to build AI applications.",
+        "background": "#1F1E1E",
+        "color": "#FFFCF6",
+        "accent": "#80AF9B"
+      },
+      {
+        "start": 15,
+        "duration": 3,
+        "hook": false,
+        "headline": "Clear, optimistic, and trustworthy",
+        "subtitle": "Start building your AI applications today.",
+        "background": "#FFFCF6",
+        "color": "#1F1E1E",
+        "accent": "#817FFF"
+      }
+    ]
+  },
+  "police": {
+    "v1": 59,
+    "score": 90,
+    "verdict": "pass",
+    "issues": [
+      {
+        "rule": "Tavily uses Suisse Int'l, easyPixel, and Suisse Int'l Mono as its primary font families. (uses font: Suisse Int'l)",
+        "path": "identity/typography.md",
+        "source": "[src: css:tavily.com]",
+        "severity": "soft",
+        "fix": "Change 'fontFamily' from 'Suisse Int' to 'Suisse Int'l'."
+      }
+    ]
+  }
+}

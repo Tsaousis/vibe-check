@@ -1,0 +1,44 @@
+{
+  "id": "distil-labs",
+  "url": "https://www.distillabs.ai",
+  "group": "partner",
+  "errors": [],
+  "conflicts": [],
+  "logs": 26,
+  "files": [
+    "README.md",
+    "dna/README.md",
+    "strategy/README.md",
+    "strategy/positioning.md",
+    "strategy/promise.md",
+    "strategy/architecture.md",
+    "strategy/category.md",
+    "strategy/audience.md",
+    "identity/README.md",
+    "identity/naming.md",
+    "identity/typography.md",
+    "identity/visual.md",
+    "expression/README.md",
+    "expression/messaging.md",
+    "activation/README.md",
+    "activation/offers.md",
+    "activation/examples.md",
+    "activation/collaborations.md",
+    "activation/events.md",
+    ".system/brand-graph.json",
+    "sources.json"
+  ],
+  "onboardMs": 73190,
+  "approval": {
+    "version": 1,
+    "reused": false,
+    "skills": "{\"status\":\"generated\",\"paths\":[\"skills/distil-labs-tiktok/SKILL.md\",\"skills/distil-labs-linkedin/SKILL.md\",\"skills/distil-labs-instagram/SKILL.md\"]}"
+  },
+  "skills": [
+    "skills/distil-labs-instagram/SKILL.md",
+    "skills/distil-labs-linkedin/SKILL.md",
+    "skills/distil-labs-tiktok/SKILL.md"
+  ],
+  "context": "{\"brand\":\"distil-labs\",\"task\":\"Write a TikTok script for our next product launch\",\"approved\":true,\"approval\":{\"status\":\"approved\",\"approved_at\":\"2026-11-29T11:49:22.150Z\",\"approved_by\":\"Vibe Check demo\",\"graph_version\":1,\"graph_generated_at\":\"2026-11-29T11:48:09.143Z\"},\"limit\":8,\"total\":0,\"atoms\":[]}",
+  "totalMs": 93184
+}

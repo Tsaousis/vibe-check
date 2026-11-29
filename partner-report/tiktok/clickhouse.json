@@ -1,0 +1,88 @@
+{
+  "brand": "clickhouse",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "Inter",
+    "palette": {
+      "background": "#000000",
+      "text": "#FFFFFF",
+      "accent": "#FAFF69"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 3,
+        "hook": true,
+        "headline": "Blazing fast data-intensive workloads.",
+        "subtitle": "Meet ClickHouse, the open, composable platform.",
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "accent": "#FAFF69"
+      },
+      {
+        "start": 3,
+        "duration": 3,
+        "hook": false,
+        "headline": "Build. Observe. Secure. At any scale.",
+        "subtitle": "Effortless performance for mission-critical applications.",
+        "background": "#151515",
+        "color": "#FFFFFF",
+        "accent": "#FAFF69"
+      },
+      {
+        "start": 6,
+        "duration": 3,
+        "hook": false,
+        "headline": "Real-time analytics and AI engineering.",
+        "subtitle": "Powering observability and security with effortless speed.",
+        "background": "#414141",
+        "color": "#FFFFFF",
+        "accent": "#FAFF69"
+      },
+      {
+        "start": 9,
+        "duration": 3,
+        "hook": false,
+        "headline": "An expansive product ecosystem.",
+        "subtitle": "ClickHouse Cloud, ClickPipes, chDB, and Managed Postgres.",
+        "background": "#000000",
+        "color": "#FAFF69",
+        "accent": "#FFFFFF"
+      },
+      {
+        "start": 12,
+        "duration": 3,
+        "hook": false,
+        "headline": "Integrated with LibreChat and Langfuse.",
+        "subtitle": "A highly technical, performance-driven architecture.",
+        "background": "#151515",
+        "color": "#FFFFFF",
+        "accent": "#FAFF69"
+      },
+      {
+        "start": 15,
+        "duration": 3,
+        "hook": false,
+        "headline": "Look for the four-bar chart.",
+        "subtitle": "Mission-critical data infrastructure starts here.",
+        "background": "#FAFF69",
+        "color": "#000000",
+        "accent": "#151515"
+      }
+    ]
+  },
+  "police": {
+    "v1": 95,
+    "score": 95,
+    "verdict": "pass",
+    "issues": [
+      {
+        "rule": "The ClickHouse logo features the brand name alongside a four-bar vertical chart icon.",
+        "path": "identity/logo.md",
+        "source": "[src: css:clickhouse.com]",
+        "severity": "soft",
+        "fix": "Change 'Look for the four-bar chart.' to 'Look for the four-bar vertical chart icon.'"
+      }
+    ]
+  }
+}

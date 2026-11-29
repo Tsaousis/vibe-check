@@ -1,0 +1,88 @@
+{
+  "brand": "distil-labs",
+  "spec": {
+    "fps": 30,
+    "fontFamily": "TT Commons Classic",
+    "palette": {
+      "background": "#FFFFFF",
+      "text": "#A3A3A3",
+      "accent": "#99C7FF"
+    },
+    "scenes": [
+      {
+        "start": 0,
+        "duration": 3,
+        "hook": true,
+        "headline": "welcome to distil labs",
+        "subtitle": "The fastest model factory in the West.",
+        "background": "#FFFFFF",
+        "color": "#A3A3A3",
+        "accent": "#99C7FF"
+      },
+      {
+        "start": 3,
+        "duration": 3,
+        "hook": false,
+        "headline": "Built in Berlin.",
+        "subtitle": "Build specialized enterprise models competitors cannot rent.",
+        "background": "#99C7FF",
+        "color": "#FFFFFF",
+        "accent": "#A3A3A3"
+      },
+      {
+        "start": 6,
+        "duration": 3,
+        "hook": false,
+        "headline": "Conversational customer support",
+        "subtitle": "Enhance your customer experience with specialized models.",
+        "background": "#A3A3A3",
+        "color": "#FFFFFF",
+        "accent": "#99C7FF"
+      },
+      {
+        "start": 9,
+        "duration": 3,
+        "hook": false,
+        "headline": "Agentic automation",
+        "subtitle": "Automate complex enterprise workflows efficiently.",
+        "background": "#FFFFFF",
+        "color": "#A3A3A3",
+        "accent": "#99C7FF"
+      },
+      {
+        "start": 12,
+        "duration": 3,
+        "hook": false,
+        "headline": "Document processing",
+        "subtitle": "Process and analyze documents with unmatched speed.",
+        "background": "#99C7FF",
+        "color": "#FFFFFF",
+        "accent": "#A3A3A3"
+      },
+      {
+        "start": 15,
+        "duration": 3.5,
+        "hook": false,
+        "headline": "distil labs",
+        "subtitle": "The fastest model factory in the West.",
+        "background": "#FFFFFF",
+        "color": "#A3A3A3",
+        "accent": "#99C7FF"
+      }
+    ]
+  },
+  "police": {
+    "v1": 85,
+    "score": 85,
+    "verdict": "pass",
+    "issues": [
+      {
+        "rule": "The brand uses the recurring tagline 'The fastest model factory in the West. Built in Berlin.' (located in: Berlin)",
+        "path": "expression/messaging.md",
+        "source": "[src: web:distillabs.ai] [src: web:distillabs.ai/pricing]",
+        "severity": "soft",
+        "fix": "Change the subtitle in Scene 1 and Scene 6 to \"The fastest model factory in the West. Built in Berlin.\""
+      }
+    ]
+  }
+}

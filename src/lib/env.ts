@@ -20,6 +20,17 @@ export function assetsDir(): string {
   return process.env.ASSETS_DIR || "./data/assets";
 }
 
+/** Google Drive Asset storage (OAuth refresh token for the folder owner); null when not configured. */
+export function driveAssetsConfig(): { clientId: string; clientSecret: string; refreshToken: string; folderId: string } | null {
+  const clientId = (process.env.GOOGLE_DRIVE_CLIENT_ID || "").trim();
+  const clientSecret = (process.env.GOOGLE_DRIVE_CLIENT_SECRET || "").trim();
+  const refreshToken = (process.env.GOOGLE_DRIVE_REFRESH_TOKEN || "").trim();
+  const folder = (process.env.GOOGLE_DRIVE_FOLDER || "").trim();
+  const folderId = folder.match(/folders\/([\w-]+)/)?.[1] ?? folder;
+  if (!clientId || !clientSecret || !refreshToken || !folderId) return null;
+  return { clientId, clientSecret, refreshToken, folderId };
+}
+
 export function appBaseUrl(): string {
   return (process.env.APP_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 }

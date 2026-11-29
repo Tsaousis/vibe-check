@@ -12,6 +12,8 @@
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
     "figma": "tsx scripts/figma.ts",
+    "canva": "tsx scripts/canva.ts",
+    "canva:auth": "tsx scripts/canva-auth.ts",
     "test": "vitest run",
     "tunnel": "bash scripts/tunnel.sh",
     "mcp:smoke": "tsx scripts/mcp-smoke.ts",

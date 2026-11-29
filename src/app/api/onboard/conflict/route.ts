@@ -16,7 +16,7 @@ function optionalString(value: unknown): string | undefined {
  * Affected Files are derived server-side from the Conflict; any client-sent paths are ignored.
  */
 export async function POST(req: Request) {
-  const access = requirePermission(req, "brand:write");
+  const access = requirePermission(req, "brand:approve");
   if (access.response) return access.response;
   let body: Record<string, unknown>;
   try {

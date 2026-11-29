@@ -2,6 +2,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { authenticateRequest, can, requirePermission } from "@/lib/access-control";
+import { POST as answerConflict } from "@/app/api/onboard/conflict/route";
 import { startMcpHttpServer, testService, testStore, uniqueBrand } from "./helpers";
 
 const remote = (headers: Record<string, string> = {}) =>
@@ -60,6 +61,23 @@ describe("role-based access", () => {
       if (previous === undefined) delete process.env.VIBE_AUTH_PROXY_SECRET;
       else process.env.VIBE_AUTH_PROXY_SECRET = previous;
     }
+  });
+
+  it("requires approval scope before resolving a Calibration conflict", async () => {
+    const response = await answerConflict(
+      new Request("http://localhost/api/onboard/conflict", {
+        method: "POST",
+        headers: {
+          host: "localhost:3000",
+          "x-vibe-demo-role": "manager",
+          "x-vibe-principal-kind": "agent",
+          "x-vibe-scopes": "brand:write",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ brand: "arbio", questionId: "c1", optionId: "yes" }),
+      }),
+    );
+    expect(response.status).toBe(403);
   });
 });
 

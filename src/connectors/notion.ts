@@ -115,8 +115,11 @@ export function parseNotionTarget(target: string): NotionTarget {
   if (u && /(^|\.)notion\.(so|site|com)$/i.test(u.hostname)) {
     const p = u.searchParams.get("p");
     if (p && /^[0-9a-f]{32}$/i.test(p.replace(/-/g, ""))) return { id: toUuid(p), hint: "page" };
-    const ids = u.pathname.replace(/-/g, "").match(/[0-9a-f]{32}/gi);
-    if (ids) return { id: toUuid(ids[ids.length - 1]), hint: u.searchParams.has("v") ? "database" : "auto" };
+    // Path segments end with the id: "/workspace/Brand-voice-<32 hex>" or "/<32 hex>" (or a dashed UUID).
+    for (const seg of u.pathname.split("/").filter(Boolean).reverse()) {
+      const id = ID_RE.test(seg) ? seg : seg.match(/(?:^|-)([0-9a-f]{32})$/i)?.[1];
+      if (id) return { id: toUuid(id), hint: u.searchParams.has("v") ? "database" : "auto" };
+    }
   }
   throw new Error(`Not a Notion page or database URL/ID: ${target}`);
 }

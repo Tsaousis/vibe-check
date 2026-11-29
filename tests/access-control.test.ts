@@ -44,6 +44,21 @@ describe("role-based access", () => {
     expect(can(principal, "skills:write")).toBe(false);
   });
 
+  it("does not restore full access when every supplied scope is unrecognized", () => {
+    const principal = authenticateRequest(
+      new Request("http://localhost/api", {
+        headers: {
+          host: "localhost:3000",
+          "x-vibe-demo-role": "manager",
+          "x-vibe-scopes": "unknown:scope",
+        },
+      }),
+    );
+    expect(principal.scopes).toEqual([]);
+    expect(can(principal, "brand:write")).toBe(false);
+    expect(can(principal, "brand:approve")).toBe(false);
+  });
+
   it("accepts SSO claims only from the trusted auth proxy", () => {
     const previous = process.env.VIBE_AUTH_PROXY_SECRET;
     process.env.VIBE_AUTH_PROXY_SECRET = "trusted-proxy";

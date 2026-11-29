@@ -18,8 +18,10 @@ export interface AccessPrincipal {
   name: string;
   role: AccessRole;
   kind: "user" | "agent" | "service" | "guest";
-  /** Empty for a user means the role policy applies. Agents and services require explicit delegated scopes. */
+  /** Agents and services require explicit delegated scopes; users may omit the scope claim to use their role policy. */
   scopes: AccessPermission[];
+  /** Distinguishes an omitted scope claim from a supplied claim that contains no valid permissions. */
+  scopeRestricted?: boolean;
 }
 
 const ROLE_PERMISSIONS: Record<AccessRole, readonly AccessPermission[]> = {
@@ -65,6 +67,7 @@ function tokenPrincipal(req: Request): AccessPrincipal | null {
     role: parsedRole,
     kind: claim.kind === "agent" || claim.kind === "service" ? claim.kind : "user",
     scopes: scopes(claim.scopes),
+    scopeRestricted: Object.prototype.hasOwnProperty.call(claim, "scopes"),
   };
 }
 
@@ -80,6 +83,7 @@ function proxyPrincipal(req: Request): AccessPrincipal | null {
     role: parsedRole,
     kind: kind === "agent" || kind === "service" ? kind : "user",
     scopes: scopes(req.headers.get("x-vibe-scopes")),
+    scopeRestricted: req.headers.has("x-vibe-scopes"),
   };
 }
 
@@ -93,6 +97,7 @@ function localPrincipal(req: Request): AccessPrincipal | null {
     role: parsedRole,
     kind: kind === "agent" ? "agent" : "user",
     scopes: scopes(req.headers.get("x-vibe-scopes")),
+    scopeRestricted: req.headers.has("x-vibe-scopes"),
   };
 }
 
@@ -112,7 +117,7 @@ export function can(principal: AccessPrincipal, permission: AccessPermission): b
   if (principal.kind === "agent" || principal.kind === "service") {
     return principal.scopes.includes(permission);
   }
-  return principal.scopes.length === 0 || principal.scopes.includes(permission);
+  return !principal.scopeRestricted || principal.scopes.includes(permission);
 }
 
 export function requirePermission(

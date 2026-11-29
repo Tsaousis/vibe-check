@@ -110,6 +110,16 @@ describe("CSS & Markdown token extraction", () => {
 });
 
 describe("OnboardEvent state reduction", () => {
+  it("fills the colour palette from the website connector's 'Found swatch' log lines", () => {
+    let state = createInitialRunState("qontext");
+    for (const hex of ["#0099ff", "#1F232B", "#fff", "#0099FF"]) {
+      state = reduceOnboardEvent(state, { type: "log", message: `Found swatch: ${hex}`, source: "[src: css:qontext.ai]" });
+    }
+    expect(state.swatches.map((s) => s.hex)).toEqual(["#0099FF", "#1F232B", "#FFFFFF"]);
+    expect(state.swatches.every((s) => s.name.length > 0)).toBe(true);
+    expect(state.logs).toHaveLength(4);
+  });
+
   it("reduces streaming events into swatches, fonts, logos, stages, conflicts and summary counts", () => {
     let state = createInitialRunState("qontext");
     expect(state.brandName).toBe("Qontext");

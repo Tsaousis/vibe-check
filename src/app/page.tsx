@@ -43,10 +43,11 @@ export default async function Home() {
         <div className="flex flex-col justify-center">
           <p className="font-mono text-xs uppercase tracking-[0.1em] text-[#117595]">Brand as software</p>
           <h1 className="mt-6 max-w-xl text-5xl font-medium leading-[1.04] tracking-[-0.04em] text-black sm:text-6xl">
-            One Brand.<br /><span className="text-[#A4A7AE]">– every agent.</span>
+            Make content.<br /><span className="text-[#A4A7AE]">Undeniably yours.</span>
           </h1>
           <p className="mt-7 max-w-lg text-lg font-light leading-8 text-[#535862]">
-            Turn scattered Brand knowledge into one living system that every AI agent can read, follow, and improve.
+            Help your agents make content that is undeniably yours. Turn scattered Brand knowledge into one living system
+            every AI agent can read, follow, and improve.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/onboarding" className="inline-flex items-center gap-3 rounded-lg bg-[#1F232B] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#30353F]">

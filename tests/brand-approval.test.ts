@@ -86,7 +86,8 @@ describe("brand-service.approve", () => {
       status: "approved",
       approved_by: "Anna",
       version: 1,
-      brand_graph: { path: BRAND_GRAPH_PATH, version: graph.version, generated_at: "2026-11-29T10:00:00Z" },
+      graph_version: graph.version,
+      graph_generated_at: "2026-11-29T10:00:00Z",
     });
     expect(result.skills).toEqual({ status: "generated", paths: [`skills/${brand}-tiktok/SKILL.md`] });
     expect(calls).toEqual([
@@ -101,6 +102,7 @@ describe("brand-service.approve", () => {
     const { version: _version, ...record } = result.approval;
     expect(JSON.parse(stored!.content)).toEqual(record);
     expect(Date.parse(record.approved_at)).not.toBeNaN();
+    expect((await service.brandContext(brand, "tone", { log: false })).approved).toBe(true);
   });
 
   it("appends a new approval Version only for a new Brand graph generation", async () => {
@@ -120,9 +122,9 @@ describe("brand-service.approve", () => {
     const second = await service.approve(brand);
     expect(second.reused).toBe(false);
     expect(second.approval.version).toBe(2);
-    expect(second.approval.brand_graph.version).toBe(regenerated.version);
+    expect(second.approval.graph_version).toBe(regenerated.version);
     expect(await store.fileHistory(brand, APPROVAL_PATH)).toHaveLength(2);
-    expect(JSON.parse((await store.readFile(brand, APPROVAL_PATH, 1))!.content).brand_graph.version).toBe(first.approval.brand_graph.version);
+    expect(JSON.parse((await store.readFile(brand, APPROVAL_PATH, 1))!.content).graph_version).toBe(first.approval.graph_version);
   });
 
   it("keeps the approval but reports a Skill writer failure", async () => {

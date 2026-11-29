@@ -1,13 +1,13 @@
 import type { BrandStore } from "@/brand-store";
 import type { BrandId } from "@/domain";
 import { fromPlatformStore } from "@/intel/brand-store/adapter";
-import { readConflicts } from "@/intel/agents/onboarding";
+import { GRAPH_PATH, readConflicts } from "@/intel/agents/onboarding";
 import { CHANNELS, skillPath } from "@/intel/agents/skill-writer";
+import { APPROVAL_PATH } from "./brand-context";
 import type { SkillWriter } from "./skills";
 import type { ApproveResult, ApprovalState, BrandApproval } from "./types";
 
-export const APPROVAL_PATH = ".system/approval.json";
-export const BRAND_GRAPH_PATH = ".system/brand-graph.json";
+export const BRAND_GRAPH_PATH = GRAPH_PATH;
 const APPROVAL_SOURCE = "calibration:approval";
 
 /** An approval the service refuses; `status` is the HTTP status the route returns. */
@@ -54,7 +54,7 @@ export async function approvalState(store: BrandStore, brand: BrandId): Promise<
     graph,
     openConflicts: conflicts.filter((c) => c.status !== "resolved").map((c) => ({ id: c.id, question: c.question, path: c.path })),
     approval: approval && approvalFile ? { ...approval, version: approvalFile.version } : null,
-    approved: !!approval && !!graph && approval.brand_graph.version === graph.version,
+    approved: !!approval && !!graph && approval.graph_version === graph.version,
   };
 }
 
@@ -82,7 +82,8 @@ export async function approveBrand(
       status: "approved",
       approved_at: (opts.now ?? (() => new Date()))().toISOString(),
       approved_by: opts.approvedBy?.trim() || "Head of Brand",
-      brand_graph: state.graph,
+      graph_version: state.graph.version,
+      ...(state.graph.generated_at ? { graph_generated_at: state.graph.generated_at } : {}),
     };
     const written = await store.writeFile({
       brand,

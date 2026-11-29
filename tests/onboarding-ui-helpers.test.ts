@@ -302,7 +302,7 @@ describe("Calibration approval helpers", () => {
   });
 
   it("reports Skill generation honestly", () => {
-    const approval = { status: "approved", approved_at: "2026-11-29T10:00:00Z", approved_by: "Anna", brand_graph: { path: ".system/brand-graph.json", version: 3, generated_at: null }, version: 2 };
+    const approval = { status: "approved", approved_at: "2026-11-29T10:00:00Z", approved_by: "Anna", graph_version: 3, version: 2 };
     expect(describeApprovalResponse(200, { approval, reused: false, skills: { status: "generated", paths: ["a", "b", "c"] } })).toEqual({
       kind: "approved",
       version: 2,

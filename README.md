@@ -20,7 +20,7 @@ Built for the Big Berlin Hack (Qontext track — *Brand as Software*). Vibe Chec
 ## Contents
 
 1. [Architecture overview](#architecture-overview)
-2. [How Vibe Check works](#how-vibe-check-works): onboarding, async streaming, live Source sync, Change reviews, MCP, Skills, brand-police, access control
+2. [How Vibe Check works](#how-vibe-check-works): AI ingestion pipeline, async streaming, live Source sync, Change reviews, MCP, Skills, brand-police, access control
 3. [Setup from a fresh clone](#setup-from-a-fresh-clone)
 4. [Connecting Client agents](#connecting-client-agents-claude-code--claude-desktop)
 5. [Slack Curator bot](#slack-curator-bot)
@@ -110,7 +110,52 @@ The five pillars are **DNA** (purpose, beliefs, values), **Strategy** (audience,
 
 Until a Brand is approved, `get_brand_context` returns `approved: false` and no atoms, so a Client agent never works from an unreviewed graph.
 
-### 2. Asynchronous onboarding stream
+### 2. AI ingestion and Brand compiler
+
+Onboarding is an agent pipeline, not one prompt that generates a Brand profile. It keeps Source acquisition, extraction, grounding, conflict resolution, human approval and publication as separate steps:
+
+```text
+website / PDF / ZIP / connected Sources
+  │
+  ├─ connectors: fetch, parse and normalize evidence
+  │     ├─ HTML metadata, headings and key pages
+  │     ├─ CSS palette, fonts and motion
+  │     ├─ images, logos and public social patterns
+  │     └─ PDF pages and connected-tool records
+  │
+  ├─ Brand compiler: extract → ground → verify → resolve → render
+  │     ├─ candidate atoms: fact | Rule | example | relationship
+  │     ├─ five pillars, Confidence and slow/medium/fast stability
+  │     ├─ exact Source tags required for every atom
+  │     ├─ a second model pass verifies each claim against cited evidence
+  │     └─ duplicates merge; contradictions become human questions
+  │
+  └─ immutable Files + .system/brand-graph.json
+        └─ Calibration approval → approved context + generated Skills
+```
+
+The pipeline uses Gemini through the internal `Llm` interface, so model calls have typed task names and JSON schemas rather than free-form output. `GeminiLlm` maps `pro` to `GEMINI_MODEL_PRO` (default `gemini-3.1-pro-preview`) and `flash` to `GEMINI_MODEL_FLASH` (default `gemini-3.8-flash`). The Brand compiler and Brand Police use the Pro tier for high-judgement extraction, verification, resolution and qualitative evaluation. The Curator and Skill Writer use Flash for fast, structured classification and drafting. Tests and recorded demos can replace Gemini with deterministic recorded or fake adapters.
+
+The compiler in `src/intel/agents/onboarding/compiler.ts` runs three schema-constrained model passes:
+
+1. **Extract** turns raw evidence into atomic facts, Rules, examples and relationships. Each atom declares one of the five pillars, a topic, entities, Confidence, stability and exact Source tags.
+2. **Ground and verify** first removes atoms whose tags do not exist in the ingested Source map, then asks a verifier to accept only claims explicitly stated or directly demonstrated by those cited Sources. Unsupported inference and invented precision are rejected.
+3. **Resolve** compares the verified atoms, merges semantic duplicates, and separates direct contradictions. Contradictory atoms are withheld from the published Files and rendered as at most three grounded Calibration questions.
+
+The result is deterministic application data around model judgement: structured JSON is validated, unsafe or uncited atoms are removed, stable IDs are derived from content, previous graph knowledge is merged, and only changed Files receive new immutable Versions. The generated graph stores the full atoms; Markdown Files under `dna/`, `strategy/`, `identity/`, `expression/` and `activation/` are its human-readable projection.
+
+The other AI components operate on that graph:
+
+| Component | Job | Guardrail |
+| --- | --- | --- |
+| **Onboarding agent** | Orchestrates connector reads, compilation and progress events. Independent identity, voice, direction and conflict work runs concurrently. | Never publishes approved context; Calibration does that. |
+| **Curator** | Classifies Slack or synced evidence as lasting Brand taste, maps it to Rules and Files, identifies affected Skills and work that may now conflict. | Creates a Proposal only; it never writes Brand Files directly. |
+| **Skill Writer** | Compiles approved Brand knowledge into versioned workflow `SKILL.md` files for jobs such as TikTok, campaigns and LinkedIn. | Regenerates only affected Skills after an accepted Proposal. |
+| **Brand Police** | Combines deterministic text, font, timing and CIEDE2000 colour checks with Pro-tier text/vision judgement for qualitative Brand fit. | Every issue cites a Rule and Source; verdict thresholds are deterministic. |
+| **Context retriever** | Ranks approved atoms against the Client agent's task and returns the most relevant grounded context through MCP. | Returns no atoms unless the approval pins the current graph Version. |
+| **Reference scout** | Uses Tavily research to propose outside examples when explicitly requested. | References remain evidence/inspiration, not approved Brand Rules. |
+
+### 3. Asynchronous onboarding stream
 
 Onboarding takes one to two minutes, so it never blocks a request/response cycle:
 
@@ -119,7 +164,7 @@ Onboarding takes one to two minutes, so it never blocks a request/response cycle
 - Independent Gemini calls run concurrently, and each written File is an immutable Version, so a failed run leaves earlier Versions intact and can be re-run.
 - CLIs and tests use `runOnboarding()`, which drains the same generator to completion. `scripts/onboard-partners.ts` runs several Brands in parallel this way.
 
-### 3. Live Source sync
+### 4. Live Source sync
 
 Connected Sources keep syncing after onboarding. Synced material is stored as unreviewed `source_records`; it never changes a File directly.
 
@@ -130,7 +175,9 @@ Connected Sources keep syncing after onboarding. Synced material is stored as un
 
 Every run appends a report to `source_sync_runs` (status, counts, Change review ids, saved cursor, retry details). A failed channel or item keeps its previous checkpoint, so the next run retries it.
 
-### 4. Change reviews
+Live updates follow the same governance boundary as onboarding. Connector cursors detect created, changed and removed provider records; each observation is appended as a `source_records` Version. The Curator may convert relevant evidence into a Proposal. Accepting that Proposal writes new File and graph Versions, carries the existing approval to the new reviewed graph Version, and regenerates affected Skills. Rejecting it records the decision without changing approved context. No connector or model updates approved Brand knowledge by itself.
+
+### 5. Change reviews
 
 Every change to an approved Brand goes through a **Proposal** and a human decision:
 
@@ -141,7 +188,7 @@ Every change to an approved Brand goes through a **Proposal** and a human decisi
 
 Every connected Client agent reads the new Version on its next call; nothing is cached on the client.
 
-### 5. MCP server
+### 6. MCP server
 
 Each Brand has its own stateless Streamable HTTP endpoint, `POST /api/mcp/<brand>` (`src/mcp/`), with one file per tool:
 
@@ -155,7 +202,7 @@ Each Brand has its own stateless Streamable HTTP endpoint, `POST /api/mcp/<brand
 
 The server registers only the tools the caller's role allows and re-checks the permission on each call. Every call, including failures, appends one row to the Retrieval log (`events`), which feeds the **Clients** page.
 
-### 6. Skills
+### 7. Skills
 
 A Skill is a versioned `SKILL.md` that tells a Client agent how to do one workflow for this Brand.
 
@@ -165,13 +212,13 @@ A Skill is a versioned `SKILL.md` that tells a Client agent how to do one workfl
 
 Vibe Check does not render content. The Client agent creates with its own **Creation skills** (for example `creation-skills/linkedin-post`) and reads the Brand's Skills, Rules and References first.
 
-### 7. brand-police
+### 8. brand-police
 
 `brand_police` (`src/intel/brand-police/`) checks text, images, MP4s, URLs and scene specs against the Brand's current Rules. Mechanical checks (colours, fonts, hook timing) run in code; judgement checks run on Gemini. It returns a score, a Verdict and issues, each with the Rule, its File, its Source, a severity and a concrete fix.
 
 Verdict bands (`verdictFor` in `src/domain/types.ts`): any `hard` issue fails; otherwise 80 and above is `pass`, 60 to 79 is `needs_human`, below 60 is `fail`. Scores are logged to the Retrieval log and shown in **Studio**.
 
-### 8. Access control
+### 9. Access control
 
 Roles are `owner`, `manager`, `junior`, `intern` and `service`; permissions are `brand:read`, `brand:write`, `brand:approve`, `skills:write`, `sources:write` and `clients:read` (`src/lib/access-control.ts`). The same check guards the UI routes, the HTTP API and each MCP tool. See [Roles and access](#roles-and-access).
 

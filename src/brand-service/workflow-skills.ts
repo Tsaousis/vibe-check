@@ -42,7 +42,9 @@ export function workflowSkillPath(workflow: string): string {
 }
 
 function legacyWorkflow(brand: BrandId, path: string): string | null {
-  const channel = path.match(new RegExp(`^skills/${brand}-(tiktok|linkedin|instagram)/SKILL\\.md$`))?.[1];
+  const channel =
+    path.match(new RegExp(`^skills/${brand}-(tiktok|linkedin|instagram)/SKILL\\.md$`))?.[1] ??
+    path.match(/^skills\/[a-z0-9-]+-(tiktok|linkedin|instagram)\/SKILL\.md$/)?.[1];
   if (channel === "tiktok") return "social/create-tiktok";
   if (channel === "linkedin") return "social/create-linkedin-post";
   if (channel === "instagram") return "social/create-instagram-post";

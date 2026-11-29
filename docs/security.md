@@ -56,7 +56,19 @@ npm install -g @aikidosec/safe-chain && safe-chain setup
 1. Repository connected in Aikido and the latest `main` scanned.
 2. All SAST, SCA, Secrets and IaC findings reviewed.
 3. 0 unresolved Critical or High findings (fix them, or record a hackathon-scope waiver in the table above).
-4. Record the final scan:
-   - Scan date/commit: *(fill in after the final merge to `main`)*
-   - Critical findings: *(from the Aikido dashboard)*
-   - High findings: *(from the Aikido dashboard)*
+4. Record the final scan (below).
+
+### Aikido scan results (29 Nov 2026)
+
+Every finding from the Aikido repository scan of `Tsaousis/vibe-check` was fixed on `main` (through `a0f49ec`):
+
+| Severity | Finding | Fix |
+| --- | --- | --- |
+| Critical | Heap buffer overflow in `pillow` (`scripts/mock/requirements.txt`) | Upgraded to 13.0.0 ([#38](https://github.com/Tsaousis/vibe-check/pull/38)) |
+| High | `sharp` bundles vulnerable `libvips` / `librsvg` | Upgraded to 0.35.6, deduplicated with Next.js ([#39](https://github.com/Tsaousis/vibe-check/pull/39)) |
+| High | Potential file inclusion in `fetcher.ts` and `seed.ts` | Fixture filename allowlist, `realpath` containment, Brand id validation, symlinks skipped ([#40](https://github.com/Tsaousis/vibe-check/pull/40)) |
+| Medium | XXE in `fonttools` (`scripts/mock/requirements.txt`) | Upgraded to 4.69.1 ([#41](https://github.com/Tsaousis/vibe-check/pull/41)) |
+| Low | SSRF in the Figma connector and logo import | Figma host allowlist, no redirects, 10 MB logo cap ([#42](https://github.com/Tsaousis/vibe-check/pull/42)) |
+
+- Open Critical findings: **0**. Open High findings: **0**.
+- `npm audit`: 0 vulnerabilities.

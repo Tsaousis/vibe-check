@@ -17,7 +17,7 @@ export interface FetchResult {
 /** The only way connectors touch the network, so tests replay recorded fixtures. */
 export type Fetcher = (url: string) => Promise<FetchResult>;
 
-export const USER_AGENT = "VibeCheckBot/0.1 (+https://github.com/Costopoulos/vibe-check)";
+export const USER_AGENT = "VibeCheckBot/0.1 (+https://github.com/Tsaousis/vibe-check)";
 const ROBOTS_TOKEN = "vibecheckbot";
 
 export interface HttpFetcherOptions {

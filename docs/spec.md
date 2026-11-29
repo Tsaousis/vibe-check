@@ -123,7 +123,7 @@ Vibe Check is the Brand home every agent reads before making anything public.
 
 ## Further Notes
 
-- Submission needs a 2-minute video, a public repo (github.com/Costopoulos/vibe-check), a README with setup, docs of all APIs, frameworks and tools, and technical docs for the jury. Finalists give a 5-minute live pitch.
+- Submission needs a 2-minute video, a public repo (github.com/Tsaousis/vibe-check), a README with setup, docs of all APIs, frameworks and tools, and technical docs for the jury. Finalists give a 5-minute live pitch.
 - Judging: technical execution 30%, creativity and wow 30%, relevance 20%, taste 20%, vibes 10%.
 - 2-minute script: multi-brand hook; live Qontext onboarding; telli Brand home and Arbio References; Slack rule; TikTok v1 fails after the rule and v2 passes; LinkedIn post; Studio and Retrieval log.
 - Build and cut order: URL to Brand home; MCP; brand-police; content loop and Studio; Slack loop; onboarding UI; References and scout; Retrieval log stats; multi-brand wall; consent screen; Figma.

@@ -38,7 +38,7 @@ export async function resetDemo(
   await dropDatabase(cfg);
   await migrate(cfg);
   await rm(dir, { recursive: true, force: true });
-  const store = createBrandStore({ clickhouse: cfg, assetsDir: dir });
+  const store = createBrandStore({ clickhouse: cfg, ...(opts.assetsDir ? { assetsDir: dir } : {}) });
   try {
     const out = [];
     for (const brand of DEMO_BRANDS) {

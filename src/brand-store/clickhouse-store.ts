@@ -14,7 +14,7 @@ import {
   type SourceSyncRun,
   type WriteFileInput,
 } from "@/domain";
-import { DiskAssets } from "./assets";
+import { DiskAssets, type AssetStore } from "./assets";
 import { compileGrepPattern } from "./grep-pattern";
 import { assertBrandId, normalizePath, normalizePrefix } from "./paths";
 import type { BrandStore } from "./types";
@@ -72,13 +72,13 @@ function rowToVersion(r: FileRow): FileVersion {
 }
 
 export class ClickHouseBrandStore implements BrandStore {
-  private readonly assets: DiskAssets;
+  private readonly assets: AssetStore;
 
   constructor(
     private readonly ch: ClickHouseClient,
-    assetsRoot: string,
+    assets: string | AssetStore,
   ) {
-    this.assets = new DiskAssets(assetsRoot);
+    this.assets = typeof assets === "string" ? new DiskAssets(assets) : assets;
   }
 
   private async rows<T>(query: string, params: Record<string, unknown> = {}): Promise<T[]> {

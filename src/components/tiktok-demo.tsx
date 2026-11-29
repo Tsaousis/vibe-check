@@ -151,13 +151,14 @@ export function TikTokDemo({ brands }: { brands: string[] }) {
                   className={`h-full w-full object-cover transition duration-700 ${ready ? "opacity-100" : "opacity-25"}`}
                   controls={ready}
                   playsInline
+                  aria-label={`${labels[brand] ?? brand} TikTok`}
                   preload="metadata"
                 />
               </div>
             </div>
             {!ready ? (
-              <div className="pointer-events-none absolute inset-x-0 bottom-16 text-center">
-                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#717680]">
+              <div className="mt-5 text-center">
+                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#535862]">
                   {run > 0 ? "Grounding the output in approved context" : "Choose a Brand and create"}
                 </p>
               </div>

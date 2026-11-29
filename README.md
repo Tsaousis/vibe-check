@@ -67,7 +67,7 @@ Vibe Check is a **single Next.js (App Router) TypeScript application** with a co
 
 - **Node.js 20+** (tested on Node 24) and **npm**
 - **Docker** (for local ClickHouse) — or a **ClickHouse Cloud** instance
-- Optional for live AI / integrations: `GEMINI_API_KEY`, `TAVILY_API_KEY`, Slack tokens (`SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`), `FIGMA_TOKEN`, `NOTION_TOKEN`, a Canva app (`CANVA_CLIENT_ID`, `CANVA_CLIENT_SECRET`), and `cloudflared` (for Claude Desktop)
+- Optional for live AI / integrations: `GEMINI_API_KEY`, `TAVILY_API_KEY`, Slack tokens (`SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`), `FIGMA_TOKEN`, `NOTION_TOKEN`, and `cloudflared` (for Claude Desktop)
 
 ### 1. Install and configure environment
 
@@ -142,6 +142,15 @@ npm run events -- arbio 10
 
 When someone states taste in Slack (e.g. `"@vibecheck bro, we don't do it this way. No faces of guests, and no alcohol. Ever."`), the **Curator** (Gemini) replies in-thread with a **Proposal** (*"Add these 2 rules?"*) and **Yes / Edit / No** buttons. Tapping **Yes** writes new File Versions, regenerates affected Skills, and replies *"Live. Skills regenerated (...)"*. Untagged messages in watched channels are monitored too; small talk is ignored. Decisions made in the web Change reviews UI sync back to Slack within ~5 seconds.
 
+A mention is routed by what it asks for; anything else is taste for the Curator:
+
+| Mention | What happens |
+| --- | --- |
+| `@vibecheck what accent colour do we use?` | Answers with the matching Rules, their File, Confidence and `[src: …]` tags; says so when the Brand home has no answer |
+| `@vibecheck check: <caption>` / a link / an attached image | Runs brand-police and replies with the Verdict, score and issues (Rule, File, Source, fix) |
+| `@vibecheck why no hotel lobbies?` | Explains the Rule: its File and Version, every Source, the File's Confidence and who last changed it |
+| `@vibecheck no faces of guests. Ever.` | Proposal with Yes / Edit / No; Yes goes through Change review and regenerates only the affected Skills |
+
 The bot runs in **Socket Mode** (no public webhook needed):
 
 1. Go to https://api.slack.com/apps → **Create New App → From a manifest** → paste [`slack/manifest.yml`](slack/manifest.yml) → install to your workspace.
@@ -150,6 +159,17 @@ The bot runs in **Socket Mode** (no public webhook needed):
 4. Optional: `SLACK_BRAND` (default `arbio`) and `SLACK_WATCH_CHANNELS` (default `marketing`; comma-separated or `*`).
 5. Create `#marketing` in Slack and run `/invite @vibecheck`.
 6. Run `npm run dev` in terminal 1 and `npm run slack` in terminal 2.
+
+### Slack as a Brand Source
+
+The same app reads Slack (read-only) as a **Source**: every message, thread reply and shared file (text and PDF content) in the channels it is a member of, with author, time, channel and permalink. Records are stored as read in `source_records` and stay **unreviewed**: they feed the onboarding compiler, where Rules cite each conversation as `[src: slack:<workspace>.slack.com/archives/<channel>/p<ts>]`, and never become Rules on their own.
+
+- **Scope**: `SLACK_SOURCE_CHANNELS` (default `*` = every channel the app is in; names or ids) minus `SLACK_SOURCE_EXCLUDE` (admin exclusions). Onboarding can narrow it with `targets.slack` / `targets.slackExclude`.
+- **Setup backfill**: selecting Slack in onboarding (or `npm run slack:sync [brand]`) backfills full history the first time.
+- **Keep syncing**: later runs read only what is new since the saved cursor (new messages, and new replies in threads active in the last 30 days). Set `SLACK_SOURCE_SYNC_MINUTES` to sync on an interval while `npm run slack` runs.
+- **Change reviews**: `SLACK_SOURCE_PROPOSE=1` sends conversations with new activity to the Curator (max 10 per sync); taste opens a Proposal, nothing goes live without Yes.
+- **Status**: every sync is appended to `source_sync_runs` with `status` (`ok` / `partial` / `failed`), counts (new, changed, unchanged, skipped, failed), the Change reviews it opened, the saved checkpoint, and an error with `retryable`, `retryAt` and the `action` to take. `BrandService.slackSyncStatus(brand)` returns the last run, last successful sync and next retry. A channel that fails keeps its checkpoint, so the next sync retries it.
+- **Scopes**: `channels:read`, `groups:read`, `channels:history`, `groups:history`, `users:read`, `files:read` (reinstall the app after adding `files:read`).
 
 ---
 
@@ -166,12 +186,11 @@ The bot runs in **Socket Mode** (no public webhook needed):
 | `npm run seed [brand...]` | Seeds fixture Brand homes idempotently (new Version only on change) |
 | `npm run demo:reset` | Drops DB + Assets and re-seeds `telli` + `arbio` only (`qontext` absent for live onboarding) |
 | `npm run slack` | Starts the Slack Curator bot in Socket Mode |
+| `npm run slack:sync [brand]` | Backfills, then incrementally syncs, Slack into unreviewed Source records |
 | `npm run tunnel [-- port]` | Opens a `cloudflared` quick tunnel and prints per-Brand MCP URLs |
 | `npm run mcp:smoke -- [url]` | Runs a real MCP client against an endpoint and verifies Brand tools |
 | `npm run events -- [brand] [limit]` | Prints latest Retrieval log events from ClickHouse |
 | `npm run figma -- <brand> <url>` | Imports Figma colour/text styles, variables, and SVG logo frames (`--replay arbio-library` for offline demo) |
-| `npm run canva:auth` | Canva OAuth (authorization code + PKCE) on `127.0.0.1:3001`; stores the access + refresh token in `.canva-token.json` (mode 600) |
-| `npm run canva -- <brand> [--design <id\|url>]... [--query <text>]` | Imports Canva designs (PNG exports as Assets + `exemplary/canva-<slug>.md`), observed colours and brand templates (`--replay halden` for offline demo) |
 | `npm run notion -- <brand> <url...>` | Imports Notion pages and databases readable with `NOTION_TOKEN` into voice/identity/direction Files (`--replay halden` for offline demo) |
 | `npm run import:brandbook -- <brand> <url\|file.pdf>` | Imports a brand book (web or PDF) into high-Confidence Files tagged `[src: brandbook:<page>]` |
 
@@ -186,11 +205,11 @@ src/
   domain/          Shared types: BrandFile, FileVersion, Rule, [src: kind:detail], Proposal,
                    PoliceResult/Verdict, RetrievalEvent, RawSource. Import from "@/domain".
   brand-store/     Core seam (BrandStore + ClickHouseBrandStore + DiskAssets). Only module touching ClickHouse.
-  brand-service/   Second seam: onboard, answerConflict, propose, accept, reject, police, scoutReferences, figma, notion, canva, brandbook.
+  brand-service/   Second seam: onboard, answerConflict, propose, accept, reject, police, scoutReferences, figma, notion, brandbook.
   agents/          Gemini agents: Curator (src/agents/curator.ts); Onboarding, Skill writer, brand-police, Reference scout land with PR #2.
   slack/           Slack Curator bot: flow.ts (Slack-free logic), blocks.ts (Block Kit), bot.ts (@slack/bolt).
   mcp/             Per-Brand MCP server. One file per tool in tools/<tool>.ts, registered in tools/index.ts.
-  connectors/      RawSource[] connectors (brandbook-web, brandbook-pdf, figma, notion, canva, ...), registered in connectors/index.ts.
+  connectors/      RawSource[] connectors (brandbook-web, brandbook-pdf, figma, notion, ...), registered in connectors/index.ts.
   ai/              Llm (Gemini) and Research (Tavily) interfaces, live clients, recorded-fixture replay.
   app/             Next.js App Router: / (Brands), /brands/[brand] (Context), /api/mcp/[brand] (MCP), /api/brands/[brand]/assets/...
   lib/             env, ClickHouse client, migrate, seed, demo-reset, snapshot.
@@ -199,7 +218,7 @@ db/migrations/     Append-only ClickHouse SQL migrations.
 docs/              Spec, ADRs, jury technical reference, tech stack, Client agent guide, security, demo script.
 fixtures/          Demo Brand homes (arbio, telli), brand-book PDFs, and recorded AI/HTTP fixtures.
 slack/             Slack App manifest (manifest.yml).
-tests/             Seam tests (brand-store, brand-service, MCP over HTTP, Curator, Figma, Notion, Canva, brand-book).
+tests/             Seam tests (brand-store, brand-service, MCP over HTTP, Curator, Figma, Notion, brand-book).
 ```
 
 ### Figma connector quick try (offline)
@@ -209,40 +228,6 @@ tests/             Seam tests (brand-store, brand-service, MCP over HTTP, Curato
 ```bash
 npm run figma -- arbio aRb1oBrandL1brary --replay arbio-library
 ```
-
-### Canva connector
-
-`src/connectors/canva.ts` uses the [Canva Connect API](https://www.canva.dev/docs/connect/) and writes through `src/brand-service/canva.ts` (new Versions only, inside `<!-- canva:start -->...<!-- canva:end -->` markers, every Rule tagged `[src: canva:https://www.canva.com/design/<id>/view]`):
-
-| Canva API | Brand home |
-| --- | --- |
-| `GET /v1/designs` (search, `--query`) or `GET /v1/designs/{id}` (`--design`) + PNG export job (`POST /v1/exports`, polled) | `assets/canva/<slug>[-p<n>].png` Assets and `exemplary/canva-<slug>.md` (Confidence high) |
-| Large flat colours measured in those PNGs (no LLM) | a "From Canva" section in `identity/colors.md` (Confidence medium, observed) |
-| `GET /v1/brand-templates` (Canva plan with brand templates: Pro, Teams, Enterprise) | `references/canva.md` + template thumbnail Assets |
-| `GET /v1/folders/{id}/items?item_types=image` (`--folder <id>`, needs `folder:read`) | uploaded images listed in `references/canva.md` + thumbnail Assets |
-
-The Connect API exposes no Brand Kit (colours, fonts, logos), so the connector does not claim any: colours are measured from exported designs and labelled as observed. Brand templates, folders and exports the token may not read are skipped with a log line, not an error.
-
-Setup (once):
-
-1. In the Canva Developer Portal, open [Your apps](https://www.canva.com/developers/apps) > **Create an app**, choose **Anyone on Canva** (a public app: OAuth authorization code + PKCE on behalf of the signed-in user; you can use it on your own account without Canva's review). Don't pick "No Canva sign-in required": service apps use client credentials, need a Business/Teams/Nonprofit plan plus API credits, and this connector does not support them.
-2. Go to **Outside Canva** > **Start integrating**, then on **Outside Canva > Configuration** check that **Canva REST APIs** is on.
-3. Under **Credentials** on the same page, note the **Client ID** and click **Generate secret** (shown once). Put them in `.env` as `CANVA_CLIENT_ID` and `CANVA_CLIENT_SECRET`; never commit them.
-4. Under **Scopes** select Read for `design:meta`, `design:content`, `asset` and `brandtemplate:meta`, i.e. the scope names `design:meta:read design:content:read asset:read brandtemplate:meta:read` (`CANVA_SCOPES` default). For `--folder` also select Read for `folder` and add `folder:read` to `CANVA_SCOPES`: Canva rejects requests for scopes the app hasn't selected, and a write scope doesn't imply read.
-5. On **Outside Canva > Redirect URLs** set URL 1 to `http://127.0.0.1:3001/oauth/redirect` (`CANVA_REDIRECT_URI` default; the redirect must match a registered URL exactly, so use `127.0.0.1`, not `localhost`).
-6. `npm run canva:auth`, open the printed URL, allow access. The token lands in `.canva-token.json` (gitignored, mode 600). Access tokens last about 4 hours; the connector refreshes them with the stored refresh token and saves the new pair. `CANVA_TOKEN` overrides the file with a raw access token (never refreshed).
-
-Run:
-
-```bash
-npm run canva -- halden --query halden                      # search designs + brand templates
-npm run canva -- halden --design https://www.canva.com/design/DAG.../edit --design DAG...
-npm run canva -- halden                                     # the 6 most recently edited designs
-npm run canva -- halden --query halden --replay halden      # offline, synthetic Halden recording
-npm run canva -- halden --query halden --record my-brand    # save live responses as a fixture (no tokens)
-```
-
-Onboarding's "Connect my sources" has a Canva toggle (local app only) taking optional design URLs or a search. `fixtures/recordings/canva/halden.json` is synthetic: the fictional Copenhagen ceramics studio from `fixtures/mock/halden/canva` (four designs: IG post, IG story, newsletter header, Pinterest pin; two brand templates; their PNG exports) in this connector's recording format, plus a hand-written folder with one uploaded image.
 
 ### Notion connector
 
@@ -267,7 +252,7 @@ In the onboarding UI, toggle **Notion** and paste one or more URLs (space-separa
 
 ## Environment variables
 
-See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `NOTION_TOKEN`, `CANVA_*`, `VIBE_RECORDED_FIXTURES`). `.env`, `.env.local` and `.canva-token.json` are gitignored; never commit secrets.
+See [`.env.example`](.env.example) for the complete list (`CLICKHOUSE_*`, `ASSETS_DIR`, `APP_BASE_URL`, `GEMINI_*`, `TAVILY_API_KEY`, `SLACK_*`, `FIGMA_TOKEN`, `NOTION_TOKEN`, `VIBE_RECORDED_FIXTURES`). `.env` and `.env.local` are gitignored; never commit secrets.
 
 ---
 

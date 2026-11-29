@@ -53,7 +53,7 @@ const DEFAULT_CONFIG: SourceSelectionConfig = {
     canva: false,
     canvaTarget: "",
     slack: false,
-    slackChannel: "#brand",
+    slackChannel: "",
     brandbook: false,
     notion: false,
     notionUrls: "",
@@ -218,10 +218,6 @@ export function OnboardingFlow() {
     if (config.connectors.figma) {
       connectors.push("figma");
       if (config.connectors.figmaUrl.trim()) targets.figma = config.connectors.figmaUrl.trim();
-    }
-    if (config.connectors.canva) {
-      connectors.push("canva");
-      if (config.connectors.canvaTarget.trim()) targets.canva = config.connectors.canvaTarget.trim();
     }
     if (config.connectors.notion) {
       connectors.push("notion");
@@ -422,7 +418,9 @@ export function OnboardingFlow() {
           />
         )}
 
-        {step === "1d" && <ScreenMeetBrand state={runState} onStartOver={handleStartOver} />}
+        {step === "1d" && (
+          <ScreenMeetBrand state={runState} onStartOver={handleStartOver} onResolveConflicts={() => setStep("1c")} />
+        )}
       </main>
     </div>
   );

@@ -19,7 +19,6 @@ const SOURCE_PILL_COLORS: Record<string, string> = {
   css: "bg-indigo-50 text-indigo-700 border-indigo-200/70",
   brandbook: "bg-violet-50 text-violet-700 border-violet-200/70",
   figma: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200/70",
-  canva: "bg-cyan-50 text-cyan-700 border-cyan-200/70",
   notion: "bg-stone-100 text-stone-700 border-stone-200/80",
   slack: "bg-amber-50 text-amber-800 border-amber-200/70",
   instagram: "bg-rose-50 text-rose-700 border-rose-200/70",
@@ -493,7 +492,7 @@ export function ScreenBuilding({ state, onAnswerConflict, onContinueToMeetBrand,
               </p>
               <p className="text-[13px] text-[#6E6E73]">
                 {openConflicts > 0
-                  ? `${openConflicts} optional question${openConflicts > 1 ? "s" : ""} left above — settle now or continue.`
+                  ? `${openConflicts} optional question${openConflicts > 1 ? "s" : ""} left above — settle them before approving.`
                   : "Every Conflict settled and every Rule carries its Source."}
               </p>
             </div>

@@ -32,6 +32,8 @@ export interface OnboardOptions {
   maxImages?: number;
   respectRobots?: boolean;
   tier?: LlmTier;
+  /** Sources read by connected connectors (e.g. Slack), compiled together with the site. */
+  extraSources?: RawSource[];
 }
 
 export function filterSocialUrls(urls: string[], networks?: string[]): string[] {
@@ -117,7 +119,7 @@ async function run(deps: OnboardDeps, url: string, options: OnboardOptions, emit
     ? await fetchPublicSocials(brand, socialUrls, { fetcher, respectRobots, onEvent: emit, now })
     : { sources: [], assets: [], skipped: [] };
 
-  const sources = [...site.sources, ...socials.sources];
+  const sources = [...site.sources, ...socials.sources, ...(options.extraSources ?? [])];
   const assets: FetchedAsset[] = [...site.assets, ...socials.assets];
   for (const a of assets) await store.writeAsset(brand, a.asset, a.bytes);
 

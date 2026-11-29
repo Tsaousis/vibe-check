@@ -1,4 +1,5 @@
 import { getBrandStore, type BrandStore } from "@/brand-store";
+import { getLlm } from "@/ai";
 import { assertBrandId } from "@/brand-store/paths";
 import type { BrandId, FilePath, FileVersion } from "@/domain";
 import { formatSourceTag } from "@/domain";
@@ -707,24 +708,10 @@ export async function* onboardFallback(
     yield { type: "log", message: `Figma selected without a file URL — continuing with website CSS tokens`, source: "figma" };
   }
 
-  // 4b. Optional live Canva connector: the given designs or search, else the user's recent designs
-  if (connectors.includes("canva")) {
-    yield { type: "log", message: `Connecting Canva designs…`, source: "canva" };
-    try {
-      for await (const ev of onboardCanva({ store }, brand, canvaTargetOptions(options.targets?.canva))) {
-        if (signal?.aborted) return;
-        if (ev.type === "file") protectedPaths.add(ev.path);
-        if (ev.type !== "done") yield ev;
-      }
-    } catch (e) {
-      yield { type: "error", message: `Canva skipped: ${(e as Error).message}`, source: "canva" };
-    }
-  }
-
   if (connectors.includes("notion") && options.targets?.notion) {
     yield { type: "log", message: `Reading Notion pages…`, source: "notion" };
     try {
-      for await (const ev of onboardNotion({ store }, brand, options.targets.notion)) {
+      for await (const ev of onboardNotion({ store, llm: getLlm() }, brand, options.targets.notion)) {
         if (signal?.aborted) return;
         if (ev.type === "file") protectedPaths.add(ev.path);
         if (ev.type !== "done") yield ev;
@@ -755,7 +742,7 @@ export async function* onboardFallback(
     let version = 1;
 
     if (protectedPaths.has(filePath)) {
-      yield { type: "log", message: `Kept ${filePath} from the brand book / Figma / Notion / Canva import (higher Confidence than the website)`, source: "store" };
+      yield { type: "log", message: `Kept ${filePath} from the brand book / Figma / Notion import (higher Confidence than the website)`, source: "store" };
     } else if (storeAvailable) {
       try {
         const v = await store.writeFile({

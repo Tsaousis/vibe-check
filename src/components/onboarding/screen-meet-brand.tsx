@@ -1,17 +1,60 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import type { OnboardingRunState } from "@/lib/onboarding-helpers";
+import { useEffect, useState } from "react";
+import type { ApprovalState } from "@/brand-service/types";
+import {
+  approvalBlockers,
+  describeApprovalResponse,
+  type ApprovalOutcome,
+  type OnboardingRunState,
+} from "@/lib/onboarding-helpers";
 
 interface ScreenMeetBrandProps {
   state: OnboardingRunState;
   onStartOver: () => void;
+  onResolveConflicts: () => void;
 }
 
 /** Screen 1d: Meet your brand — celebratory summary with 4 glass cards + 3 next-step actions. */
-export function ScreenMeetBrand({ state, onStartOver }: ScreenMeetBrandProps) {
+export function ScreenMeetBrand({ state, onStartOver, onResolveConflicts }: ScreenMeetBrandProps) {
   const [showInvite, setShowInvite] = useState(false);
+  const [serverApproval, setServerApproval] = useState<ApprovalState | null>(null);
+  const [approving, setApproving] = useState(false);
+  const [outcome, setOutcome] = useState<ApprovalOutcome | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/brands/${encodeURIComponent(state.brand)}/approval`)
+      .then((res) => (res.ok ? (res.json() as Promise<ApprovalState>) : null))
+      .then((data) => {
+        if (!cancelled) setServerApproval(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [state.brand]);
+
+  const blockers = approvalBlockers(state, serverApproval);
+  const alreadyApproved = serverApproval?.approved && !outcome;
+
+  const approve = async () => {
+    setApproving(true);
+    let next: ApprovalOutcome;
+    try {
+      const res = await fetch(`/api/brands/${encodeURIComponent(state.brand)}/approval`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ approvedBy: "Head of Brand" }),
+      });
+      next = describeApprovalResponse(res.status, await res.json().catch(() => null));
+    } catch (err) {
+      next = { kind: "error", message: (err as Error).message || "Couldn't reach the server" };
+    }
+    setOutcome(next);
+    setApproving(false);
+  };
   const [copiedField, setCopiedField] = useState<"home" | "readme" | null>(null);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -92,6 +135,51 @@ export function ScreenMeetBrand({ state, onStartOver }: ScreenMeetBrandProps) {
                 <p className="mt-3 text-[12px] leading-relaxed text-[#6E6E73]">{pillar.detail}</p>
               </div>
             ))}
+          </div>
+
+          {/* Approval: blocked until every Conflict is settled, then Skills are generated */}
+          <div className="mx-auto mt-8 max-w-2xl rounded-[22px] border border-black/[0.06] bg-white/90 p-5 text-left">
+            {blockers.length > 0 ? (
+              <div>
+                <p className="text-[15px] font-semibold text-[#1D1D1F]">
+                  Settle {blockers.length} open Conflict{blockers.length > 1 ? "s" : ""} before approving
+                </p>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-[#6E6E73]">
+                  {blockers.map((q) => (
+                    <li key={q}>{q}</li>
+                  ))}
+                </ul>
+                <button type="button" onClick={onResolveConflicts} className="apple-pill-secondary mt-4 px-5 py-2 text-[14px]">
+                  Resolve Conflicts
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-[#1D1D1F]">
+                    {alreadyApproved ? "Brand approved" : "Approve this Brand"}
+                  </p>
+                  <p
+                    role={outcome && outcome.kind !== "approved" ? "alert" : undefined}
+                    className={`text-[13px] ${outcome && outcome.kind !== "approved" ? "text-[#D70015]" : "text-[#6E6E73]"}`}
+                  >
+                    {outcome
+                      ? outcome.message
+                      : alreadyApproved
+                        ? `Approved by ${serverApproval?.approval?.approved_by}. Approve again to regenerate Skills.`
+                        : "Locks in the five pillars and generates the TikTok, LinkedIn and Instagram Skills."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={approve}
+                  disabled={approving}
+                  className="apple-pill-primary shrink-0 px-6 py-2.5 text-[15px] disabled:opacity-50"
+                >
+                  {approving ? "Approving…" : outcome?.kind === "approved" || alreadyApproved ? "Regenerate Skills" : outcome ? "Try again" : "Approve Brand"}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Three crisp next-step actions */}

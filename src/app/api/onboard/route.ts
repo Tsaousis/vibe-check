@@ -160,10 +160,6 @@ export async function POST(req: Request) {
   if (connectors.includes("figma") && !isLocalRequest(req)) {
     return Response.json({ error: "Figma import is only available from the local app (http://localhost)." }, { status: 403 });
   }
-  // Same for Canva: it reads with the server's CANVA_TOKEN / stored OAuth token.
-  if (connectors.includes("canva") && !isLocalRequest(req)) {
-    return Response.json({ error: "Canva import is only available from the local app (http://localhost)." }, { status: 403 });
-  }
   // Same for Notion: it reads with the server's NOTION_TOKEN.
   if (connectors.includes("notion") && !isLocalRequest(req)) {
     return Response.json({ error: "Notion import is only available from the local app (http://localhost)." }, { status: 403 });

@@ -34,20 +34,6 @@ export function figmaToken(): string {
   return process.env.FIGMA_TOKEN || "";
 }
 
-/** Canva Connect API: a user access token (overrides the stored OAuth token) and the integration's OAuth client. */
-export function canvaConfig() {
-  return {
-    token: process.env.CANVA_TOKEN || "",
-    clientId: process.env.CANVA_CLIENT_ID || "",
-    clientSecret: process.env.CANVA_CLIENT_SECRET || "",
-    redirectUri: process.env.CANVA_REDIRECT_URI || "http://127.0.0.1:3001/oauth/redirect",
-    /** Where `npm run canva:auth` stores the access + refresh token (gitignored, mode 600). */
-    tokenFile: process.env.CANVA_TOKEN_FILE || ".canva-token.json",
-    /** OAuth scopes requested by `npm run canva:auth` (space separated); each must be enabled on the integration. */
-    scopes: (process.env.CANVA_SCOPES || "design:meta:read design:content:read asset:read brandtemplate:meta:read").split(/[\s,]+/).filter(Boolean),
-  };
-}
-
 /** Notion personal access token or internal connection token, both Bearer (empty when not configured). */
 export function notionToken(): string {
   return (process.env.NOTION_TOKEN || "").trim();
@@ -61,5 +47,19 @@ export function slackConfig() {
     brand: process.env.SLACK_BRAND || "arbio",
     /** Channels read without a mention ("*" = every channel the bot is in). */
     watchChannels: (process.env.SLACK_WATCH_CHANNELS || "marketing").split(",").map((c) => c.trim().replace(/^#/, "")).filter(Boolean),
+  };
+}
+
+const channelList = (value: string) => value.split(",").map((c) => c.trim().replace(/^#/, "")).filter(Boolean);
+
+/** Slack as a Brand Source: which channels to ingest ("*" = all the app can access), admin exclusions, sync interval. */
+export function slackSourceConfig() {
+  return {
+    include: channelList(process.env.SLACK_SOURCE_CHANNELS || "*"),
+    exclude: channelList(process.env.SLACK_SOURCE_EXCLUDE || ""),
+    /** Minutes between incremental syncs while the bot runs; 0 = off. */
+    syncMinutes: Math.max(0, Number(process.env.SLACK_SOURCE_SYNC_MINUTES || 0) || 0),
+    /** Send new Slack activity to the Curator so taste opens Proposals for Change review. */
+    propose: /^(1|true|yes)$/i.test(process.env.SLACK_SOURCE_PROPOSE || ""),
   };
 }

@@ -222,7 +222,7 @@ export async function POST(req: Request) {
 
         let ranLiveService = false;
         try {
-          for await (const ev of service.onboard(brand, normalizedUrl, { research, connectors, targets })) {
+          for await (const ev of service.onboard(brand, normalizedUrl, { research, researchChannels, connectors, targets })) {
             if (signal.aborted) return;
             ranLiveService = true;
             send(await enrichEvent(brand, ev));

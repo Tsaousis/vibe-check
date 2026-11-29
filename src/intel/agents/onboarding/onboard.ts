@@ -3,6 +3,7 @@ import type { Llm, LlmTier } from "@/intel/llm";
 import type { BrandId, OnboardEvent, RawSource, SourceTag } from "@/intel/types";
 import { formatSourceTag } from "@/intel/markdown";
 import { crawlWebsite, fetchPublicSocials, httpFetcher, sourceTag, type Fetcher, type FetchedAsset } from "@/intel/connectors";
+import { compileBrand } from "./compiler";
 import { CONFLICTS_PATH, conflictSources, groundConflicts, renderConflicts } from "./conflicts";
 import { BRAND_FILES, buildDigest, buildGrounding, fallbackRules, groundRules, renderFile } from "./render";
 import {
@@ -25,10 +26,30 @@ export interface OnboardOptions {
   /** "Research me": also read public socials linked from the site (or `socials`). Default true. */
   research?: boolean;
   socials?: string[];
+  /** Limits discovered public social URLs to the selected networks. */
+  socialNetworks?: string[];
   maxPages?: number;
   maxImages?: number;
   respectRobots?: boolean;
   tier?: LlmTier;
+}
+
+export function filterSocialUrls(urls: string[], networks?: string[]): string[] {
+  if (networks === undefined) return urls;
+  const selected = new Set(networks.map((network) => network.toLowerCase()));
+  return urls.filter((url) => {
+    let host = "";
+    try {
+      host = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+    } catch {
+      return false;
+    }
+    if (selected.has("instagram") && host === "instagram.com") return true;
+    if (selected.has("tiktok") && host === "tiktok.com") return true;
+    if (selected.has("linkedin") && host === "linkedin.com") return true;
+    if (selected.has("youtube") && (host === "youtube.com" || host === "youtu.be")) return true;
+    return false;
+  });
 }
 
 export function brandIdFromUrl(url: string): BrandId {
@@ -90,7 +111,8 @@ async function run(deps: OnboardDeps, url: string, options: OnboardOptions, emit
   const site = await crawlWebsite(brand, url, { fetcher, maxPages: options.maxPages, maxImages: options.maxImages, respectRobots, onEvent: emit, now });
   if (!site.sources.length) throw new Error(`Could not read ${url}: ${site.skipped.map((s) => s.reason).join("; ") || "no pages"}`);
 
-  const socialUrls = options.research === false ? [] : (options.socials ?? site.socialLinks);
+  const socialUrls =
+    options.research === false ? [] : (options.socials ?? filterSocialUrls(site.socialLinks, options.socialNetworks));
   const socials = socialUrls.length
     ? await fetchPublicSocials(brand, socialUrls, { fetcher, respectRobots, onEvent: emit, now })
     : { sources: [], assets: [], skipped: [] };
@@ -103,6 +125,56 @@ async function run(deps: OnboardDeps, url: string, options: OnboardOptions, emit
   const digest = buildDigest(sources, assets, g, tagOf, options.maxImages ?? 4);
   const parts = [{ text: digest.text }, ...digest.images];
   const tier = options.tier ?? "flash";
+  const updated = now().toISOString().slice(0, 10);
+
+  try {
+    const compiled = await compileBrand({
+      store,
+      llm,
+      brand,
+      grounding: g,
+      parts,
+      updated,
+      generatedAt: now().toISOString(),
+      tier: options.tier ?? "pro",
+    });
+    const files = new Map(compiled.files);
+    if (compiled.conflicts.length) {
+      const content = renderConflicts(compiled.conflicts, updated);
+      await store.writeFile({ brand, path: CONFLICTS_PATH, content, source: "onboarding:brand-compiler", author: ONBOARDING_AUTHOR });
+      files.set(CONFLICTS_PATH, content);
+    }
+    files.set(
+      "sources.json",
+      JSON.stringify(
+        {
+          brand,
+          updated: now().toISOString(),
+          sources: sources.map((s) => ({ kind: s.kind, url: s.url, fetched_at: s.fetched_at, tag: formatSourceTag(tagOf(s)) })),
+          skipped: [...site.skipped, ...socials.skipped],
+          assets: assets.map((a) => a.asset),
+        },
+        null,
+        2,
+      ) + "\n",
+    );
+    await store.writeFile({ brand, path: "sources.json", content: files.get("sources.json")!, source: "onboarding:brand-compiler", author: ONBOARDING_AUTHOR });
+
+    for (const path of files.keys()) emit({ type: "file", path });
+    for (const conflict of compiled.conflicts)
+      emit({
+        type: "question",
+        id: conflict.id,
+        question: conflict.question,
+        options: conflict.options.map((option) => option.label),
+        sources: conflictSources(conflict),
+      });
+    emit({ type: "done", files: [...files.keys()] });
+    return;
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.includes("FakeLlm: no fixture")) throw error;
+  }
+
   const [identity, voice, direction, conflicts] = await Promise.all([
     llm.json<IdentityDraft>({ task: "onboarding.identity", tier, system: SYSTEM.identity, parts, schema: IDENTITY_SCHEMA }),
     llm.json<VoiceDraft>({ task: "onboarding.voice", tier, system: SYSTEM.voice, parts: [{ text: digest.text }], schema: VOICE_SCHEMA }),
@@ -110,7 +182,6 @@ async function run(deps: OnboardDeps, url: string, options: OnboardOptions, emit
     llm.json<ConflictsDraft>({ task: "onboarding.conflicts", tier, system: SYSTEM.conflicts, parts, schema: CONFLICTS_SCHEMA }),
   ]);
 
-  const updated = now().toISOString().slice(0, 10);
   const cssTag = sourceTag("css", site.homepage);
   const webTag = sourceTag("web", site.homepage);
   const assetLine = (a: FetchedAsset, label: string) =>

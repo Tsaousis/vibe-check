@@ -14,7 +14,16 @@ const tagFromKey = (k: string): RuleSource => {
 export async function* onboardWebsite(deps: BrandServiceDeps, brand: BrandId, url: string, options: OnboardOptions = {}): AsyncGenerator<OnboardEvent> {
   const intel = intelDeps(deps);
   try {
-    for await (const e of runAgent(intel, url, { brand, research: options.research ?? true })) {
+    const socialNetworks = options.researchChannels
+      ? Object.entries(options.researchChannels)
+          .filter(([name, selected]) => name !== "website" && selected)
+          .map(([name]) => name)
+      : undefined;
+    for await (const e of runAgent(intel, url, {
+      brand,
+      research: options.research ?? true,
+      socialNetworks,
+    })) {
       if (e.type === "reading") yield { type: "log", message: `Reading ${e.url}`, source: e.kind };
       else if (e.type === "found") yield { type: "log", message: `Found ${e.what}: ${e.value}`, source: formatSourceTag(e.source) };
       else if (e.type === "skipped") yield { type: "log", message: `Skipped ${e.url}: ${e.reason}` };

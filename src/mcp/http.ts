@@ -2,6 +2,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { getBrandService, type BrandService } from "@/brand-service";
 import { getBrandStore, type BrandStore } from "@/brand-store";
 import { createBrandMcpServer } from "./server";
+import { authenticateRequest } from "@/lib/access-control";
 
 /**
  * Handles one MCP request for a Brand over streamable HTTP (stateless: a fresh server
@@ -22,7 +23,7 @@ export async function handleMcpRequest(
   const url = new URL(req.url);
   const client = url.searchParams.get("client") || req.headers.get("x-vibe-client") || req.headers.get("user-agent") || "unknown";
 
-  const server = createBrandMcpServer({ brand, store, service, client });
+  const server = createBrandMcpServer({ brand, store, service, client, principal: authenticateRequest(req) });
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
   try {

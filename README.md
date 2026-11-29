@@ -98,7 +98,7 @@ Open:
 - Context view (telli): http://localhost:3000/brands/telli
 - Per-Brand MCP endpoint: `http://localhost:3000/api/mcp/<brand>`
 
-The hackathon MCP endpoint is intentionally unauthenticated. A production deployment should put it behind OAuth and the company's SSO, map the authenticated identity to Brand roles and scopes, and authorize each Brand, Source, File, and tool call. This lets an authorized senior Brand owner approve or automate permitted changes without giving every employee the same access.
+MCP and write APIs enforce provider-neutral roles and scopes. Owners and managers can propose and approve Brand changes and manage Skills; juniors and interns are read-only. Agents and service identities receive only explicitly delegated scopes. Local development supports `x-vibe-demo-role`; production can pass trusted SSO claims through `VIBE_AUTH_PROXY_SECRET` or map bearer tokens with `VIBE_AUTH_TOKENS`.
 
 ### 3. Demo reset (one command, offline)
 

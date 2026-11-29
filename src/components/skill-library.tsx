@@ -3,7 +3,15 @@
 import { useState, type FormEvent } from "react";
 import type { WorkflowSkill } from "@/brand-service";
 
-export function SkillLibrary({ brand, initialSkills }: { brand: string; initialSkills: WorkflowSkill[] }) {
+export function SkillLibrary({
+  brand,
+  initialSkills,
+  canWrite = true,
+}: {
+  brand: string;
+  initialSkills: WorkflowSkill[];
+  canWrite?: boolean;
+}) {
   const [skills, setSkills] = useState(initialSkills);
   const [workflow, setWorkflow] = useState("social/create-tiktok");
   const [description, setDescription] = useState("");
@@ -72,6 +80,7 @@ export function SkillLibrary({ brand, initialSkills }: { brand: string; initialS
         )}
       </section>
 
+      {canWrite ? (
       <form onSubmit={save} className="h-fit rounded-2xl border border-neutral-200 bg-neutral-50 p-5">
         <h2 className="text-base font-semibold text-neutral-950">Add a Skill</h2>
         <p className="mt-1 text-xs leading-relaxed text-neutral-500">
@@ -125,6 +134,11 @@ export function SkillLibrary({ brand, initialSkills }: { brand: string; initialS
         </button>
         {message ? <p className="mt-3 text-xs leading-relaxed text-neutral-600">{message}</p> : null}
       </form>
+      ) : (
+        <aside className="h-fit rounded-2xl border border-neutral-200 bg-neutral-50 p-5 text-sm text-neutral-600">
+          Your role can read Skills but cannot upload or edit them.
+        </aside>
+      )}
     </div>
   );
 }

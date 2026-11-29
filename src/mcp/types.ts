@@ -3,6 +3,7 @@ import type { ZodRawShape, z } from "zod";
 import type { BrandId } from "@/domain";
 import type { BrandService } from "@/brand-service";
 import type { BrandStore } from "@/brand-store";
+import type { AccessPermission, AccessPrincipal } from "@/lib/access-control";
 
 export interface McpToolContext {
   brand: BrandId;
@@ -10,6 +11,7 @@ export interface McpToolContext {
   service: BrandService;
   /** Client agent identifier for the Retrieval log. */
   client: string;
+  principal: AccessPrincipal;
 }
 
 export interface McpToolResult {
@@ -29,6 +31,7 @@ export interface McpTool<S extends ZodRawShape = ZodRawShape> {
   name: string;
   title?: string;
   description: string;
+  requiredPermission?: AccessPermission;
   inputSchema: S;
   handler(args: z.infer<z.ZodObject<S>>, ctx: McpToolContext): Promise<McpToolResult>;
 }

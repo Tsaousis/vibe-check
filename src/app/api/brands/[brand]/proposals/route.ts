@@ -3,6 +3,7 @@ import { z } from "zod";
 import { SOURCE_KINDS, type ProposalStatus } from "@/domain";
 import { getBrandService } from "@/brand-service";
 import { assertBrandId, getBrandStore } from "@/brand-store";
+import { requirePermission } from "@/lib/access-control";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ brand: string }
 }
 
 export async function POST(req: Request, ctx: { params: Promise<{ brand: string }> }) {
+  const access = requirePermission(req, "brand:write");
+  if (access.response) return access.response;
   const { brand } = await ctx.params;
   if (!isValidBrand(brand)) return NextResponse.json({ error: "Brand not found" }, { status: 404 });
   const body = ProposeBody.safeParse(await req.json().catch(() => undefined));
@@ -53,7 +56,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ brand: string 
       text: body.data.text,
       source: body.data.source,
       context: body.data.context,
-      author: body.data.author,
+      author: access.principal.name,
     });
     if (!proposal) {
       return NextResponse.json({ proposal: null, message: "No Brand Rule found in this text; no Proposal created." });

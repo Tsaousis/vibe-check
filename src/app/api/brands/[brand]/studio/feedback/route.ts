@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getBrandService } from "@/brand-service";
-import { forbiddenWrite, isLocalWriteRequest, readJson } from "@/lib/local-only";
+import { readJson } from "@/lib/local-only";
+import { requirePermission } from "@/lib/access-control";
 
 export const runtime = "nodejs";
 
@@ -33,7 +34,8 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ brand: string }> },
 ) {
-  if (!isLocalWriteRequest(req)) return forbiddenWrite();
+  const access = requirePermission(req, "brand:write");
+  if (access.response) return access.response;
   try {
     const { brand } = await params;
     const raw = await readJson(req);
@@ -46,7 +48,10 @@ export async function POST(
       );
     }
 
-    const proposal = await getBrandService().studioFeedback(brand, parsed.data);
+    const proposal = await getBrandService().studioFeedback(brand, {
+      ...parsed.data,
+      author: access.principal.name,
+    });
     return Response.json({ proposal }, { status: 201 });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to create Studio Proposal";

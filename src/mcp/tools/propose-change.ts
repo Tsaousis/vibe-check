@@ -21,6 +21,7 @@ export const proposeChangeTool = defineTool({
   title: "Propose a Brand change",
   description:
     "Suggest a new Rule or change to a Brand home File. Creates a pending Proposal for a human to review in Change reviews; never edits the Brand home directly.",
+  requiredPermission: "brand:write",
   inputSchema: {
     path: z.string().min(1).describe("Target File path in the Brand home, e.g. 'voice/tone.md' or 'identity/imagery.md'"),
     change: z.string().min(1).describe("The Rule or change to propose for this File"),
@@ -30,12 +31,12 @@ export const proposeChangeTool = defineTool({
       .optional()
       .describe("Source of the suggestion, e.g. 'slack:#brand' or 'human:Head of Brand' (defaults to this Client agent)"),
   },
-  async handler({ path, change, reason, source }, { brand, service, client }) {
+  async handler({ path, change, reason, source }, { brand, service, client, principal }) {
     const parsedSource = parseSource(source, client);
     const proposal = await service.propose(brand, "client_agent", {
       text: change,
       source: parsedSource,
-      author: client,
+      author: principal.name,
       context: { path, reason, client, mentioned: true },
     });
     if (!proposal) {

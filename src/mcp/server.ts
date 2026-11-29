@@ -5,6 +5,7 @@ import type { BrandStore } from "@/brand-store";
 import { brandPoliceInstruction } from "./brand-context";
 import { tools } from "./tools";
 import { errorText, type McpToolContext } from "./types";
+import { can } from "@/lib/access-control";
 
 export function serverInstructions(brand: BrandId): string {
   return [
@@ -26,6 +27,8 @@ export function createBrandMcpServer(ctx: McpToolContext): McpServer {
   );
 
   for (const tool of tools) {
+    const requiredPermission = tool.requiredPermission ?? "brand:read";
+    if (!can(ctx.principal, requiredPermission)) continue;
     server.registerTool(
       tool.name,
       { title: tool.title, description: tool.description, inputSchema: tool.inputSchema },
@@ -33,6 +36,11 @@ export function createBrandMcpServer(ctx: McpToolContext): McpServer {
         let summary: string;
         let score: number | undefined;
         try {
+          if (!can(ctx.principal, requiredPermission)) {
+            summary = `forbidden: ${requiredPermission} required for ${ctx.principal.role}`;
+            await logSafely(ctx, tool.name, args, summary);
+            return errorText(summary);
+          }
           const out = await tool.handler(args, ctx);
           summary = out.summary;
           score = out.score;

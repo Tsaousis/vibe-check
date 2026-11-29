@@ -1,6 +1,7 @@
 import { getBrandService, NotImplementedError } from "@/brand-service";
 import { answerConflictFallback, ConflictAnswerError } from "@/brand-service/onboard-fallback";
 import { isValidBrandSlug } from "@/lib/onboarding-helpers";
+import { requirePermission } from "@/lib/access-control";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +16,8 @@ function optionalString(value: unknown): string | undefined {
  * Affected Files are derived server-side from the Conflict; any client-sent paths are ignored.
  */
 export async function POST(req: Request) {
+  const access = requirePermission(req, "brand:approve");
+  if (access.response) return access.response;
   let body: Record<string, unknown>;
   try {
     const parsed: unknown = await req.json();

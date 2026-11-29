@@ -2,7 +2,7 @@ import type { PoliceIssue } from "@/domain";
 import { getClientsDashboard, RetrievalLogNotEmptyError, seedClientsDemo } from "@/brand-service";
 import { getBrandStore } from "@/brand-store";
 import { appBaseUrl } from "@/lib/env";
-import { forbiddenWrite, isLocalWriteRequest } from "@/lib/local-only";
+import { requirePermission } from "@/lib/access-control";
 import { formatPoliceSummary } from "@/lib/retrieval-stats";
 
 export const runtime = "nodejs";
@@ -16,7 +16,8 @@ type Ctx = { params: Promise<{ brand: string }> };
  * Local requests only, and only while the Brand's Retrieval log is empty (events are append-only).
  */
 export async function POST(req: Request, { params }: Ctx) {
-  if (!isLocalWriteRequest(req)) return forbiddenWrite();
+  const access = requirePermission(req, "brand:write");
+  if (access.response) return access.response;
   const { brand } = await params;
   const store = getBrandStore();
   const brands = await store.listBrands();

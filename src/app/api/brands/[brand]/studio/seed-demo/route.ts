@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getBrandStore } from "@/brand-store";
-import { forbiddenWrite, isLocalWriteRequest } from "@/lib/local-only";
+import { requirePermission } from "@/lib/access-control";
 import { buildDemoSeedEvents } from "@/lib/studio";
 
 export const runtime = "nodejs";
@@ -10,7 +10,8 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ brand: string }> },
 ) {
-  if (!isLocalWriteRequest(req)) return forbiddenWrite();
+  const access = requirePermission(req, "brand:write");
+  if (access.response) return access.response;
   try {
     const { brand } = await params;
     const store = getBrandStore();

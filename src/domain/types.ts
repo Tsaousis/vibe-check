@@ -244,3 +244,38 @@ export interface RawSource {
   text: string;
   assets: RawAsset[];
 }
+
+/** A file shared alongside a sourced record; `text` is set when its content could be read. */
+export interface SourceRecordFile {
+  id: string;
+  name: string;
+  mimetype?: string;
+  permalink?: string;
+  text?: string;
+}
+
+/**
+ * One raw item read from a connected Source (a Slack message or thread reply), stored as read.
+ * Records are never Rules: they stay "unreviewed" and only feed onboarding and the Curator.
+ */
+export interface SourceRecord {
+  brand: BrandId;
+  kind: RawSourceKind;
+  /** Stable id within the kind, e.g. "C0123:1732800000.000100". */
+  id: string;
+  /** Channel (or folder, page...) the record lives in. */
+  containerId: string;
+  containerName: string;
+  /** Id of the thread parent when the record is a reply or a parent; "" otherwise. */
+  threadId: string;
+  authorId: string;
+  authorName: string;
+  /** ISO timestamp of when it was said. */
+  postedAt: string;
+  permalink: string;
+  text: string;
+  files: SourceRecordFile[];
+  status: "unreviewed";
+  /** ISO timestamp of when Vibe Check read it. */
+  fetchedAt: string;
+}

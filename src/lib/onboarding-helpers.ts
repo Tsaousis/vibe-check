@@ -932,8 +932,8 @@ export function buildReadSummary(config: SourceSelectionConfig): string {
     parts.push(config.connectors.figmaUrl.trim() ? "your Figma design library" : "Figma tokens");
   }
   if (config.connectors.slack) {
-    const ch = config.connectors.slackChannel.trim() || "#brand";
-    parts.push(`Slack notes from ${ch.startsWith("#") ? ch : `#${ch}`}`);
+    const ch = config.connectors.slackChannel.trim();
+    parts.push(ch ? `Slack notes from ${ch.startsWith("#") ? ch : `#${ch}`}` : "your Slack channels");
   }
   if (config.connectors.brandbook) {
     if (config.brandbookFileName) parts.push(`brand-book PDF (${config.brandbookFileName})`);

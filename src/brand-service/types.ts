@@ -24,8 +24,15 @@ export interface OnboardOptions {
   };
   /** Connector ids to run ("Connect my sources"). */
   connectors?: string[];
-  /** Extra connector targets (brand-book URL or PDF path, Slack channel...). */
+  /** Extra connector targets (brand-book URL or PDF path, `slack` channels, `slackExclude`...). */
   targets?: Record<string, string>;
+}
+
+/** Outcome of one Slack sync: channels read (backfilled = first read), channels skipped, new records stored. */
+export interface SlackSyncSummary {
+  channels: { id: string; name: string; backfilled: boolean }[];
+  skipped: { channel: string; reason: string }[];
+  records: number;
 }
 
 export interface ConflictQuestion {
@@ -101,4 +108,6 @@ export interface BrandService {
   reject(brand: BrandId, proposalId: string, opts?: { decidedBy?: string; reason?: string }): Promise<Proposal>;
   police(brand: BrandId, kind: PoliceKind, content: PoliceContent, opts?: { client?: string; log?: boolean }): Promise<PoliceResult>;
   scoutReferences(brand: BrandId, opts?: { category?: string; k?: number }): Promise<ScoutedReference[]>;
+  /** Backfills, then incrementally syncs, Slack into unreviewed raw Source records (read-only on Slack). */
+  syncSlack(brand: BrandId, opts?: { scope?: import("@/connectors/slack").SlackScope }): Promise<SlackSyncSummary>;
 }

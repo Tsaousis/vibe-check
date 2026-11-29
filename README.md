@@ -151,6 +151,15 @@ The bot runs in **Socket Mode** (no public webhook needed):
 5. Create `#marketing` in Slack and run `/invite @vibecheck`.
 6. Run `npm run dev` in terminal 1 and `npm run slack` in terminal 2.
 
+### Slack as a Brand Source
+
+The same app reads Slack (read-only) as a **Source**: every message, thread reply and shared file (text and PDF content) in the channels it is a member of, with author, time, channel and permalink. Records are stored as read in `source_records` and stay **unreviewed**: they feed the onboarding compiler, where Rules cite each conversation as `[src: slack:<workspace>.slack.com/archives/<channel>/p<ts>]`, and never become Rules on their own.
+
+- **Scope**: `SLACK_SOURCE_CHANNELS` (default `*` = every channel the app is in; names or ids) minus `SLACK_SOURCE_EXCLUDE` (admin exclusions). Onboarding can narrow it with `targets.slack` / `targets.slackExclude`.
+- **Setup backfill**: selecting Slack in onboarding (or `npm run slack:sync [brand]`) backfills full history the first time.
+- **Keep syncing**: later runs read only what is new since the saved cursor (new messages, and new replies in threads active in the last 30 days). Set `SLACK_SOURCE_SYNC_MINUTES` to sync on an interval while `npm run slack` runs.
+- **Scopes**: `channels:read`, `groups:read`, `channels:history`, `groups:history`, `users:read`, `files:read` (reinstall the app after adding `files:read`).
+
 ---
 
 ## Scripts
@@ -166,6 +175,7 @@ The bot runs in **Socket Mode** (no public webhook needed):
 | `npm run seed [brand...]` | Seeds fixture Brand homes idempotently (new Version only on change) |
 | `npm run demo:reset` | Drops DB + Assets and re-seeds `telli` + `arbio` only (`qontext` absent for live onboarding) |
 | `npm run slack` | Starts the Slack Curator bot in Socket Mode |
+| `npm run slack:sync [brand]` | Backfills, then incrementally syncs, Slack into unreviewed Source records |
 | `npm run tunnel [-- port]` | Opens a `cloudflared` quick tunnel and prints per-Brand MCP URLs |
 | `npm run mcp:smoke -- [url]` | Runs a real MCP client against an endpoint and verifies Brand tools |
 | `npm run events -- [brand] [limit]` | Prints latest Retrieval log events from ClickHouse |

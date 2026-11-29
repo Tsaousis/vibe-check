@@ -51,7 +51,7 @@ const DEFAULT_CONFIG: SourceSelectionConfig = {
     figma: false,
     figmaUrl: "",
     slack: false,
-    slackChannel: "#brand",
+    slackChannel: "",
     brandbook: false,
   },
 };
